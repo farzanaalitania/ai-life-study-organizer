@@ -81,13 +81,6 @@ export default async function handler(req, res) {
           .json({ error: message });
       }
     }
-    const data = await geminiResponse.json();
-    if (!geminiResponse.ok) {
-      const message = data?.error?.message || "Gemini API request failed.";
-      return res.status(geminiResponse.status >= 400 && geminiResponse.status < 600 ? geminiResponse.status : 502)
-        .json({ error: message });
-    }
-
     const reply = data?.candidates?.[0]?.content?.parts
       ?.map((part) => part.text || "")
       .join("")
