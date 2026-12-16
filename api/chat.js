@@ -1,5 +1,5 @@
 // Vercel serverless function: keeps the Gemini API key on the server.
-const MODEL = "gemini-4-hydrogen";
+const MODEL = "gemini-3.8-flash";
 const MAX_MESSAGE_LENGTH = 1500;
 
 export default async function handler(req, res) {
@@ -53,10 +53,11 @@ export default async function handler(req, res) {
     taskContext,
   ].join("\n");
 
-  const contents = history.map((item) => ({
-    role: item.role === "assistant" ? "model" : "user",
-    parts: [{ text: item.content }],
-  }));
+  const conversation = history.map((item) =>
+    `${item.role === "assistant" ? "Assistant" : "User"}: ${item.content}`
+  ).join("\\n");
+
+  const input = `${prompt}\\n\\nConversation so far:\\n${conversation}\\n\\nAssistant:`;
 
   try {
     const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
@@ -67,8 +68,7 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         model: MODEL,
-        input: contents.length > 1 ? contents : message,
-        system_instruction: prompt,
+        input,
         store: false,
       }),
     });
