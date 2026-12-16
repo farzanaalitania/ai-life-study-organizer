@@ -83,7 +83,15 @@ export default async function handler(req, res) {
       });
     }
 
-    const reply = typeof result.output_text === "string" ? result.output_text.trim() : "";
+    const reply = typeof result.output_text === "string"
+      ? result.output_text.trim()
+      : (Array.isArray(result.steps) ? result.steps
+          .filter((step) => step.type === "model_output")
+          .flatMap((step) => Array.isArray(step.content) ? step.content : [])
+          .filter((part) => part.type === "text" && typeof part.text === "string")
+          .map((part) => part.text)
+          .join("\\n")
+          .trim() : "");
     if (!reply) {
       return res.status(502).json({ error: "Gemini returned an empty response. Please try asking in a different way." });
     }
