@@ -1,0 +1,84 @@
+// Vercel serverless function: Gemini API key stays on the server.
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ error: "Method not allowed." });
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return res.status(503).json({
+      error: "Gemini is not configured yet. Add GEMINI_API_KEY in Vercel Project Settings, then redeploy."
+    });
+  }
+
+  const { messages, tasks } = req.body || {};
+  if (!Array.isArray(messages) || messages.length === 0) {
+    return res.status(400).json({ error: "Please enter a message." });
+  }
+
+  const safeMessages = messages.slice(-10).filter((item) =>
+    item && ["user", "assistant"].includes(item.role) &&
+    typeof item.text === "string" && item.text.trim()
+  );
+
+  if (!safeMessages.length) {
+    return res.status(400).json({ error: "No valid messages were provided." });
+  }
+
+  const taskSummary = Array.isArray(tasks)
+    ? tasks.slice(0, 30).map((task) =>
+        `- ${String(task.title || "Untitled").slice(0, 160)} | ${String(task.course || "General")} | due: ${String(task.due || "Not scheduled")} | status: ${task.done ? "completed" : "open"} | priority: ${String(task.priority || "Normal")}`
+      ).join("\n")
+    : "No task details provided.";
+
+  const contents = safeMessages.map((item) => ({
+    role: item.role === "assistant" ? "model" : "user",
+    parts: [{ text: item.text.slice(0, 4000) }]
+  }));
+
+  try {
+    const geminiResponse = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{
+              text: "You are LifeSync, a supportive study and life-planning assistant for an online student who also has family responsibilities. Use simple, kind, practical language. Help prioritize tasks, break assignments into small steps, and make realistic study plans. Use the task list below as context, but do not invent deadlines or claim to have changed calendars, sent emails, or taken external actions. If information is missing, say so. Keep answers concise and actionable.\n\nCurrent task list:\n" + taskSummary
+            }]
+          },
+          contents,
+          generationConfig: {
+            temperature: 0.6,
+            maxOutputTokens: 700
+          }
+        })
+      }
+    );
+
+    const data = await geminiResponse.json();
+    if (!geminiResponse.ok) {
+      const message = data?.error?.message || "Gemini API request failed.";
+      return res.status(geminiResponse.status >= 400 && geminiResponse.status < 600 ? geminiResponse.status : 502)
+        .json({ error: message });
+    }
+
+    const reply = data?.candidates?.[0]?.content?.parts
+      ?.map((part) => part.text || "")
+      .join("")
+      .trim();
+
+    if (!reply) {
+      return res.status(502).json({ error: "Gemini did not return a text response. Please try again." });
+    }
+
+    return res.status(200).json({ reply, provider: "Gemini", model: "gemini-3.8-flash" });
+  } catch (error) {
+    return res.status(502).json({ error: "Could not reach Gemini. Please try again in a moment." });
+  }
+}
