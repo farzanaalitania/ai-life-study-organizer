@@ -39,7 +39,7 @@ export default async function handler(req, res) {
 
   try {
     const geminiResponse = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent",
       {
         method: "POST",
         headers: {
@@ -77,7 +77,7 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: "Gemini did not return a text response. Please try again." });
     }
 
-    return res.status(200).json({ reply, provider: "Gemini", model: "gemini-3.8-flash" });
+    return res.status(200).json({ reply, provider: "Gemini", model: "gemini-3.5-flash" });
   } catch (error) {
     return res.status(502).json({ error: "Could not reach Gemini. Please try again in a moment." });
   }
