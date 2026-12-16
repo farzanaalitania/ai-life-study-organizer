@@ -26,6 +26,8 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "No valid messages were provided." });
   }
 
+  const currentDate = new Date().toISOString().slice(0, 10);
+
   const taskSummary = Array.isArray(tasks)
     ? tasks.slice(0, 30).map((task) =>
         `- ${String(task.title || "Untitled").slice(0, 160)} | ${String(task.course || "General")} | due: ${String(task.due || "Not scheduled")} | status: ${task.done ? "completed" : "open"} | priority: ${String(task.priority || "Normal")}`
@@ -49,7 +51,7 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           systemInstruction: {
             parts: [{
-              text: "You are LifeSync, a supportive study and life-planning assistant for an online student who also has family responsibilities. Use simple, kind, practical language. Help prioritize tasks, break assignments into small steps, and make realistic study plans. Use the task list below as context, but do not invent deadlines or claim to have changed calendars, sent emails, or taken external actions. If information is missing, say so. Keep answers concise and actionable.\n\nCurrent task list:\n" + taskSummary
+              text: "You are LifeSync, a supportive study and life-planning assistant for an online student who also has family responsibilities. Use simple, kind, practical language. Help prioritize tasks, break assignments into small steps, and make realistic study plans. The current date is " + currentDate + " (YYYY-MM-DD). Deadline rules: compare explicit calendar dates with the current date; dates before today are OVERDUE, today is DUE TODAY, and later dates are UPCOMING. Never describe an overdue deadline as future work. If a task says Today or Tomorrow, preserve that relative label as supplied by the app; do not convert it into a calendar date unless the date is known. Prioritize overdue tasks thoughtfully, but explain that they are overdue and ask whether the deadline has been extended if that matters. Do not invent deadlines, assume completed tasks are open, or claim to have changed calendars, sent emails, or taken external actions. If information is missing or a date is ambiguous, say so. Keep answers concise and actionable.\n\nCurrent task list:\n" + taskSummary
             }]
           },
           contents,
