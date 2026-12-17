@@ -54,7 +54,8 @@ async function summarize(items, profile) {
   const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 2600, responseMimeType: "application/json" } })
+    body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 2600, responseMimeType: "application/json" } }),
+    signal: AbortSignal.timeout(15000)
   });
   if (!response.ok) throw new Error("The public updates were found, but the summary service could not process them.");
   const data = await response.json();
@@ -71,7 +72,7 @@ export default async function handler(req, res) {
   try {
     const feedResults = await Promise.all(FEEDS[profile].map(async source => {
       try {
-        const response = await fetch(source.url, { headers: { "User-Agent": "LifeSyncPublicCareerUpdates/1.0" } });
+        const response = await fetch(source.url, { headers: { "User-Agent": "LifeSyncPublicCareerUpdates/1.0" }, signal: AbortSignal.timeout(8000) });
         if (!response.ok) return [];
         const xml = await response.text();
         return parseFeed(xml, source).map(item => ({ ...item, _terms: source.terms }));
