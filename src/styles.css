@@ -2089,3 +2089,72 @@ footer {
 @media (max-width: 760px) {
   .newsletter-source-list { grid-template-columns: 1fr; }
 }
+
+
+/* LIVE GMAIL NEWSLETTER RESULTS */
+.newsletter-actions { margin-top: 12px; }
+.newsletter-actions .primary-btn {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 15px;
+  background: #735bc1;
+  color: white;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.newsletter-actions .primary-btn:disabled { opacity: .6; cursor: wait; }
+.newsletter-status.connected {
+  color: #23785f;
+  background: #e6f6ef;
+}
+.newsletter-error {
+  color: #b33e55 !important;
+  font-size: 12px;
+  margin-top: 9px !important;
+}
+.newsletter-results { display: grid; gap: 12px; }
+.newsletter-result { margin: 0; }
+.newsletter-result-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.newsletter-result-head h3 { margin: 0 0 5px; font-size: 14px; color: #344057; }
+.newsletter-result-head p { margin: 0; font-size: 11px; color: #8791a3; }
+.newsletter-result-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #765bc2;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.newsletter-result-head a svg { width: 13px; height: 13px; }
+.newsletter-result > p { color: #5d687b; font-size: 13px; line-height: 1.6; }
+.newsletter-result-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 14px;
+}
+.newsletter-result-columns > div {
+  padding: 12px;
+  border-radius: 11px;
+  background: #f8f8fc;
+  color: #4e5a70;
+  font-size: 12px;
+}
+.newsletter-result-columns b { color: #6552a5; }
+.newsletter-result-columns ul { padding-left: 17px; margin: 7px 0 0; }
+.newsletter-result-columns li { margin: 5px 0; line-height: 1.45; }
+.newsletter-result-reason { display: block; margin-top: 10px; color: #8992a2; }
+@media (max-width: 600px) {
+  .newsletter-result-head { flex-direction: column; }
+  .newsletter-result-columns { grid-template-columns: 1fr; }
+}
