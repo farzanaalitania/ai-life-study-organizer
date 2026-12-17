@@ -245,7 +245,7 @@ const nav = [
   ["Human Approval", ShieldCheck],
   ["Agent Activity Log", Activity],
   ["Smart Email & Calendar Agent", CalendarPlus],
-  ["Career Newsletter Agent", Newspaper],
+  ["Career Updates", Newspaper],
   ["Edge Case Lab", AlertCircle]
 ];
 
@@ -262,7 +262,7 @@ const pageRoutes = {
   "Human Approval": "/human-approval",
   "Agent Activity Log": "/agent-activity-log",
   "Smart Email & Calendar Agent": "/smart-email-calendar-agent",
-  "Career Newsletter Agent": "/career-newsletter-agent",
+  "Career Updates": "/career-newsletter-agent",
   "Edge Case Lab": "/edge-case-lab",
   "Settings": "/settings"
 };
@@ -2291,7 +2291,7 @@ export default function App() {
 
           {/* PUBLIC CAREER UPDATES */}
 
-          {page === "Career Newsletter Agent" && (
+          {page === "Career Updates" && (
             <>
               <Head
                 eyebrow="PUBLIC CAREER RESOURCES"
