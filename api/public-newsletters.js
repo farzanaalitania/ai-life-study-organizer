@@ -45,25 +45,57 @@ function parseFeed(xml, source) {
     };
   }).filter(item => item.link && /^https?:\/\//i.test(item.link));
 }
+function basicSummaries(items) {
+  return items.map(item => {
+    const description = (item.snippet || "").trim();
+    const sentences = description.split(/(?<=[.!?])\\s+/).filter(Boolean).slice(0, 2);
+    return {
+      ...item,
+      summary: {
+        summary: sentences.join(" ") || "The publisher feed provides this headline but no readable summary. Open the original source for details.",
+        opportunities: ["No specific job, internship, or scholarship was verified in this feed description."],
+        deadlines: ["No deadline stated in the available feed description."],
+        reason: "Matched the selected profile's public career and industry topics."
+      }
+    };
+  });
+}
+
 async function summarize(items, profile) {
   const key = process.env.GEMINI_API_KEY;
-  if (!key) {
-    return items.map(item => ({ ...item, summary: { summary: item.snippet || "Open the original publisher page for the full update.", opportunities: ["Check the original source for current opportunities."], deadlines: ["No deadline verified in the feed."], reason: "Public publisher update relevant to this profile." } }));
+  if (!key) return { items: basicSummaries(items), usedAI: false };
+
+  try {
+    const prompt = "Summarize these publicly available publisher updates for " + profile + ". Use only the supplied text. Do not invent jobs, internships, scholarships, deadlines, or facts. If no opportunity or deadline is stated, say so. Return JSON array with objects containing id, summary (2 simple sentences), opportunities (array), deadlines (array), reason. Items: " + JSON.stringify(items.map(({id,subject,sender,date,snippet}) => ({id,subject,sender,date,snippet})));
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 2600, responseMimeType: "application/json" } }),
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!response.ok) return { items: basicSummaries(items), usedAI: false };
+    const data = await response.json();
+    const raw = data?.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
+    if (!raw) return { items: basicSummaries(items), usedAI: false };
+    const summaries = JSON.parse(raw);
+    if (!Array.isArray(summaries)) return { items: basicSummaries(items), usedAI: false };
+    const byId = new Map(summaries.map(item => [item.id, item]));
+    const result = items.map(item => {
+      const summary = byId.get(item.id);
+      return {
+        ...item,
+        summary: summary && typeof summary.summary === "string" ? {
+          summary: summary.summary,
+          opportunities: Array.isArray(summary.opportunities) ? summary.opportunities : ["No specific opportunity stated."],
+          deadlines: Array.isArray(summary.deadlines) ? summary.deadlines : ["No deadline stated."],
+          reason: summary.reason || "Relevant to the selected profile."
+        } : basicSummaries([item])[0].summary
+      };
+    });
+    return { items: result, usedAI: true };
+  } catch {
+    return { items: basicSummaries(items), usedAI: false };
   }
-  const prompt = "Summarize these publicly available publisher updates for " + profile + ". Use only the supplied text. Do not invent jobs, internships, scholarships, deadlines, or facts. If no opportunity or deadline is stated, say so. Return JSON array with objects containing id, summary (2 simple sentences), opportunities (array), deadlines (array), reason. Items: " + JSON.stringify(items.map(({id,subject,sender,date,snippet}) => ({id,subject,sender,date,snippet})));
-  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 2600, responseMimeType: "application/json" } }),
-    signal: AbortSignal.timeout(15000)
-  });
-  if (!response.ok) throw new Error("The public updates were found, but the summary service could not process them.");
-  const data = await response.json();
-  const raw = data?.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
-  if (!raw) throw new Error("The summary service returned no content.");
-  const summaries = JSON.parse(raw);
-  const byId = new Map(summaries.map(item => [item.id, item]));
-  return items.map(item => ({ ...item, summary: byId.get(item.id) || { summary: item.snippet, opportunities: ["Check the original source."], deadlines: ["No deadline verified."], reason: "Public publisher update." } }));
 }
 export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed." });
@@ -87,8 +119,11 @@ export default async function handler(req, res) {
       .sort((a,b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, 12)
       .map(({_terms, ...item}) => item);
     if (!unique.length) return res.status(200).json({ newsletters: [], message: "No public feed items were available right now. Try again later or open the official publisher links above." });
-    const newsletters = await summarize(unique, profile);
-    return res.status(200).json({ profile, newsletters, message: "Retrieved from public publisher feeds. No Gmail or private account was accessed." });
+    const result = await summarize(unique, profile);
+    const message = result.usedAI
+      ? "Retrieved and summarized from public publisher feeds. No Gmail or private account was accessed."
+      : "Public updates were retrieved. AI summarization was unavailable, so these cards show short descriptions from the publisher feeds. No Gmail or private account was accessed.";
+    return res.status(200).json({ profile, newsletters: result.items, message });
   } catch (error) {
     return res.status(502).json({ error: error.message || "Could not retrieve public updates." });
   }
