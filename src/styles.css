@@ -451,6 +451,134 @@ footer {
   font-size: 11px;
 }
 
+/* DAILY STUDENT WELLNESS COACH */
+
+.wellness-card {
+  padding: 20px;
+  margin-bottom: 22px;
+  border: 1px solid #DDEFE9;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #F3FAF7 0%, #F7F5FE 55%, #FFF8F1 100%);
+}
+
+.wellness-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 17px;
+}
+
+.wellness-icon {
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #E1F3EC;
+  color: #39977F;
+}
+
+.wellness-icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.wellness-heading > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.wellness-heading small {
+  color: #5B9A89;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.wellness-heading h2 {
+  margin: 5px 0;
+  color: #394D5A;
+  font-size: 16px;
+}
+
+.wellness-heading p {
+  margin: 0;
+  color: #829198;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.wellness-today {
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #E4F3EC;
+  color: #438C76;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .7px;
+}
+
+.wellness-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.wellness-tip {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid rgba(220, 228, 231, .8);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, .82);
+}
+
+.wellness-tip > span {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .35px;
+}
+
+.wellness-tip.nutrition > span { color: #C58B3D; }
+.wellness-tip.mental > span { color: #8873C9; }
+.wellness-tip.balance > span { color: #4D9C88; }
+
+.wellness-tip p {
+  margin: 8px 0 0;
+  color: #687486;
+  font-size: 10px;
+  line-height: 1.75;
+}
+
+.wellness-challenge {
+  padding: 12px 14px;
+  margin-top: 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .75);
+}
+
+.wellness-challenge b {
+  color: #538D7D;
+  font-size: 10px;
+}
+
+.wellness-challenge p {
+  margin: 5px 0 0;
+  color: #687486;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.wellness-footnote {
+  display: block;
+  margin-top: 11px;
+  color: #98A2A5;
+  font-size: 8px;
+  line-height: 1.5;
+}
+
+
 /* STAT CARDS */
 
 .stats {
