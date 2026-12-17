@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Inbox, ListTodo, CalendarDays, BookOpen,
   Sparkles, Settings, Bell, Plus, Check, GraduationCap,
   HeartPulse, Landmark, ShieldCheck, Bot, GitBranch, Baby,
-  Send, Menu, X, ArrowUpRight, Search, Activity, Clock,
+  Send, Menu, X, ArrowUpRight, Search, Activity, Clock, PlayCircle,
   CheckCircle2, AlertCircle, CalendarPlus, Newspaper
 } from "lucide-react";
 
