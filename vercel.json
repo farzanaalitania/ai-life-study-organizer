@@ -25,5 +25,67 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/favicon.ico",
+      "destination": "/favicon.svg"
+    },
+    {
+      "source": "/smart-inbox",
+      "destination": "/"
+    },
+    {
+      "source": "/task-manager",
+      "destination": "/"
+    },
+    {
+      "source": "/daily-planner",
+      "destination": "/"
+    },
+    {
+      "source": "/study-resources",
+      "destination": "/"
+    },
+    {
+      "source": "/ai-assistant",
+      "destination": "/"
+    },
+    {
+      "source": "/demo-agent",
+      "destination": "/"
+    },
+    {
+      "source": "/data-flow",
+      "destination": "/"
+    },
+    {
+      "source": "/sick-child-scenario",
+      "destination": "/"
+    },
+    {
+      "source": "/human-approval",
+      "destination": "/"
+    },
+    {
+      "source": "/agent-activity-log",
+      "destination": "/"
+    },
+    {
+      "source": "/smart-email-calendar-agent",
+      "destination": "/"
+    },
+    {
+      "source": "/career-newsletter-agent",
+      "destination": "/"
+    },
+    {
+      "source": "/edge-case-lab",
+      "destination": "/"
+    },
+    {
+      "source": "/settings",
+      "destination": "/"
+    }
   ]
 }
