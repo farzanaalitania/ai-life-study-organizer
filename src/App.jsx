@@ -919,37 +919,6 @@ export default function App() {
                 <p className="quote-note">{dailyQuote[3]}</p>
               </div>
 
-              <div className="wellness-card">
-                <div className="wellness-heading">
-                  <div className="wellness-icon"><HeartPulse /></div>
-                  <div>
-                    <small>DAILY STUDENT WELLNESS COACH</small>
-                    <h2>{wellnessLesson.title}</h2>
-                    <p>A short daily lesson for your body, mind, and study routine.</p>
-                  </div>
-                  <span className="wellness-today">TODAY</span>
-                </div>
-                <div className="wellness-grid">
-                  <div className="wellness-tip nutrition">
-                    <span>🥗 NUTRITION</span>
-                    <p>{wellnessLesson.nutrition}</p>
-                  </div>
-                  <div className="wellness-tip mental">
-                    <span>🧠 MENTAL WELLBEING</span>
-                    <p>{wellnessLesson.mind}</p>
-                  </div>
-                  <div className="wellness-tip balance">
-                    <span>🌿 STUDY-LIFE BALANCE</span>
-                    <p>{wellnessLesson.balance}</p>
-                  </div>
-                </div>
-                <div className="wellness-challenge">
-                  <b>Today's small challenge</b>
-                  <p>{wellnessLesson.challenge}</p>
-                </div>
-                <small className="wellness-footnote">New lesson each day · General wellbeing education, not medical advice.</small>
-              </div>
-
               <div className="stats">
                 {[
                   [ListTodo, "Open tasks", openTasks, "Across study & home"],
@@ -1073,6 +1042,37 @@ export default function App() {
                   Talk to assistant ↗
                 </button>
               </div>
+              <div className="wellness-card">
+                <div className="wellness-heading">
+                  <div className="wellness-icon"><HeartPulse /></div>
+                  <div>
+                    <small>DAILY STUDENT WELLNESS COACH</small>
+                    <h2>{wellnessLesson.title}</h2>
+                    <p>A short daily lesson for your body, mind, and study routine.</p>
+                  </div>
+                  <span className="wellness-today">TODAY</span>
+                </div>
+                <div className="wellness-grid">
+                  <div className="wellness-tip nutrition">
+                    <span>🥗 NUTRITION</span>
+                    <p>{wellnessLesson.nutrition}</p>
+                  </div>
+                  <div className="wellness-tip mental">
+                    <span>🧠 MENTAL WELLBEING</span>
+                    <p>{wellnessLesson.mind}</p>
+                  </div>
+                  <div className="wellness-tip balance">
+                    <span>🌿 STUDY-LIFE BALANCE</span>
+                    <p>{wellnessLesson.balance}</p>
+                  </div>
+                </div>
+                <div className="wellness-challenge">
+                  <b>Today's small challenge</b>
+                  <p>{wellnessLesson.challenge}</p>
+                </div>
+                <small className="wellness-footnote">New lesson each day · General wellbeing education, not medical advice.</small>
+              </div>
+
             </>
           )}
 
