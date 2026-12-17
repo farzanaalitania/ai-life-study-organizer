@@ -72,11 +72,6 @@ export default async function handler(req, res) {
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return res.status(503).json({
-      error: "Gemini is not configured yet. Add GEMINI_API_KEY in Vercel Project Settings, then redeploy."
-    });
-  }
 
   const requestBody = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : null;
   if (!requestBody) {
@@ -109,12 +104,34 @@ export default async function handler(req, res) {
     priority: String(task?.priority || "Normal").slice(0, 40)
   })) : [];
 
+  const latestUserMessage = [...safeMessages].reverse().find(item => item.role === "user")?.text || "";
+  const buildFallback = (reason) => {
+    const openTasks = safeTasks.filter(task => !task.done);
+    const asksAboutTasks = /task|deadline|due|priority|study plan|workload/i.test(latestUserMessage);
+    const summary = openTasks.slice(0, 3).map(task =>
+      "- " + task.title + " (" + task.due + ")"
+    ).join("\\n");
+    const reply = asksAboutTasks
+      ? (openTasks.length
+          ? "I'm temporarily in offline mode because Gemini is unavailable. I can still summarize the open tasks for " + profileName + ":\\n" + summary + "\\nPlease check Task Manager for the complete list. I have not changed your schedule."
+          : "I'm temporarily in offline mode because Gemini is unavailable. The current demo task list has no open tasks.")
+      : "I'm temporarily in offline mode because Gemini is unavailable. I can still help you take one small step at a time. You can review your current tasks in Task Manager; I will not change your schedule or calendar.";
+    return res.status(200).json({
+      reply,
+      provider: "LifeSync offline fallback",
+      fallbackReason: String(reason || "Gemini unavailable").slice(0, 160),
+      agentLoop: [{ step: "Fallback", detail: "Gemini was unavailable. LifeSync used a local, read-only response based on the current demo task list." }]
+    });
+  };
+
+  if (!apiKey) return buildFallback("GEMINI_API_KEY is missing from the Vercel environment.");
+
   const contents = safeMessages.map((item) => ({
     role: item.role === "assistant" ? "model" : "user",
     parts: [{ text: item.text.slice(0, 4000) }]
   }));
 
-  const modelCandidates = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+  const modelCandidates = ["gemini-3.8-flash", "gemini-3.6-flash"];
 
   async function callGemini(selectedModel, requestContents, systemText, generationConfig = {}) {
     const response = await fetch(
@@ -128,7 +145,7 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemText }] },
           contents: requestContents,
-          generationConfig: { temperature: 0.3, maxOutputTokens: 900, ...generationConfig }
+          generationConfig: { maxOutputTokens: 900, ...Object.fromEntries(Object.entries(generationConfig).filter(([key]) => !["temperature", "topP", "topK"].includes(key))) }
         })
       }
     );
@@ -189,7 +206,6 @@ export default async function handler(req, res) {
     const rawPlan = await withModelFallback((model) =>
       callGemini(model, contents, planningInstructions, {
         responseMimeType: "application/json",
-        temperature: 0.1,
         maxOutputTokens: 350
       })
     );
@@ -249,7 +265,7 @@ export default async function handler(req, res) {
           currentDate + ". Use the tool observation to answer accurately in simple English. " +
           "Be clear about overdue, due-today and upcoming tasks when exact dates are available. " +
           "Do not invent information or claim to have changed tasks, calendars or emails.",
-        { temperature: 0.5, maxOutputTokens: 700 }
+        { maxOutputTokens: 700 }
       )
     );
 
@@ -260,7 +276,6 @@ export default async function handler(req, res) {
       agentLoop: trace
     });
   } catch (error) {
-    return res.status(error.status && error.status >= 400 && error.status < 600 ? error.status : 502)
-      .json({ error: error.message || "Could not complete the agent tool-use loop." });
+    return buildFallback(error.message || "Gemini request failed.");
   }
 }
