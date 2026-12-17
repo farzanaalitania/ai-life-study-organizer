@@ -342,6 +342,19 @@ export default function App() {
     }
   ]);
 
+  const dailyQuotes = [
+    ["Dream big.", "Start small.", "Keep going.", "Every page you read brings you closer to your goal."],
+    ["Believe in yourself.", "You are learning.", "You are growing.", "Progress begins when you give yourself a chance."],
+    ["One step at a time.", "One task at a time.", "You can do this.", "Small efforts add up to meaningful achievements."],
+    ["Your effort matters.", "Your dreams matter.", "Keep showing up.", "Consistency is more powerful than perfection."],
+    ["Learn with courage.", "Grow with patience.", "Celebrate progress.", "Every mistake is a chance to understand something new."],
+    ["Stay curious.", "Keep exploring.", "Never stop learning.", "Your future is shaped by what you practise today."],
+    ["You are stronger", "than your excuses.", "Keep moving forward.", "Take a breath, choose one task, and begin again."]
+  ];
+  const today = new Date();
+  const dayNumber = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000);
+  const dailyQuote = dailyQuotes[((dayNumber % dailyQuotes.length) + dailyQuotes.length) % dailyQuotes.length];
+
   const firstName = profileName;
   const profileInitials = profileName.slice(0, 2).toUpperCase();
 
@@ -888,8 +901,11 @@ export default function App() {
               </div>
 
               <div className="quote">
-                <b>✦ &nbsp; A little progress is still progress.</b>
-                <p>Focus on what matters today. The rest can wait.</p>
+                <small className="quote-label">✦ DAILY MOTIVATION</small>
+                <p className="quote-message">
+                  <span>{dailyQuote[0]}</span> <span>{dailyQuote[1]}</span> <span>{dailyQuote[2]}</span>
+                </p>
+                <p className="quote-note">{dailyQuote[3]}</p>
               </div>
 
               <div className="stats">
