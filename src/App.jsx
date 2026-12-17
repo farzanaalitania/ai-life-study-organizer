@@ -372,6 +372,62 @@ function DeadlineTimer({ due, compact = false }) {
   return <span className={`deadline-countdown ${remaining < 3600000 ? "urgent" : ""}`} aria-live="off">⏳ {compact ? value : `Time left: ${value}`}</span>;
 }
 
+
+function StudyStopwatch({ profileName }) {
+  const [elapsed, setElapsed] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [startedAt, setStartedAt] = useState(null);
+  const [tick, setTick] = useState(Date.now());
+
+  useEffect(() => {
+    if (!running) return;
+    const interval = setInterval(() => setTick(Date.now()), 250);
+    return () => clearInterval(interval);
+  }, [running]);
+
+  const total = elapsed + (running && startedAt ? Math.max(0, tick - startedAt) : 0);
+  const seconds = Math.floor(total / 1000);
+  const hh = String(Math.floor(seconds / 3600)).padStart(2, "0");
+  const mm = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
+  const ss = String(seconds % 60).padStart(2, "0");
+
+  const start = () => {
+    setStartedAt(Date.now());
+    setTick(Date.now());
+    setRunning(true);
+  };
+  const pause = () => {
+    if (startedAt) setElapsed(value => value + Date.now() - startedAt);
+    setStartedAt(null);
+    setRunning(false);
+  };
+  const reset = () => {
+    setRunning(false);
+    setStartedAt(null);
+    setElapsed(0);
+    setTick(Date.now());
+  };
+
+  return (
+    <div className="panel study-stopwatch">
+      <div className="paneltitle">
+        <div><small>FOCUS SESSION</small><h2>Study stopwatch</h2><p>Track your study or work time, {profileName}.</p></div>
+        <Clock />
+      </div>
+      <div className="stopwatch-display" role="timer" aria-live="off">{hh}:{mm}:{ss}</div>
+      <div className="stopwatch-actions">
+        {!running ? (
+          <button className="primary" type="button" onClick={start}>{total > 0 ? "Resume" : "Start"}</button>
+        ) : (
+          <button className="primary" type="button" onClick={pause}>Pause</button>
+        )}
+        <button className="link" type="button" onClick={reset}>Reset</button>
+      </div>
+      <small className="stopwatch-hint">{running ? "Stopwatch is running. Keep going!" : total > 0 ? "Paused. Resume when you are ready." : "Press Start when you begin a focus session."}</small>
+    </div>
+  );
+}
+
 /* --------------------------------------------------
    MAIN APP
 -------------------------------------------------- */
@@ -1086,6 +1142,8 @@ export default function App() {
                 </p>
                 <p className="quote-note">{dailyQuote[3]}</p>
               </div>
+
+              <StudyStopwatch profileName={profileName} />
 
               <div className="stats">
                 {[
