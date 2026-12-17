@@ -1351,7 +1351,7 @@ export default function App() {
 
               <Notice
                 title="Demo integration mode"
-                text="This version uses sample emails and a simulated calendar. No real Gmail messages are read and no external invitations are sent."
+                text="This demo uses sample messages and a simulated calendar. It does not access private email accounts or send external invitations."
               />
 
               {/* EMAIL TO CALENDAR */}
@@ -1564,7 +1564,7 @@ export default function App() {
 
               <Notice
                 title="Human approval protects your calendar."
-                text="LifeSync prepares suggestions and meeting invitations. You review each action before it is added to this demo calendar. Real Gmail and Google Calendar connections are not active yet."
+                text="LifeSync prepares suggestions and meeting invitations. You review each action before it is added to this demo calendar. External email and calendar connections are not enabled in this demo."
               />
             </>
           )}
