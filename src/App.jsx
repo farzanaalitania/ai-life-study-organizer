@@ -266,7 +266,7 @@ const pageRoutes = {
 
 function getPageFromPath() {
   if (typeof window === "undefined") return "Dashboard";
-  const path = window.location.pathname.replace(/\\/+$/, "") || "/";
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
   return Object.keys(pageRoutes).find(page => pageRoutes[page] === path) || "Dashboard";
 }
 
