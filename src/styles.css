@@ -497,6 +497,37 @@ footer {
   letter-spacing: 1px;
 }
 
+
+/* COLORFUL WELLNESS TEXT */
+.wellness-heading h2 {
+  background: linear-gradient(90deg, #765BCB, #D36C91, #279B8A);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.wellness-tip p {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.wellness-tip.nutrition p { color: #A66B25; }
+.wellness-tip.mental p { color: #7760B5; }
+.wellness-tip.balance p { color: #328875; }
+
+.wellness-challenge b {
+  color: #C06D91;
+  font-size: 11px;
+}
+
+.wellness-challenge p {
+  color: #5F7185;
+  font-weight: 600;
+}
+
 .wellness-heading h2 {
   margin: 5px 0;
   color: #394D5A;
