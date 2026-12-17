@@ -73,7 +73,7 @@ export default async function handler(req, res) {
     if (!emails.length) return res.status(200).json({ connected: true, profile, newsletters: [], message: "No matching newsletter emails were found in the last 180 days." });
     const summaries = await summarize(emails, profile);
     const byId = new Map(summaries.map((item) => [item.id, item]));
-    const newsletters = emails.map((email) => ({ ...email, summary: byId.get(email.id) || null }));
+    const newsletters = emails\n      .map((email) => ({ ...email, summary: byId.get(email.id) || null }))\n      .filter((email) => email.summary && email.summary.relevant !== false);
     return res.status(200).json({ connected: true, profile, newsletters });
   } catch (error) {
     return res.status(502).json({ error: error.message || "Could not read newsletters." });
