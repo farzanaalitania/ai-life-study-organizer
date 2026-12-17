@@ -1930,3 +1930,95 @@ footer {
     padding: 17px;
   }
 }
+
+
+/* CAREER NEWSLETTER AGENT */
+.newsletter-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+  background: linear-gradient(120deg, #f3efff, #fff5f8 55%, #eefaf7);
+}
+.newsletter-intro-icon, .newsletter-profile-icon, .newsletter-empty-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  color: #755bc2;
+  background: #e8e0ff;
+}
+.newsletter-intro h2, .newsletter-how h2, .newsletter-empty h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+.newsletter-intro p, .newsletter-empty p {
+  margin: 0 0 12px;
+  color: #667085;
+  line-height: 1.6;
+  font-size: 13px;
+}
+.newsletter-status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #fff1d9;
+  color: #95621d;
+  font-size: 11px;
+  font-weight: 700;
+}
+.newsletter-topics {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.newsletter-profile-icon {
+  background: #e7f5f2;
+  color: #328875;
+}
+.newsletter-topic-list {
+  display: grid;
+  gap: 13px;
+  margin-top: 18px;
+}
+.newsletter-topic {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #46546a;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.newsletter-topic > svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  color: #399b83;
+}
+.newsletter-how .newsletter-topic {
+  margin-top: 17px;
+}
+.newsletter-how .newsletter-topic span {
+  display: grid;
+  gap: 3px;
+}
+.newsletter-how .newsletter-topic small {
+  color: #8791a3;
+  font-size: 11px;
+}
+.newsletter-empty {
+  text-align: center;
+  padding: 30px 24px;
+}
+.newsletter-empty-icon {
+  margin: 0 auto 14px;
+  background: #fff0f5;
+  color: #c06d91;
+}
+@media (max-width: 760px) {
+  .newsletter-topics { grid-template-columns: 1fr; }
+  .newsletter-intro { flex-direction: column; }
+}
