@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   LayoutDashboard, Inbox, ListTodo, CalendarDays, BookOpen,
   Sparkles, Settings, Bell, Plus, Check, GraduationCap,
@@ -278,6 +278,47 @@ function Notice({ title, text }) {
         <b>{title}</b>
         <p>{text}</p>
       </div>
+    </div>
+  );
+}
+
+function AssistantEyes() {
+  const eyesRef = useRef([]);
+  const [greeting, setGreeting] = useState("I'm here to help!");
+
+  useEffect(() => {
+    const handlePointerMove = event => {
+      eyesRef.current.forEach(eye => {
+        if (!eye) return;
+        const rect = eye.getBoundingClientRect();
+        const dx = event.clientX - (rect.left + rect.width / 2);
+        const dy = event.clientY - (rect.top + rect.height / 2);
+        const distance = Math.hypot(dx, dy) || 1;
+        const reach = Math.min(rect.width * 0.22, distance * 0.16);
+        eye.style.setProperty("--look-x", `${(dx / distance) * reach}px`);
+        eye.style.setProperty("--look-y", `${(dy / distance) * reach}px`);
+      });
+    };
+    document.addEventListener("pointermove", handlePointerMove, { passive: true });
+    return () => document.removeEventListener("pointermove", handlePointerMove);
+  }, []);
+
+  return (
+    <div className="assistant-eyes" aria-label="Animated LifeSync assistant mascot">
+      <span className="assistant-eyes-bubble">{greeting}</span>
+      <button
+        type="button"
+        className="assistant-eyes-face"
+        aria-label="Say hello to the assistant mascot"
+        onClick={() => setGreeting("Let's make today manageable!")}
+      >
+        {[0, 1].map(index => (
+          <span className="assistant-eye" key={index}>
+            <span className="assistant-pupil" ref={node => { eyesRef.current[index] = node; }} />
+          </span>
+        ))}
+        <span className="assistant-mouth" />
+      </button>
     </div>
   );
 }
@@ -1355,6 +1396,7 @@ export default function App() {
                     <b>LifeSync Assistant</b>
                     <small>{apiStatus}</small>
                   </div>
+                  <AssistantEyes />
                 </div>
 
                 <div className="chatlog">
