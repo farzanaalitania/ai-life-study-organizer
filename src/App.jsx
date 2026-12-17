@@ -1351,7 +1351,7 @@ export default function App() {
                         <b>{m.from}</b>
                         <span>{m.time}</span>
                       </div>
-                      <h3>{m.subject}</h3>
+                      <h2>{m.subject}</h2>
                       <p>{m.body}</p>
                       <div className="msgfoot">
                         {m.type}
