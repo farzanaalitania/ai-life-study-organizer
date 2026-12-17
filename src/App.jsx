@@ -577,21 +577,17 @@ export default function App() {
     const message = chat.trim();
     if (!message || isThinking) return;
 
-    const nextLog = [
-      ...chatLog,
-      { role: "user", text: message }
-    ];
-
+    const nextLog = [...chatLog, { role: "user", text: message }];
     setChatLog(nextLog);
     setChat("");
     setIsThinking(true);
-    setApiStatus("Connecting to Gemini...");
+    setApiStatus("Planning tool use...");
 
     recordActivity(
-      "Gemini API request sent",
-      `A request was sent to /api/gemini for ${profileName}. Message: "${message.slice(0, 180)}"`,
-      "API",
-      "Request sent"
+      "Agent received request",
+      `LifeSync is deciding whether a project tool is needed for: "${message.slice(0, 180)}"`,
+      "AI Decision",
+      "Planning"
     );
 
     try {
@@ -614,7 +610,6 @@ export default function App() {
 
       const responseText = await response.text();
       let data;
-
       try {
         data = JSON.parse(responseText);
       } catch {
@@ -623,51 +618,40 @@ export default function App() {
           response.status + "): " + responseText.slice(0, 220)
         );
       }
+      if (!response.ok) throw new Error(data.error || "Gemini request failed.");
+      if (!data.reply) throw new Error("Gemini returned an empty response.");
 
-      if (!response.ok) {
-        throw new Error(data.error || "Gemini request failed.");
-      }
+      (data.agentLoop || []).forEach((step) => {
+        recordActivity(
+          "Agent " + step.step,
+          step.detail,
+          step.step === "Act" ? "Tool" : "AI Decision",
+          step.step === "Observe" ? "Tool result received" : "Recorded"
+        );
+      });
 
-      if (!data.reply) {
-        throw new Error("Gemini returned an empty response.");
-      }
-
-      setChatLog(current => [
-        ...current,
-        { role: "assistant", text: data.reply }
-      ]);
-
-      setApiStatus("Live Gemini API connected");
-
-      recordActivity(
-        "Gemini API response received",
-        `Gemini returned a successful response. HTTP status: ${response.status}.`,
-        "API",
-        "Success"
-      );
+      setChatLog(current => [...current, { role: "assistant", text: data.reply }]);
+      setApiStatus("Agent run completed");
 
       recordActivity(
-        "AI response received",
+        "Agent response completed",
         data.reply.slice(0, 350),
         "AI Decision",
-        "Response received"
+        "Success"
       );
-
     } catch (error) {
       setChatLog(current => [
         ...current,
         {
           role: "assistant",
-          text: "I couldn't connect to Gemini. " +
-            (error.message || "Please check the API key and try again.")
+          text: "I couldn't complete the agent run. " +
+            (error.message || "Please check the API configuration and try again.")
         }
       ]);
-
-      setApiStatus("Connection issue");
-
+      setApiStatus("Agent run failed");
       recordActivity(
-        "Gemini API connection error",
-        error.message || "An unknown API error occurred.",
+        "Agent tool-use error",
+        error.message || "An unknown error occurred.",
         "API",
         "Error"
       );
