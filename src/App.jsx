@@ -5,7 +5,7 @@ import {
   Sparkles, Settings, Bell, Plus, Check, GraduationCap,
   HeartPulse, Landmark, ShieldCheck, Bot, GitBranch, Baby,
   Send, Menu, X, ArrowUpRight, Search, Activity, Clock,
-  CheckCircle2, AlertCircle, CalendarPlus
+  CheckCircle2, AlertCircle, CalendarPlus, Newspaper
 } from "lucide-react";
 
 /* --------------------------------------------------
@@ -241,7 +241,8 @@ const nav = [
   ["Sick Child Scenario", Baby],
   ["Human Approval", ShieldCheck],
   ["Agent Activity Log", Activity],
-  ["Smart Email & Calendar Agent", CalendarPlus]
+  ["Smart Email & Calendar Agent", CalendarPlus],
+  ["Career Newsletter Agent", Newspaper]
 ];
 
 /* --------------------------------------------------
@@ -1806,6 +1807,65 @@ export default function App() {
                 title="What this log records"
                 text="These entries come from actions performed inside this app. Gemini API events are live when a request is sent. Sample inbox messages and demo approvals remain simulated. The log is stored in browser memory and resets when the page reloads."
               />
+            </>
+          )}
+
+          {/* CAREER NEWSLETTER AGENT */}
+
+          {page === "Career Newsletter Agent" && (
+            <>
+              <Head
+                eyebrow="PERSONALIZED CAREER RESEARCH"
+                title="Career Newsletter Agent"
+                sub={`Career updates selected for ${profileName} · ${currentProfile.field}`}
+              />
+
+              <div className="newsletter-intro panel">
+                <div className="newsletter-intro-icon"><Newspaper /></div>
+                <div>
+                  <h2>Your career reading assistant</h2>
+                  <p>The agent will review career newsletters, explain the key points in simple English, and highlight opportunities and deadlines for each student.</p>
+                  <span className="newsletter-status">Gmail connection required for live newsletter summaries</span>
+                </div>
+              </div>
+
+              <div className="newsletter-topics">
+                <div className="panel">
+                  <div className="paneltitle">
+                    <div>
+                      <small>PROFILE: {profileName.toUpperCase()}</small>
+                      <h2>{profileName === "Ayesha" ? "Computer Science" : profileName === "Nadia" ? "Public Health" : "FinTech & Business"}</h2>
+                      <p>Topics this agent will look for</p>
+                    </div>
+                    <div className="newsletter-profile-icon"><GraduationCap /></div>
+                  </div>
+                  <div className="newsletter-topic-list">
+                    {(profileName === "Ayesha"
+                      ? ["Artificial intelligence & machine learning", "Software development & web technologies", "Cybersecurity & data science", "Tech internships and entry-level jobs", "Scholarships, hackathons and learning programs"]
+                      : profileName === "Nadia"
+                      ? ["Public health research and global health", "Healthcare careers and health technology", "Epidemiology and community health", "Research internships and fellowships", "Scholarships and public health events"]
+                      : ["Financial technology and digital banking", "FinTech startups and industry trends", "Business and financial analytics", "Finance, product and business internships", "Scholarships, competitions and networking events"]
+                    ).map(topic => (
+                      <div className="newsletter-topic" key={topic}><CheckCircle2 /><span>{topic}</span></div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="panel newsletter-how">
+                  <h2>What each summary will include</h2>
+                  <div className="newsletter-topic"><Newspaper /><span><b>Newsletter overview</b><small>Title, sender and received date</small></span></div>
+                  <div className="newsletter-topic"><Sparkles /><span><b>Simple summary</b><small>The most useful points in easy English</small></span></div>
+                  <div className="newsletter-topic"><ArrowUpRight /><span><b>Career opportunities</b><small>Jobs, internships, events and scholarships</small></span></div>
+                  <div className="newsletter-topic"><Clock /><span><b>Important deadlines</b><small>Dates and application links when available</small></span></div>
+                </div>
+              </div>
+
+              <div className="panel newsletter-empty">
+                <div className="newsletter-empty-icon"><Inbox /></div>
+                <h2>Newsletter summaries will appear here</h2>
+                <p>No real newsletters have been read yet. Connect Gmail to let the agent find relevant newsletters for {profileName} and summarize them. It will only read matching emails; it will not send, delete or modify messages.</p>
+                <span className="newsletter-status">Current mode: setup preview · No Gmail data accessed</span>
+              </div>
             </>
           )}
 
