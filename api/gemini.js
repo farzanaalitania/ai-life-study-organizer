@@ -71,7 +71,8 @@ export default async function handler(req, res) {
     return res.status(413).json({ error: "Request is too large. Please shorten your message." });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = String(process.env.GEMINI_API_KEY || "").trim();
+  const profileName = String(requestProfileName || "student").slice(0, 80);
 
   const requestBody = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : null;
   if (!requestBody) {
@@ -82,6 +83,7 @@ export default async function handler(req, res) {
   }
 
   const { messages, tasks, profile } = requestBody;
+  const requestProfileName = profile?.name;
   if (!Array.isArray(messages) || messages.length === 0 || messages.length > 10) {
     return res.status(400).json({ error: "Please send between 1 and 10 messages." });
   }
@@ -110,15 +112,15 @@ export default async function handler(req, res) {
     const asksAboutTasks = /task|deadline|due|priority|study plan|workload/i.test(latestUserMessage);
     const summary = openTasks.slice(0, 3).map(task =>
       "- " + task.title + " (" + task.due + ")"
-    ).join("\\n");
+    ).join("\n");
     const reply = asksAboutTasks
       ? (openTasks.length
-          ? "I'm temporarily in offline mode because Gemini is unavailable. I can still summarize the open tasks for " + profileName + ":\\n" + summary + "\\nPlease check Task Manager for the complete list. I have not changed your schedule."
-          : "I'm temporarily in offline mode because Gemini is unavailable. The current demo task list has no open tasks.")
-      : "I'm temporarily in offline mode because Gemini is unavailable. I can still help you take one small step at a time. You can review your current tasks in Task Manager; I will not change your schedule or calendar.";
+          ? "I'm temporarily unavailable. I can still summarize the open tasks for " + profileName + ":\n" + summary + "\nPlease check Task Manager for the complete list. I have not changed your schedule."
+          : "I'm temporarily unavailable. The current demo task list has no open tasks.")
+      : "I'm temporarily unavailable. I can still help you take one small step at a time. You can review your current tasks in Task Manager; I will not change your schedule or calendar.";
     return res.status(200).json({
       reply,
-      provider: "LifeSync offline fallback",
+      provider: "Fallback",
       fallbackReason: String(reason || "Gemini unavailable").slice(0, 160),
       agentLoop: [{ step: "Fallback", detail: "Gemini was unavailable. LifeSync used a local, read-only response based on the current demo task list." }]
     });
@@ -131,7 +133,7 @@ export default async function handler(req, res) {
     parts: [{ text: item.text.slice(0, 4000) }]
   }));
 
-  const modelCandidates = ["gemini-3.8-flash", "gemini-3.6-flash"];
+  const modelCandidates = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 
   async function callGemini(selectedModel, requestContents, systemText, generationConfig = {}) {
     const response = await fetch(
@@ -189,7 +191,6 @@ export default async function handler(req, res) {
     return plan;
   }
 
-  const profileName = String(profile?.name || "student").slice(0, 80);
   const profileProgram = String(profile?.program || "online studies").slice(0, 120);
   const planningInstructions =
     "You are LifeSync's tool-using planning agent for " + profileName + ", studying " + profileProgram + ". " +
