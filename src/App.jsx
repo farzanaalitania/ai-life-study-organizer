@@ -5,7 +5,7 @@ import {
   Sparkles, Settings, Bell, Plus, Check, GraduationCap,
   HeartPulse, Landmark, ShieldCheck, Bot, GitBranch, Baby,
   Send, Menu, X, ArrowUpRight, Search, Activity, Clock,
-  CheckCircle2, AlertCircle
+  CheckCircle2, AlertCircle, CalendarPlus
 } from "lucide-react";
 
 /* --------------------------------------------------
@@ -33,7 +33,6 @@ const profileData = {
         id: 2,
         from: "Green Valley Children's Clinic",
         type: "Hospital",
-        
         subject: "Appointment confirmation",
         body: "A routine pediatric appointment for your child is confirmed for tomorrow at 10:30 AM. Please bring the health card.",
         time: "8:42 AM",
@@ -241,7 +240,8 @@ const nav = [
   ["Data Flow", GitBranch],
   ["Sick Child Scenario", Baby],
   ["Human Approval", ShieldCheck],
-  ["Agent Activity Log", Activity]
+  ["Agent Activity Log", Activity],
+  ["Smart Email & Calendar Agent", CalendarPlus]
 ];
 
 /* --------------------------------------------------
@@ -301,6 +301,28 @@ export default function App() {
   const [approved, setApproved] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
   const [apiStatus, setApiStatus] = useState("Ready to connect");
+
+  /* Smart Email & Calendar Agent state */
+
+  const [calendarEvents, setCalendarEvents] = useState([]);
+
+  const [emailSuggestions, setEmailSuggestions] = useState([
+    {
+      id: 101,
+      title: "Free AI & Technology Webinar",
+      date: "January 10, 2027",
+      time: "7:00 PM",
+      link: "https://example.com/webinar",
+      source: "Sample webinar email",
+      status: "Pending"
+    }
+  ]);
+
+  const [meetingTitle, setMeetingTitle] = useState("");
+  const [guestEmail, setGuestEmail] = useState("");
+  const [meetingDate, setMeetingDate] = useState("");
+  const [meetingTime, setMeetingTime] = useState("");
+  const [invitationPreview, setInvitationPreview] = useState(null);
 
   const [chatLog, setChatLog] = useState([
     {
@@ -599,6 +621,146 @@ export default function App() {
       .includes(query.toLowerCase())
   );
 
+  /* Smart Email & Calendar actions */
+
+  const approveEmailEvent = event => {
+    setCalendarEvents(current => [
+      ...current,
+      {
+        id: Date.now(),
+        title: event.title,
+        date: event.date,
+        time: event.time,
+        type: "Webinar",
+        link: event.link
+      }
+    ]);
+
+    setEmailSuggestions(current =>
+      current.map(item =>
+        item.id === event.id
+          ? { ...item, status: "Approved" }
+          : item
+      )
+    );
+
+    recordActivity(
+      "Webinar added to demo calendar",
+      `${event.title} was added for ${event.date} at ${event.time}. No real calendar was changed.`,
+      "Approval",
+      "Approved in demo"
+    );
+  };
+
+  const rejectEmailEvent = event => {
+    setEmailSuggestions(current =>
+      current.map(item =>
+        item.id === event.id
+          ? { ...item, status: "Rejected" }
+          : item
+      )
+    );
+
+    recordActivity(
+      "Webinar suggestion rejected",
+      `${event.title} was rejected by ${profileName}.`,
+      "Approval",
+      "Rejected"
+    );
+  };
+
+  const simulateWebinarEmail = () => {
+    const newEmail = {
+      id: Date.now(),
+      title: "Online Student Success Webinar",
+      date: "January 15, 2027",
+      time: "6:00 PM",
+      link: "https://example.com/student-webinar",
+      source: "New sample email",
+      status: "Pending"
+    };
+
+    setEmailSuggestions(current => [
+      ...current,
+      newEmail
+    ]);
+
+    recordActivity(
+      "Sample webinar email detected",
+      "LifeSync identified a new sample webinar invitation and prepared a calendar suggestion.",
+      "Agent",
+      "Detected"
+    );
+  };
+
+  const prepareInvitation = () => {
+    if (
+      !meetingTitle.trim() ||
+      !guestEmail.trim() ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail) ||
+      !meetingDate ||
+      !meetingTime
+    ) {
+      return;
+    }
+
+    setInvitationPreview({
+      title: meetingTitle.trim(),
+      email: guestEmail.trim(),
+      date: meetingDate,
+      time: meetingTime
+    });
+
+    recordActivity(
+      "Meeting invitation prepared",
+      `A draft invitation for ${meetingTitle} was prepared for ${guestEmail}.`,
+      "Agent",
+      "Awaiting approval"
+    );
+  };
+
+  const approveMeetingInvitation = () => {
+    if (!invitationPreview) return;
+
+    setCalendarEvents(current => [
+      ...current,
+      {
+        id: Date.now(),
+        title: invitationPreview.title,
+        date: invitationPreview.date,
+        time: invitationPreview.time,
+        type: "Meeting",
+        guest: invitationPreview.email
+      }
+    ]);
+
+    recordActivity(
+      "Meeting invitation approved",
+      `The draft meeting with ${invitationPreview.email} was approved and added to the demo calendar. No real email was sent.`,
+      "Approval",
+      "Approved in demo"
+    );
+
+    setInvitationPreview(null);
+    setMeetingTitle("");
+    setGuestEmail("");
+    setMeetingDate("");
+    setMeetingTime("");
+  };
+
+  const rejectMeetingInvitation = () => {
+    if (!invitationPreview) return;
+
+    recordActivity(
+      "Meeting invitation rejected",
+      `The draft invitation for ${invitationPreview.email} was rejected.`,
+      "Approval",
+      "Rejected"
+    );
+
+    setInvitationPreview(null);
+  };
+
   return (
     <div className="shell">
 
@@ -667,7 +829,10 @@ export default function App() {
         <div className="sidebottom">
           <button
             className={page === "Settings" ? "nav active" : "nav"}
-            onClick={() => setPage("Settings")}
+            onClick={() => {
+              setPage("Settings");
+              setMobile(false);
+            }}
           >
             <Settings />
             <span>Settings</span>
@@ -1087,6 +1252,236 @@ export default function App() {
                   planning advice. No external calendar or email action is taken.
                 </p>
               </div>
+            </>
+          )}
+
+          {/* SMART EMAIL & CALENDAR AGENT */}
+
+          {page === "Smart Email & Calendar Agent" && (
+            <>
+              <Head
+                eyebrow="AUTOMATE YOUR DAILY SCHEDULE"
+                title="Smart Email & Calendar Agent"
+                sub="Turn email invitations into calendar events and prepare meeting invitations with human approval."
+              />
+
+              <Notice
+                title="Demo integration mode"
+                text="This version uses sample emails and a simulated calendar. No real Gmail messages are read and no external invitations are sent."
+              />
+
+              {/* EMAIL TO CALENDAR */}
+
+              <div className="panel">
+                <div className="paneltitle">
+                  <div>
+                    <h2><Inbox /> Email event detection</h2>
+                    <p>LifeSync identifies an event in an incoming email.</p>
+                  </div>
+                  <span className="chart-total">
+                    {emailSuggestions.length} sample emails
+                  </span>
+                </div>
+
+                {emailSuggestions.map(event => (
+                  <div className="message" key={event.id}>
+                    <div className="sender">
+                      <CalendarDays />
+                    </div>
+
+                    <div className="msgbody">
+                      <div className="msgmeta">
+                        <b>{event.source}</b>
+                        <span>Detected by LifeSync</span>
+                      </div>
+
+                      <h3>{event.title}</h3>
+
+                      <p>
+                        Date: {event.date}<br />
+                        Time: {event.time}<br />
+                        Meeting link: {event.link}
+                      </p>
+
+                      <div className="msgfoot">
+                        <span>{event.status}</span>
+
+                        {event.status === "Pending" && (
+                          <div className="filters">
+                            <button
+                              className="selected"
+                              onClick={() => approveEmailEvent(event)}
+                            >
+                              <Check /> Approve
+                            </button>
+
+                            <button
+                              onClick={() => rejectEmailEvent(event)}
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+                <button
+                  className="secondary"
+                  onClick={simulateWebinarEmail}
+                >
+                  <Plus /> Simulate another webinar email
+                </button>
+              </div>
+
+              {/* PREPARE MEETING INVITATION */}
+
+              <div className="panel">
+                <div className="paneltitle">
+                  <div>
+                    <h2><Send /> Prepare a meeting invitation</h2>
+                    <p>Tell LifeSync who you want to meet and when.</p>
+                  </div>
+                </div>
+
+                <div className="settings">
+                  <div>
+                    <label htmlFor="meeting-title">Meeting title</label>
+                    <input
+                      id="meeting-title"
+                      value={meetingTitle}
+                      onChange={e => setMeetingTitle(e.target.value)}
+                      placeholder="Example: Study group meeting"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="guest-email">Guest email address</label>
+                    <input
+                      id="guest-email"
+                      type="email"
+                      value={guestEmail}
+                      onChange={e => setGuestEmail(e.target.value)}
+                      placeholder="friend@example.com"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="meeting-date">Meeting date</label>
+                    <input
+                      id="meeting-date"
+                      type="date"
+                      value={meetingDate}
+                      onChange={e => setMeetingDate(e.target.value)}
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="meeting-time">Meeting time</label>
+                    <input
+                      id="meeting-time"
+                      type="time"
+                      value={meetingTime}
+                      onChange={e => setMeetingTime(e.target.value)}
+                    />
+                  </div>
+
+                  <button
+                    className="primary"
+                    disabled={
+                      !meetingTitle.trim() ||
+                      !guestEmail.trim() ||
+                      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail) ||
+                      !meetingDate ||
+                      !meetingTime
+                    }
+                    onClick={prepareInvitation}
+                  >
+                    <CalendarPlus /> Prepare invitation
+                  </button>
+                </div>
+
+                {invitationPreview && (
+                  <div className="notice">
+                    <ShieldCheck />
+                    <div>
+                      <b>Review your meeting invitation</b>
+                      <p>
+                        Meeting: {invitationPreview.title}<br />
+                        Guest: {invitationPreview.email}<br />
+                        Date: {invitationPreview.date}<br />
+                        Time: {invitationPreview.time}
+                      </p>
+
+                      <div className="filters">
+                        <button
+                          className="selected"
+                          onClick={approveMeetingInvitation}
+                        >
+                          <Check /> Approve demo invitation
+                        </button>
+
+                        <button onClick={rejectMeetingInvitation}>
+                          Reject
+                        </button>
+                      </div>
+
+                      <small>
+                        Approval adds the event to the simulated calendar.
+                        It does not send a real email.
+                      </small>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* SIMULATED CALENDAR */}
+
+              <div className="panel">
+                <div className="paneltitle">
+                  <div>
+                    <h2><CalendarDays /> LifeSync calendar</h2>
+                    <p>Events approved during this demo session.</p>
+                  </div>
+                  <span className="chart-total">
+                    {calendarEvents.length} events
+                  </span>
+                </div>
+
+                {calendarEvents.length === 0 ? (
+                  <p>No approved events yet. Try approving the sample webinar above.</p>
+                ) : (
+                  calendarEvents.map(event => (
+                    <div className="event" key={event.id}>
+                      <strong>
+                        <CalendarDays />
+                        <small>{event.type}</small>
+                      </strong>
+                      <div>
+                        <b>{event.title}</b>
+                        <small>{event.date} · {event.time}</small>
+                        {event.guest && (
+                          <small>Guest: {event.guest}</small>
+                        )}
+                        {event.link && (
+                          <small>
+                            <a href={event.link} target="_blank" rel="noreferrer">
+                              Open event link
+                            </a>
+                          </small>
+                        )}
+                      </div>
+                      <span className="success">Approved</span>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <Notice
+                title="Human approval protects your calendar."
+                text="LifeSync prepares suggestions and meeting invitations. You review each action before it is added to this demo calendar. Real Gmail and Google Calendar connections are not active yet."
+              />
             </>
           )}
 
