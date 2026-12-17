@@ -25,7 +25,7 @@ const profileData = {
         from: "Lakeside University",
         type: "University",
         subject: "CS101: Unit 3 assignment reminder",
-        body: "Your Loops, Functions and Input Validation assignment is due Sunday, December 6 at 11:59 PM ET. Review the rubric before submitting.",
+        body: "Your Loops, Functions and Input Validation assignment is due tonight at 11:59 PM ET. Keep this deadline visible and review the rubric before submitting.",
         time: "9:15 AM",
         unread: true
       },
@@ -34,7 +34,7 @@ const profileData = {
         from: "Green Valley Children's Clinic",
         type: "Hospital",
         subject: "Appointment confirmation",
-        body: "A routine pediatric appointment for your child is confirmed for tomorrow at 10:30 AM. Please bring the health card.",
+        body: "Your child has a fever. An urgent pediatric appointment is booked for tomorrow at 10:30 AM. Please call the clinic if symptoms worsen before then.",
         time: "8:42 AM",
         unread: true
       },
@@ -58,15 +58,15 @@ const profileData = {
       }
     ],
     tasks: [
-      { id: 1, title: "Complete CS101 Unit 3 assignment", course: "Computer Science", due: "Dec 6 · 11:59 PM", priority: "High", done: false },
+      { id: 1, title: "Complete CS101 Unit 3 assignment", course: "Computer Science", due: "Today · 11:59 PM", priority: "High", done: false },
       { id: 2, title: "Review loops and functions", course: "CS101", due: "Today · 7:30 PM", priority: "Medium", done: false },
       { id: 3, title: "Prepare questions for tutor session", course: "Learning", due: "Tomorrow", priority: "Low", done: true },
       { id: 4, title: "Confirm child's clinic appointment", course: "Family", due: "Tomorrow · 10:30 AM", priority: "Medium", done: false }
     ],
     events: [
-      ["06", "DEC", "CS101 Unit 3 assignment", "11:59 PM · University"],
-      ["07", "DEC", "Child's clinic appointment", "10:30 AM · Family"],
-      ["08", "DEC", "Review weekly study plan", "7:30 PM · Personal"]
+      ["17", "DEC", "CS101 Unit 3 assignment", "11:59 PM · University"],
+      ["18", "DEC", "Child's urgent clinic appointment", "10:30 AM · Family"],
+      ["19", "DEC", "Review weekly study plan", "7:30 PM · Personal"]
     ],
     planner: [
       ["7:30 AM", "Family morning routine", "Family"],
@@ -1756,7 +1756,7 @@ export default function App() {
               <div className="panel flow">
                 {[
                   "Recognize the new family priority from a sample clinic message.",
-                  "Suggest moving the study block instead of treating the plan as fixed.",
+                  "Protect the CS101 study block tonight because the assignment is due at 11:59 PM.",
                   `Keep ${profileName}'s ${currentProfile.field} assignment deadline visible so the student can make an informed choice.`,
                   `Ask ${profileName} before changing any connected calendar or sending a message.`
                 ].map((s, i) => (
@@ -1787,10 +1787,9 @@ export default function App() {
               <div className="panel approval">
                 <ShieldCheck />
                 <small>PENDING SUGGESTION</small>
-                <h2>Move the evening study block</h2>
+                <h2>Keep tonight's CS101 study block</h2>
                 <p>
-                  Suggested change: move today's {currentProfile.field} study
-                  block to tomorrow evening because of the family appointment scenario.
+                  Suggested action: keep the 7:30 PM study block tonight so the CS101 Unit 3 assignment can be submitted before its 11:59 PM deadline. The child's urgent clinic appointment is tomorrow at 10:30 AM, so it does not conflict with tonight's study time.
                 </p>
 
                 <div className="detail">
@@ -1811,7 +1810,7 @@ export default function App() {
                       setApproved(true);
                       recordActivity(
                         "Demo suggestion approved",
-                        `${profileName} approved the suggestion to move the evening study block. No external calendar was changed.`,
+                        `${profileName} approved the suggestion to keep tonight's CS101 study block. No external calendar was changed.`,
                         "Approval",
                         "Approved in demo"
                       );
