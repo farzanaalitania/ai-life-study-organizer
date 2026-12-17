@@ -495,8 +495,19 @@ export default function App() {
     setNewsletterError("");
     setNewsletterMessage("");
     try {
-      const response = await fetch("/api/public-newsletters?profile=" + encodeURIComponent(profileName));
-      const data = await response.json();
+      const response = await fetch("/api/public-newsletters?profile=" + encodeURIComponent(profileName), {
+        method: "GET",
+        headers: { Accept: "application/json" }
+      });
+      const responseText = await response.text();
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch {
+        throw new Error(response.status === 404
+          ? "The public-newsletter API is not deployed yet. Please wait for the latest Vercel deployment."
+          : "The public-newsletter service returned an unexpected response. Please check the latest Vercel deployment.");
+      }
       if (!response.ok) throw new Error(data.error || "Could not load public updates.");
       setNewsletterItems(data.newsletters || []);
       setNewsletterMessage(data.message || "");
