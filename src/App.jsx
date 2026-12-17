@@ -898,14 +898,18 @@ export default function App() {
         );
       });
 
-      setChatLog(current => [...current, { role: "assistant", text: data.reply }]);
-      setApiStatus("Agent run completed");
+      const isGeminiReply = data.provider === "Gemini";
+      const displayReply = String(data.reply).replace(/\s+(?=\d+[.)]\s)/g, "\n");
+      setChatLog(current => [...current, { role: "assistant", text: displayReply }]);
+      setApiStatus(isGeminiReply ? "Gemini response received" : "Offline fallback · AI service unavailable");
 
       recordActivity(
-        "Agent response completed",
-        data.reply.slice(0, 350),
-        "AI Decision",
-        "Success"
+        isGeminiReply ? "Gemini response received" : "Offline fallback used",
+        isGeminiReply
+          ? displayReply.slice(0, 350)
+          : String(data.fallbackReason || "The API returned a local fallback response.") + " LifeSync used a local, read-only response. No task or calendar changes were made.",
+        "API",
+        isGeminiReply ? "Success" : "Fallback"
       );
     } catch (error) {
       const fallbackReply = buildOfflineAssistantReply(message, tasks, profileName);
@@ -915,7 +919,7 @@ export default function App() {
       ]);
       setApiStatus("Offline fallback · AI service unavailable");
       recordActivity(
-        "Gemini unavailable · offline fallback used",
+        "Offline fallback used",
         (error.message || "Network or API error.") + " LifeSync returned a local task-aware response. No task or calendar changes were made.",
         "API",
         "Fallback"
@@ -1530,7 +1534,7 @@ export default function App() {
               </div>
 
               <div className="panel planner-add">
-                <h3><Plus /> Add an activity</h3>
+                <h2><Plus /> Add an activity</h2>
                 <div className="planner-form">
                   <input aria-label="Activity name" value={plannerTitle} onChange={event => setPlannerTitle(event.target.value)} placeholder="What do you need to do?" />
                   <input aria-label="Activity date" type="date" value={plannerDate} onChange={event => setPlannerDate(event.target.value)} />
@@ -1626,7 +1630,7 @@ export default function App() {
                   <button className="panel resource resource-button" type="button" key={r[0]} onClick={() => setSelectedResource(r)}>
                     <BookOpen />
                     <small>STUDY GUIDE · OPEN TO READ</small>
-                    <h3>{r[0]}</h3>
+                    <h2>{r[0]}</h2>
                     <label>{r[1]}</label>
                     <p>{r[2]}</p>
                     <span className="resource-open">Open learning material <ArrowUpRight /></span>
@@ -1985,7 +1989,7 @@ export default function App() {
                 ].map(s => (
                   <div className="panel step" key={s[0]}>
                     <small>{s[0]}</small>
-                    <h3>{s[1]}</h3>
+                    <h2>{s[1]}</h2>
                     <p>{s[2]}</p>
                   </div>
                 ))}
