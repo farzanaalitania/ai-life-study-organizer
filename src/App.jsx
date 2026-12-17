@@ -354,6 +354,17 @@ export default function App() {
   const today = new Date();
   const dayNumber = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000);
   const dailyQuote = dailyQuotes[((dayNumber % dailyQuotes.length) + dailyQuotes.length) % dailyQuotes.length];
+  const wellnessLessons = [
+    { title: "Fuel your learning", nutrition: "Try to include a fruit or vegetable and a protein food in your meals today.", mind: "When you feel overwhelmed, pause and take five slow, comfortable breaths.", balance: "Study for 25 minutes, then take a short screen-free break.", challenge: "Drink a glass of water and add one fruit or vegetable to a meal." },
+    { title: "Make room for rest", nutrition: "Do not skip meals when you are busy. Keep a simple snack nearby.", mind: "Write down one thing that is worrying you and one small step you can take.", balance: "Set a time to stop studying and prepare for sleep.", challenge: "Take a 10-minute break away from your screen." },
+    { title: "Small habits matter", nutrition: "Choose water regularly throughout the day.", mind: "Speak kindly to yourself. Learning takes time.", balance: "Choose your three most important tasks instead of trying to do everything.", challenge: "Write down your top three priorities for today." },
+    { title: "Move to refresh your mind", nutrition: "Build balanced meals with foods you enjoy and can afford.", mind: "If stress builds up, talk with someone you trust.", balance: "Stretch or walk gently between study sessions.", challenge: "Take a short walk or stretch break." },
+    { title: "Protect your energy", nutrition: "Eat regularly and notice which foods help you feel satisfied and energised.", mind: "Give yourself permission to rest. A difficult day does not define you.", balance: "Try to keep a regular sleep and wake-up routine.", challenge: "Plan a realistic bedtime for tonight." },
+    { title: "Be kind to yourself", nutrition: "Add variety to your meals when possible. There is no need for a perfect diet.", mind: "Celebrate one thing you learned, even if it was a small step.", balance: "Make a little time for a hobby or someone you care about.", challenge: "Write down one small win from today." },
+    { title: "Find your steady rhythm", nutrition: "Plan one easy meal or snack before your busiest study time.", mind: "Take a moment to notice how you feel without judging yourself.", balance: "Alternate focused study with breaks, movement, and personal time.", challenge: "Choose one healthy habit to repeat tomorrow." }
+  ];
+  const localDayNumber = Math.floor(new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime() / 86400000);
+  const wellnessLesson = wellnessLessons[((localDayNumber % wellnessLessons.length) + wellnessLessons.length) % wellnessLessons.length];
 
   const firstName = profileName;
   const profileInitials = profileName.slice(0, 2).toUpperCase();
@@ -906,6 +917,37 @@ export default function App() {
                   <span>{dailyQuote[0]}</span> <span>{dailyQuote[1]}</span> <span>{dailyQuote[2]}</span>
                 </p>
                 <p className="quote-note">{dailyQuote[3]}</p>
+              </div>
+
+              <div className="wellness-card">
+                <div className="wellness-heading">
+                  <div className="wellness-icon"><HeartPulse /></div>
+                  <div>
+                    <small>DAILY STUDENT WELLNESS COACH</small>
+                    <h2>{wellnessLesson.title}</h2>
+                    <p>A short daily lesson for your body, mind, and study routine.</p>
+                  </div>
+                  <span className="wellness-today">TODAY</span>
+                </div>
+                <div className="wellness-grid">
+                  <div className="wellness-tip nutrition">
+                    <span>🥗 NUTRITION</span>
+                    <p>{wellnessLesson.nutrition}</p>
+                  </div>
+                  <div className="wellness-tip mental">
+                    <span>🧠 MENTAL WELLBEING</span>
+                    <p>{wellnessLesson.mind}</p>
+                  </div>
+                  <div className="wellness-tip balance">
+                    <span>🌿 STUDY-LIFE BALANCE</span>
+                    <p>{wellnessLesson.balance}</p>
+                  </div>
+                </div>
+                <div className="wellness-challenge">
+                  <b>Today's small challenge</b>
+                  <p>{wellnessLesson.challenge}</p>
+                </div>
+                <small className="wellness-footnote">New lesson each day · General wellbeing education, not medical advice.</small>
               </div>
 
               <div className="stats">
