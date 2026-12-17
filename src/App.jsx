@@ -496,10 +496,6 @@ export default function App() {
   const [page, setPage] = useState(() => getPageFromPath());
   const [mobile, setMobile] = useState(false);
   const [profileName, setProfileName] = useState("Ayesha");
-  const [newsletterLoading, setNewsletterLoading] = useState(false);
-  const [newsletterError, setNewsletterError] = useState("");
-  const [newsletterItems, setNewsletterItems] = useState([]);
-  const [newsletterMessage, setNewsletterMessage] = useState("");
   const [edgeCaseStage, setEdgeCaseStage] = useState("idle");
   const [edgeCaseApproved, setEdgeCaseApproved] = useState(false);
   const [sickScenarioStage, setSickScenarioStage] = useState("idle");
@@ -736,37 +732,9 @@ export default function App() {
       }).join(", ")
     : "#E9E7F2 0% 100%";
 
-  /* Public career newsletter actions: no sign-in or private inbox access */
+  /* Career Updates is a curated directory of public publisher links.
+     It does not fetch, store, or expose newsletter or inbox records. */
 
-  const loadCareerNewsletters = async () => {
-    setNewsletterLoading(true);
-    setNewsletterError("");
-    setNewsletterMessage("");
-    try {
-      const response = await fetch("/api/public-newsletters?profile=" + encodeURIComponent(profileName), {
-        method: "GET",
-        headers: { Accept: "application/json" }
-      });
-      const responseText = await response.text();
-      let data;
-      try {
-        data = JSON.parse(responseText);
-      } catch {
-        throw new Error(response.status === 404
-          ? "The public-newsletter API is not deployed yet. Please wait for the latest Vercel deployment."
-          : "The public-newsletter service returned an unexpected response. Please check the latest Vercel deployment.");
-      }
-      if (!response.ok) throw new Error(data.error || "Could not load public updates.");
-      setNewsletterItems(data.newsletters || []);
-      setNewsletterMessage(data.message || "");
-      recordActivity("Public career updates checked", "The public-source agent checked verified feeds for " + profileName + ".", "Public RSS", "Success");
-    } catch (error) {
-      setNewsletterError(error.message || "Could not load public updates.");
-      recordActivity("Public career update check failed", error.message || "Public feed request failed.", "Public RSS", "Error");
-    } finally {
-      setNewsletterLoading(false);
-    }
-  };
   /* Task actions */
 
   const addTask = () => {
@@ -2321,29 +2289,22 @@ export default function App() {
             </>
           )}
 
-          {/* CAREER NEWSLETTER AGENT */}
+          {/* PUBLIC CAREER UPDATES */}
 
           {page === "Career Newsletter Agent" && (
             <>
               <Head
-                eyebrow="PERSONALIZED CAREER RESEARCH"
-                title="Career Newsletter Agent"
-                sub={`Career updates selected for ${profileName} · ${currentProfile.field}`}
+                eyebrow="PUBLIC CAREER RESOURCES"
+                title="Career Updates"
+                sub={`Trusted learning and career sources selected for ${profileName} · ${currentProfile.field}`}
               />
 
               <div className="newsletter-intro panel">
                 <div className="newsletter-intro-icon"><Newspaper /></div>
                 <div>
-                  <h2>Your career reading assistant</h2>
-                  <p>The agent reads publicly available updates from trusted publishers, explains key points in simple English, and highlights career opportunities and deadlines.</p>
-                  <span className="newsletter-status connected">Public sources only · no sign-in required</span>
-                  <div className="newsletter-actions">
-                    <button className="primary-btn" onClick={loadCareerNewsletters} disabled={newsletterLoading}>
-                    {newsletterLoading ? "Checking public updates..." : `Find ${profileName}'s updates`}
-                  </button>
-                  </div>
-                  {newsletterError && <p className="newsletter-error">{newsletterError}</p>}
-                  {newsletterMessage && <p className="newsletter-source-note">{newsletterMessage}</p>}
+                  <h2>Explore trusted career resources</h2>
+                  <p>Browse official publisher and organization websites selected for this demo profile. Open a source to read its latest public updates or subscribe directly with the publisher.</p>
+                  <span className="newsletter-status connected">Public links only · no email access · no personal data collection</span>
                 </div>
               </div>
 
@@ -2353,7 +2314,7 @@ export default function App() {
                     <div>
                       <small>PROFILE: {profileName.toUpperCase()}</small>
                       <h2>{profileName === "Ayesha" ? "Computer Science" : profileName === "Nadia" ? "Public Health" : "FinTech & Business"}</h2>
-                      <p>Topics this agent will look for</p>
+                      <p>Topics matched to this demo profile</p>
                     </div>
                     <div className="newsletter-profile-icon"><GraduationCap /></div>
                   </div>
@@ -2370,42 +2331,41 @@ export default function App() {
                 </div>
 
                 <div className="panel newsletter-how">
-                  <h2>What each summary will include</h2>
-                  <div className="newsletter-topic"><Newspaper /><span><b>Newsletter overview</b><small>Title, sender and received date</small></span></div>
-                  <div className="newsletter-topic"><Sparkles /><span><b>Simple summary</b><small>The most useful points in easy English</small></span></div>
-                  <div className="newsletter-topic"><ArrowUpRight /><span><b>Career opportunities</b><small>Jobs, internships, events and scholarships</small></span></div>
-                  <div className="newsletter-topic"><Clock /><span><b>Important deadlines</b><small>Dates and application links when available</small></span></div>
+                  <h2>How to use this directory</h2>
+                  <div className="newsletter-topic"><Newspaper /><span><b>Open a publisher</b><small>Visit the original public website.</small></span></div>
+                  <div className="newsletter-topic"><ArrowUpRight /><span><b>Read or subscribe</b><small>Choose the updates you want directly on that website.</small></span></div>
+                  <div className="newsletter-topic"><ShieldCheck /><span><b>Your inbox stays private</b><small>LifeSync does not connect to or read your email.</small></span></div>
                 </div>
               </div>
 
               <div className="panel newsletter-sources">
                 <div className="paneltitle">
                   <div>
-                    <small>VERIFIED PUBLISHER SOURCES</small>
-                    <h2>Authentic newsletters and career updates</h2>
-                    <p>These are real publisher or organization pages. Open the source to read or subscribe.</p>
+                    <small>PUBLIC PUBLISHER DIRECTORY</small>
+                    <h2>Recommended sources</h2>
+                    <p>These links open external publisher websites. LifeSync does not claim that you are subscribed or that a new issue has been received.</p>
                   </div>
-                  <span className="newsletter-verified"><CheckCircle2 /> Real sources</span>
+                  <span className="newsletter-verified"><CheckCircle2 /> Public links</span>
                 </div>
                 <div className="newsletter-source-list">
                   {(profileName === "Ayesha"
                     ? [
-                        { name: "IBM Think & AI newsletters", detail: "AI, security, data, automation and emerging technology.", url: "https://www.ibm.com/subscribe" },
-                        { name: "IEEE Computer Society newsletters", detail: "Computing research, technology trends and career development.", url: "https://www.computer.org/resources/newsletters" },
-                        { name: "TechTarget AI, Data & Cybersecurity", detail: "Professional updates on AI, analytics, data and cybersecurity.", url: "https://www.techtarget.com/signup/" },
-                        { name: "CrowdStrike Emerging Talent", detail: "Recruiting events, internships and early-career opportunities.", url: "https://www.crowdstrike.com/en-us/careers/university-interns/" }
+                        { name: "IBM Think", detail: "AI, security, data, automation and emerging technology.", url: "https://www.ibm.com/think" },
+                        { name: "IEEE Computer Society", detail: "Computing research, technology trends and career development.", url: "https://www.computer.org/resources/newsletters" },
+                        { name: "TechTarget", detail: "Professional coverage of AI, analytics, data and cybersecurity.", url: "https://www.techtarget.com/" },
+                        { name: "CrowdStrike University Programs", detail: "Early-career and internship opportunities in cybersecurity.", url: "https://www.crowdstrike.com/careers/university-interns/" }
                       ]
                     : profileName === "Nadia"
                     ? [
-                        { name: "WHO newsletters", detail: "Public health, digital health, health workforce and global health updates.", url: "https://www.who.int/news-room/newsletters" },
-                        { name: "NIH Fogarty Global Health Matters", detail: "Global health research news, funding and researcher opportunities.", url: "https://www.fic.nih.gov/News/pages/default.aspx" },
-                        { name: "Wellcome newsletters", detail: "Global health research, funding opportunities and events.", url: "https://wellcome.org/insights/newsletters" },
-                        { name: "CDC Around the World", detail: "Global public health developments, research and health campaigns.", url: "https://www.cdc.gov/global-health/newsletter/" }
+                        { name: "World Health Organization", detail: "Public health, digital health, health workforce and global health updates.", url: "https://www.who.int/news-room/newsletters" },
+                        { name: "NIH Fogarty International Center", detail: "Global health research news, funding and researcher opportunities.", url: "https://www.fic.nih.gov/News/pages/default.aspx" },
+                        { name: "Wellcome", detail: "Global health research, funding opportunities and events.", url: "https://wellcome.org/insights/newsletters" },
+                        { name: "US Centers for Disease Control and Prevention", detail: "Public health developments, research and health campaigns.", url: "https://www.cdc.gov/global-health/" }
                       ]
                     : [
-                        { name: "PwC FinTech Insights", detail: "FinTech, digital payments and financial regulation insights.", url: "https://www.pwc.in/industries/financial-services/fintech/subscribe-to-our-newsletters.html" },
-                        { name: "Deutsche Bank flow digest", detail: "Banking, payments, treasury and financial technology analysis.", url: "https://flow.db.com/newsletter/" },
-                        { name: "eFinancialCareers newsletters", detail: "Finance and FinTech jobs and career updates, including Asia-Pacific.", url: "https://www.efinancialcareers.com/" }
+                        { name: "PwC FinTech", detail: "FinTech, digital payments and financial services insights.", url: "https://www.pwc.in/industries/financial-services/fintech.html" },
+                        { name: "Deutsche Bank flow", detail: "Banking, payments, treasury and financial technology analysis.", url: "https://flow.db.com/" },
+                        { name: "eFinancialCareers", detail: "Finance and FinTech jobs and career updates, including Asia-Pacific.", url: "https://www.efinancialcareers.com/" }
                       ]
                   ).map(source => (
                     <div className="newsletter-source" key={source.name}>
@@ -2413,47 +2373,13 @@ export default function App() {
                       <div className="newsletter-source-copy">
                         <b>{source.name}</b>
                         <p>{source.detail}</p>
-                        <a href={source.url} target="_blank" rel="noreferrer">Visit official source <ArrowUpRight /></a>
+                        <a href={source.url} target="_blank" rel="noopener noreferrer">Visit publisher website <ArrowUpRight /></a>
                       </div>
                     </div>
                   ))}
                 </div>
-                <p className="newsletter-source-note">The agent must summarize only content it can verify from the original publisher. A subscription page is a source directory, not proof that a newsletter issue has been received or read.</p>
+                <p className="newsletter-source-note">Security and privacy: this directory contains only links and descriptions in the app. It does not fetch RSS feeds, access mailboxes, or publish sender names, email subjects, or message snippets through an API.</p>
               </div>
-
-              {newsletterItems.length > 0 ? (
-                <div className="newsletter-results">
-                  <div className="paneltitle">
-                    <div><small>PUBLICLY AVAILABLE UPDATES</small><h2>Career and industry updates</h2><p>Each item links to its original public publisher page.</p></div>
-                    <span className="newsletter-verified">{newsletterItems.length} emails checked</span>
-                  </div>
-                  {newsletterItems.map(item => (
-                    <article className="panel newsletter-result" key={item.id}>
-                      <div className="newsletter-result-head">
-                        <div><h3>{item.subject}</h3><p>{item.sender} · {item.date}</p></div>
-                        <a href={item.link} target="_blank" rel="noreferrer">Read original <ArrowUpRight /></a>
-                      </div>
-                      {item.summary ? (
-                        <>
-                          <p>{item.summary.summary}</p>
-                          <div className="newsletter-result-columns">
-                            <div><b>Career opportunities</b><ul>{(item.summary.opportunities || []).map((v, i) => <li key={i}>{v}</li>)}</ul></div>
-                            <div><b>Deadlines</b><ul>{(item.summary.deadlines || []).map((v, i) => <li key={i}>{v}</li>)}</ul></div>
-                          </div>
-                          <small className="newsletter-result-reason">{item.summary.reason}</small>
-                        </>
-                      ) : <p>{item.snippet}</p>}
-                    </article>
-                  ))}
-                </div>
-              ) : (
-                <div className="panel newsletter-empty">
-                  <div className="newsletter-empty-icon"><Inbox /></div>
-                  <h2>Newsletter summaries will appear here</h2>
-                  <p>Select “Find ${profileName}'s updates” above to retrieve the latest publicly available updates from publisher feeds. No email account is accessed.</p>
-                  <span className="newsletter-status connected">Ready to check public feeds</span>
-                </div>
-              )}
             </>
           )}
 
