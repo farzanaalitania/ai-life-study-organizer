@@ -479,14 +479,14 @@ function buildOfflineAssistantReply(message, taskList, profileName) {
   const openTasks = (Array.isArray(taskList) ? taskList : []).filter(task => !task.done);
   if (/task|deadline|due|priority|study plan|workload/.test(question)) {
     if (!openTasks.length) {
-      return "I'm in offline mode because the AI service is unavailable. I checked the tasks available in this demo, and there are no open tasks in the current list.";
+      return "The AI Assistant is temporarily unavailable. I checked the tasks available in this demo, and there are no open tasks in the current list.";
     }
     const summary = openTasks.slice(0, 3).map(task =>
       "• " + task.title + " (" + (task.due || "no deadline set") + ")"
     ).join("\n");
-    return "I'm in offline mode because the AI service is unavailable, but I can still summarize " + profileName + "'s open tasks from the app:\n" + summary + "\nPlease check the task list for the full details. I have not changed your schedule.";
+    return "The AI Assistant is temporarily unavailable, but I can still summarize " + profileName + "'s open tasks from the app:\n" + summary + "\nPlease check the task list for the full details. I have not changed your schedule.";
   }
-  return "The AI service is temporarily unavailable, so I'm using a basic offline response. I can still help you review the tasks shown in LifeSync, organize one step at a time, and keep your schedule under your control. Please try the AI Assistant again in a little while.";
+  return "The AI Assistant is temporarily unavailable. I can still help you review the tasks shown in LifeSync, organize one step at a time, and keep your schedule under your control. Please try the AI Assistant again in a little while.";
 }
 
 export default function App() {
