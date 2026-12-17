@@ -353,6 +353,7 @@ export default function App() {
   const [filter, setFilter] = useState("All");
   const [query, setQuery] = useState("");
   const [newTask, setNewTask] = useState("");
+  const [selectedResource, setSelectedResource] = useState(null);
   const [chat, setChat] = useState("");
   const [approved, setApproved] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
@@ -1413,15 +1414,58 @@ export default function App() {
 
               <div className="resourcegrid">
                 {currentProfile.resources.map(r => (
-                  <div className="panel resource" key={r[0]}>
+                  <button className="panel resource resource-button" type="button" key={r[0]} onClick={() => setSelectedResource(r)}>
                     <BookOpen />
-                    <small>STUDY GUIDE</small>
+                    <small>STUDY GUIDE · OPEN TO READ</small>
                     <h3>{r[0]}</h3>
                     <label>{r[1]}</label>
                     <p>{r[2]}</p>
-                  </div>
+                    <span className="resource-open">Open learning material <ArrowUpRight /></span>
+                  </button>
                 ))}
               </div>
+
+              {selectedResource && (
+                <div className="panel resource-reader">
+                  <div className="resource-reader-head">
+                    <div><small>LEARNING MATERIAL</small><h2>{selectedResource[0]}</h2><label>{selectedResource[1]}</label></div>
+                    <button className="secondary" type="button" onClick={() => setSelectedResource(null)}>Close</button>
+                  </div>
+                  <p>{selectedResource[2]}</p>
+                  {selectedResource[0] === "Loops and Functions: Quick Guide" ? (
+                    <>
+                      <h3>1. What is a loop?</h3><p>A loop repeats a block of code while a condition is true or for each item in a collection. It helps avoid writing the same instruction many times.</p>
+                      <pre><code>{'for (let i = 1; i <= 3; i++) {\n  console.log(i);\n}'}</code></pre>
+                      <p><b>Example:</b> This JavaScript loop prints 1, 2, and 3. The variable <code>i</code> changes each time, and the loop stops after 3.</p>
+                      <h3>2. What is a function?</h3><p>A function is a reusable block of code that performs a task. It can receive information through parameters and send a result back with <code>return</code>.</p>
+                      <pre><code>{'function add(a, b) {\n  return a + b;\n}\nconsole.log(add(2, 3)); // 5'}</code></pre>
+                      <h3>3. Parameters and arguments</h3><p><b>Parameters</b> are the names in the function definition (<code>a</code> and <code>b</code>). <b>Arguments</b> are the actual values passed when calling it (2 and 3).</p>
+                      <h3>Check your understanding</h3><p>What will <code>add(4, 6)</code> return? Answer: 10, because the function adds its two arguments.</p>
+                    </>
+                  ) : selectedResource[0] === "Input Validation Checklist" ? (
+                    <>
+                      <h3>Why validate input?</h3><p>Input validation checks that information entered by a user is present and in the expected format before the program uses it. It helps prevent errors and confusing results.</p>
+                      <h3>Checklist</h3><ul><li>Check required fields are not empty.</li><li>Check numbers are within an allowed range.</li><li>Check email or date formats when needed.</li><li>Trim unnecessary spaces.</li><li>Show a clear message explaining how to fix invalid input.</li><li>Validate on the server too when data is sent to a server.</li></ul>
+                      <h3>Example</h3><pre><code>{'const age = Number(input);\nif (!Number.isInteger(age) || age < 0 || age > 120) {\n  console.log("Enter a valid age.");\n}'}</code></pre>
+                      <p><b>Why?</b> The program rejects text, decimals, negative values, and unrealistic ages rather than accepting them as valid.</p>
+                      <h3>Practice</h3><p>Test the values 20, -2, 15.5, and "hello". Only 20 should pass this example.</p>
+                    </>
+                  ) : selectedResource[0] === "Study in Small Blocks" ? (
+                    <>
+                      <h3>Plan a manageable session</h3><p>Choose one clear task, such as reading two pages or solving three practice questions. Avoid planning a long list for one sitting.</p>
+                      <h3>Try a 25-minute focus block</h3><ol><li>Spend 2 minutes choosing the task and opening what you need.</li><li>Work for 20 minutes with notifications muted.</li><li>Use the final 3 minutes to note what you completed and what comes next.</li><li>Take a short break before another block.</li></ol>
+                      <h3>Example</h3><p>Instead of “study programming”, write “practise three loop questions from CS101”. A specific goal is easier to start and review.</p>
+                      <h3>Remember</h3><p>Family responsibilities can interrupt a plan. Adjust the next block without treating a change of plan as failure.</p>
+                    </>
+                  ) : (
+                    <>
+                      <h3>Key ideas</h3><p>{selectedResource[2]}</p>
+                      <h3>How to study this topic</h3><ol><li>Write down the main terms and explain each in your own words.</li><li>Connect the topic to one real-world example.</li><li>Summarize the most important idea in three sentences.</li><li>Make two practice questions and answer them without looking at your notes.</li></ol>
+                      <h3>Review question</h3><p>What is one important concept from this guide, and how could it be applied in a real situation?</p>
+                    </>
+                  )}
+                </div>
+              )}
             </>
           )}
 
