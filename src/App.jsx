@@ -69,12 +69,13 @@ const profileData = {
       ["19", "DEC", "Review weekly study plan", "7:30 PM · Personal"]
     ],
     planner: [
-      ["7:30 AM", "Family morning routine", "Family"],
-      ["9:00 AM", "Home and personal tasks", "Personal"],
-      ["1:00 PM", "Rest and family time", "Break"],
-      ["7:30 PM", "CS101 focused study block", "Study"],
-      ["8:15 PM", "Practice loops and functions", "Study"],
-      ["9:00 PM", "Review and prepare tomorrow", "Personal"]
+      ["2026-12-18", "7:30 AM", "Family morning routine", "Family"],
+      ["2026-12-18", "7:30 PM", "Review loops and functions", "Study"],
+      ["2026-12-19", "10:30 AM", "Confirm child's clinic appointment", "Family"],
+      ["2026-12-20", "8:00 PM", "Complete CS101 practice questions", "Study"],
+      ["2026-12-21", "7:30 PM", "Work on programming assignment", "Study"],
+      ["2026-12-22", "8:00 PM", "Review Unit 3 and make notes", "Study"],
+      ["2026-12-23", "9:00 AM", "Plan next week's study goals", "Personal"]
     ],
     resources: [
       ["Loops and Functions: Quick Guide", "CS101 · 12 min read", "A refresher on iteration, parameters, and return values."],
@@ -140,12 +141,13 @@ const profileData = {
       ["09", "DEC", "Review research questions", "6:30 PM · Study"]
     ],
     planner: [
-      ["8:00 AM", "Morning routine", "Personal"],
-      ["10:00 AM", "Read public health lecture notes", "Study"],
-      ["1:00 PM", "Rest and personal time", "Break"],
-      ["6:30 PM", "Epidemiology focused study", "Study"],
-      ["7:15 PM", "Review disease transmission models", "Study"],
-      ["8:00 PM", "Prepare research questions", "Research"]
+      ["2026-12-18", "8:00 AM", "Morning routine and breakfast", "Personal"],
+      ["2026-12-18", "6:30 PM", "Review epidemiology lecture notes", "Study"],
+      ["2026-12-19", "10:00 AM", "Read community health assessment", "Study"],
+      ["2026-12-20", "6:30 PM", "Study disease transmission models", "Study"],
+      ["2026-12-21", "7:00 PM", "Draft research questions", "Research"],
+      ["2026-12-22", "8:00 AM", "Review public health case study", "Study"],
+      ["2026-12-23", "7:00 PM", "Prepare weekly learning summary", "Personal"]
     ],
     resources: [
       ["Introduction to Epidemiology", "Public Health · 15 min read", "Understand disease distribution and patterns in populations."],
@@ -211,12 +213,13 @@ const profileData = {
       ["09", "DEC", "Leadership discussion response", "7:00 PM · Study"]
     ],
     planner: [
-      ["8:00 AM", "Morning routine", "Personal"],
-      ["10:00 AM", "Review business strategy notes", "Study"],
-      ["1:00 PM", "Personal and work commitments", "Personal"],
-      ["7:00 PM", "Financial management study", "Study"],
-      ["7:45 PM", "Strategic management case study", "Study"],
-      ["8:30 PM", "Prepare leadership discussion", "Management"]
+      ["2026-12-18", "8:00 AM", "Morning routine", "Personal"],
+      ["2026-12-18", "7:00 PM", "Review financial management notes", "Study"],
+      ["2026-12-19", "10:00 AM", "Work on strategic management case", "Study"],
+      ["2026-12-20", "7:00 PM", "Prepare leadership discussion response", "Management"],
+      ["2026-12-21", "8:00 AM", "Review business strategy", "Study"],
+      ["2026-12-22", "7:30 PM", "Complete finance practice questions", "Study"],
+      ["2026-12-23", "9:00 AM", "Plan project and work priorities", "Work"]
     ],
     resources: [
       ["Strategic Management Essentials", "MBA · 15 min read", "Review competitive advantage and strategic decision-making."],
@@ -535,7 +538,7 @@ export default function App() {
   const [messages, setMessages] = useState(profileData.Ayesha.messages);
   const [tasks, setTasks] = useState(profileData.Ayesha.tasks);
   const [plannerItems, setPlannerItems] = useState(() =>
-    Object.fromEntries(Object.entries(profileData).map(([name, data]) => [name, data.planner.map((item, index) => ({ id: name + "-" + index, time: item[0], title: item[1], category: item[2] }))]))
+    Object.fromEntries(Object.entries(profileData).map(([name, data]) => [name, data.planner.map((item, index) => ({ id: name + "-" + index, date: item[0], time: item[1], title: item[2], category: item[3] }))]))
   );
   const todayISO = new Date().getFullYear() + "-" + String(new Date().getMonth() + 1).padStart(2, "0") + "-" + String(new Date().getDate()).padStart(2, "0");
   const [plannerTitle, setPlannerTitle] = useState("");
