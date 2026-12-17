@@ -246,6 +246,30 @@ const nav = [
   ["Edge Case Lab", AlertCircle]
 ];
 
+const pageRoutes = {
+  "Dashboard": "/",
+  "Smart Inbox": "/smart-inbox",
+  "Task Manager": "/task-manager",
+  "Daily Planner": "/daily-planner",
+  "Study Resources": "/study-resources",
+  "AI Assistant": "/ai-assistant",
+  "Demo Agent": "/demo-agent",
+  "Data Flow": "/data-flow",
+  "Sick Child Scenario": "/sick-child-scenario",
+  "Human Approval": "/human-approval",
+  "Agent Activity Log": "/agent-activity-log",
+  "Smart Email & Calendar Agent": "/smart-email-calendar-agent",
+  "Career Newsletter Agent": "/career-newsletter-agent",
+  "Edge Case Lab": "/edge-case-lab",
+  "Settings": "/settings"
+};
+
+function getPageFromPath() {
+  if (typeof window === "undefined") return "Dashboard";
+  const path = window.location.pathname.replace(/\\/+$/, "") || "/";
+  return Object.keys(pageRoutes).find(page => pageRoutes[page] === path) || "Dashboard";
+}
+
 /* --------------------------------------------------
    LOGO AND SHARED COMPONENTS
 -------------------------------------------------- */
@@ -433,7 +457,7 @@ function StudyStopwatch({ profileName }) {
 -------------------------------------------------- */
 
 export default function App() {
-  const [page, setPage] = useState("Dashboard");
+  const [page, setPage] = useState(() => getPageFromPath());
   const [mobile, setMobile] = useState(false);
   const [profileName, setProfileName] = useState("Ayesha");
   const [newsletterLoading, setNewsletterLoading] = useState(false);
@@ -446,6 +470,32 @@ export default function App() {
 
 
   const currentProfile = profileData[profileName];
+
+  const navigateTo = nextPage => {
+    const nextPath = pageRoutes[nextPage] || "/";
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({ page: nextPage }, "", nextPath);
+    }
+    setPage(nextPage);
+    setMobile(false);
+  };
+
+  useEffect(() => {
+    const handlePopState = () => setPage(getPageFromPath());
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  useEffect(() => {
+    const pageUrl = "https://ai-life-study-organizer.vercel.app" + (pageRoutes[page] || "/");
+    document.title = page === "Dashboard"
+      ? "LifeSync | AI Life & Study Organizer"
+      : page + " | LifeSync";
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute("href", pageUrl);
+    const openGraphUrl = document.querySelector('meta[property="og:url"]');
+    if (openGraphUrl) openGraphUrl.setAttribute("content", pageUrl);
+  }, [page]);
 
   const [messages, setMessages] = useState(profileData.Ayesha.messages);
   const [tasks, setTasks] = useState(profileData.Ayesha.tasks);
@@ -1047,7 +1097,7 @@ export default function App() {
             key={n}
             className={page === n ? "nav active" : "nav"}
             onClick={() => {
-              setPage(n);
+              navigateTo(n);
               setMobile(false);
             }}
           >
@@ -1064,7 +1114,7 @@ export default function App() {
             key={n}
             className={page === n ? "nav active" : "nav"}
             onClick={() => {
-              setPage(n);
+              navigateTo(n);
               setMobile(false);
             }}
           >
@@ -1078,7 +1128,7 @@ export default function App() {
           <button
             className={page === "Settings" ? "nav active" : "nav"}
             onClick={() => {
-              setPage("Settings");
+              navigateTo("Settings");
               setMobile(false);
             }}
           >
@@ -1130,7 +1180,7 @@ export default function App() {
                   <h1>Welcome back, {firstName} <i>✦</i></h1>
                   <p>{currentProfile.program} · {currentProfile.focus}</p>
                 </div>
-                <button className="primary" onClick={() => setPage("Daily Planner")}>
+                <button className="primary" onClick={() => navigateTo("Daily Planner")}>
                   <Plus /> Plan my day
                 </button>
               </div>
@@ -1168,7 +1218,7 @@ export default function App() {
                       <h2>Today's priorities</h2>
                       <p>Your next small steps</p>
                     </div>
-                    <button className="link" onClick={() => setPage("Task Manager")}>
+                    <button className="link" onClick={() => navigateTo("Task Manager")}>
                       View all ↗
                     </button>
                   </div>
@@ -1264,7 +1314,7 @@ export default function App() {
                   <b>Need help balancing everything?</b>
                   <p>Your assistant can help break big tasks into manageable steps.</p>
                 </div>
-                <button className="secondary" onClick={() => setPage("AI Assistant")}>
+                <button className="secondary" onClick={() => navigateTo("AI Assistant")}>
                   Talk to assistant ↗
                 </button>
               </div>
@@ -1974,7 +2024,7 @@ export default function App() {
                   </div>
                 ))}
                 {sickScenarioStage === "complete" ? (
-                  <button className="primary" type="button" onClick={() => setPage("Human Approval")}>Review recommendation in Human Approval <ArrowUpRight /></button>
+                  <button className="primary" type="button" onClick={() => navigateTo("Human Approval")}>Review recommendation in Human Approval <ArrowUpRight /></button>
                 ) : (
                   <p>Press “Run sick child scenario” to start the demo and record its steps in Agent Activity Log.</p>
                 )}
