@@ -72,7 +72,6 @@ export default async function handler(req, res) {
   }
 
   const apiKey = String(process.env.GEMINI_API_KEY || "").trim();
-  const profileName = String(requestProfileName || "student").slice(0, 80);
 
   const requestBody = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : null;
   if (!requestBody) {
@@ -84,6 +83,7 @@ export default async function handler(req, res) {
 
   const { messages, tasks, profile } = requestBody;
   const requestProfileName = profile?.name;
+  const profileName = String(requestProfileName || "student").slice(0, 80);
   if (!Array.isArray(messages) || messages.length === 0 || messages.length > 10) {
     return res.status(400).json({ error: "Please send between 1 and 10 messages." });
   }
