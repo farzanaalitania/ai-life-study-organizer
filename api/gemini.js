@@ -131,7 +131,7 @@ export default async function handler(req, res) {
     parts: [{ text: item.text.slice(0, 4000) }]
   }));
 
-  const modelCandidates = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+  const modelCandidates = ["gemini-3.8-flash", "gemini-3.6-flash"];
 
   async function callGemini(selectedModel, requestContents, systemText, generationConfig = {}) {
     const response = await fetch(
