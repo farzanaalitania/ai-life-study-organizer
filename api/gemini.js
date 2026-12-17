@@ -37,7 +37,7 @@ function hasAllowedOrigin(req) {
   const forwardedProtocol = req.headers["x-forwarded-proto"] || "https";
   const protocol = String(forwardedProtocol).split(",")[0].trim().toLowerCase();
   const sameOrigin = host ? protocol + "://" + host : "";
-  const configuredOrigin = String(process.env.APP_ORIGIN || "").trim().replace(/\\/$/, "");
+  const configuredOrigin = String(process.env.APP_ORIGIN || "").trim().replace(/\/+$/, "");
   const allowed = new Set([
     "https://ai-life-study-organizer.vercel.app",
     configuredOrigin
