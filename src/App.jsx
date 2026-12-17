@@ -242,7 +242,8 @@ const nav = [
   ["Human Approval", ShieldCheck],
   ["Agent Activity Log", Activity],
   ["Smart Email & Calendar Agent", CalendarPlus],
-  ["Career Newsletter Agent", Newspaper]
+  ["Career Newsletter Agent", Newspaper],
+  ["Edge Case Lab", AlertCircle]
 ];
 
 /* --------------------------------------------------
@@ -293,6 +294,8 @@ export default function App() {
   const [newsletterError, setNewsletterError] = useState("");
   const [newsletterItems, setNewsletterItems] = useState([]);
   const [newsletterMessage, setNewsletterMessage] = useState("");
+  const [edgeCaseStage, setEdgeCaseStage] = useState("idle");
+  const [edgeCaseApproved, setEdgeCaseApproved] = useState(false);
 
 
   const currentProfile = profileData[profileName];
@@ -822,6 +825,29 @@ export default function App() {
     setInvitationPreview(null);
   };
 
+  const runScheduleConflictTest = () => {
+    setEdgeCaseStage("recovered");
+    setEdgeCaseApproved(false);
+    recordActivity("Schedule conflict detected", profileName + "'s study session and family responsibility overlap from 7:00 PM to 8:00 PM.", "AI Decision", "Detected");
+    recordActivity("Safe schedule alternative prepared", "The agent recommends moving the study session to 6:00 PM–7:00 PM. No schedule was changed automatically.", "AI Decision", "Suggestion ready");
+  };
+
+  const approveScheduleConflict = () => {
+    setEdgeCaseApproved(true);
+    setEdgeCaseStage("verified");
+    recordActivity("Schedule suggestion approved", profileName + " approved the proposed 6:00 PM–7:00 PM study time in this simulation. No real calendar was edited.", "Approval", "Approved in demo");
+  };
+
+  const rejectScheduleConflict = () => {
+    setEdgeCaseStage("rejected");
+    recordActivity("Schedule suggestion declined", profileName + " declined the proposed schedule change. The original commitments were left unchanged.", "Approval", "Rejected");
+  };
+
+  const resetScheduleConflictTest = () => {
+    setEdgeCaseStage("idle");
+    setEdgeCaseApproved(false);
+  };
+
   return (
     <div className="shell">
 
@@ -1268,6 +1294,39 @@ export default function App() {
                 Illustrative schedule · Times are demo suggestions,
                 not calendar events.
               </p>
+            </>
+          )}
+
+          {/* EDGE CASE LAB */}
+
+          {page === "Edge Case Lab" && (
+            <>
+              <Head eyebrow="TEST HOW LIFESYNC RECOVERS" title="Edge Case Lab" sub="A schedule-conflict test showing how the Planner Agent detects a problem and asks for human approval." />
+              <div className="panel scenario">
+                <AlertCircle />
+                <div><small>SIMULATED EDGE CASE · DAILY PLANNER</small><h2>Two commitments at the same time</h2><p>{profileName} has a study session and a family responsibility scheduled for 7:00 PM–8:00 PM. The planner must not silently discard either commitment.</p></div>
+              </div>
+              <div className="panel">
+                <div className="paneltitle"><div><small>CONFLICT DETAILS</small><h2>Overlapping schedule</h2><p>Both commitments are important and need to be considered.</p></div><span className="activity-status error">Conflict found</span></div>
+                <div className="task"><div><b>{currentProfile.field} study session</b><small>7:00 PM–8:00 PM · University</small></div><label>Study</label></div>
+                <div className="task"><div><b>Family responsibility</b><small>7:00 PM–8:00 PM · Family</small></div><label>Family</label></div>
+                <div className="newsletter-actions"><button className="primary-btn" onClick={runScheduleConflictTest}>Run edge case test</button><button className="secondary-btn" onClick={resetScheduleConflictTest}>Reset test</button></div>
+              </div>
+              {edgeCaseStage !== "idle" && (
+                <div className="panel flow">
+                  <div className="paneltitle"><div><small>AGENT RECOVERY TRACE</small><h2>What the agent did</h2></div><span className="activity-status success">{edgeCaseStage === "rejected" ? "Suggestion declined" : edgeCaseApproved ? "Verified" : "Recovery prepared"}</span></div>
+                  {[
+                    ["01", "Detect", "Found two commitments occupying the same time slot."],
+                    ["02", "Analyze", "Kept both commitments and treated the family responsibility as fixed for this scenario."],
+                    ["03", "Recover", "Prepared an alternative study time: 6:00 PM–7:00 PM."],
+                    ["04", "Request approval", "Waits for the student to approve or reject the proposed change."],
+                    ["05", "Verify", edgeCaseApproved ? "Approval recorded. The proposed time does not overlap the family commitment." : edgeCaseStage === "rejected" ? "The suggestion was rejected. The original schedule remains unchanged." : "Waiting for the student decision. No schedule has been changed."]
+                  ].map(step => <div className="flowrow" key={step[0]}><strong>{step[0]}</strong><div><b>{step[1]}</b><p>{step[2]}</p></div></div>)}
+                  {edgeCaseStage === "recovered" && <div className="newsletter-actions"><button className="primary-btn" onClick={approveScheduleConflict}>Approve proposed time</button><button className="secondary-btn" onClick={rejectScheduleConflict}>Reject suggestion</button></div>}
+                  {edgeCaseApproved && <p className="success">✓ Test passed: the suggestion was approved and the time conflict is resolved in this simulation.</p>}
+                </div>
+              )}
+              <Notice title="Human approval comes before changes." text="This is a local simulation using sample commitments. It records the decision in Agent Activity Log but does not edit a real calendar or change the Daily Planner data." />
             </>
           )}
 
