@@ -1,8 +1,74 @@
 // LifeSync Gemini endpoint with a project-local, read-only tool-use loop.
+
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const RATE_LIMIT_MAX_REQUESTS = 15;
+const MAX_BODY_BYTES = 48 * 1024;
+const requestBuckets = new Map();
+
+function getClientIp(req) {
+  const forwarded = req.headers["x-forwarded-for"];
+  if (typeof forwarded === "string" && forwarded.trim()) return forwarded.split(",")[0].trim();
+  return req.socket?.remoteAddress || "unknown";
+}
+
+function checkRateLimit(ip, now = Date.now()) {
+  const bucket = requestBuckets.get(ip);
+  if (!bucket || now - bucket.startedAt >= RATE_LIMIT_WINDOW_MS) {
+    requestBuckets.set(ip, { startedAt: now, count: 1 });
+    if (requestBuckets.size > 5000) {
+      for (const [key, value] of requestBuckets) {
+        if (now - value.startedAt >= RATE_LIMIT_WINDOW_MS) requestBuckets.delete(key);
+      }
+    }
+    return { allowed: true };
+  }
+  if (bucket.count >= RATE_LIMIT_MAX_REQUESTS) {
+    return { allowed: false, retryAfter: Math.max(1, Math.ceil((RATE_LIMIT_WINDOW_MS - (now - bucket.startedAt)) / 1000)) };
+  }
+  bucket.count += 1;
+  return { allowed: true };
+}
+
+function hasAllowedOrigin(req) {
+  const origin = req.headers.origin;
+  if (typeof origin !== "string" || !origin) return false;
+  const forwardedHost = req.headers["x-forwarded-host"] || req.headers.host || "";
+  const host = String(forwardedHost).split(",")[0].trim().toLowerCase();
+  const forwardedProtocol = req.headers["x-forwarded-proto"] || "https";
+  const protocol = String(forwardedProtocol).split(",")[0].trim().toLowerCase();
+  const sameOrigin = host ? protocol + "://" + host : "";
+  const configuredOrigin = String(process.env.APP_ORIGIN || "").trim().replace(/\\/$/, "");
+  const allowed = new Set([
+    "https://ai-life-study-organizer.vercel.app",
+    configuredOrigin
+  ].filter(Boolean));
+  if (process.env.NODE_ENV !== "production") {
+    allowed.add("http://localhost:5173");
+    allowed.add("http://127.0.0.1:5173");
+  }
+  return origin === sameOrigin || allowed.has(origin);
+}
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed." });
+  }
+
+  if (!hasAllowedOrigin(req)) {
+    return res.status(403).json({ error: "Request origin is not allowed." });
+  }
+
+  const clientIp = getClientIp(req);
+  const rateLimit = checkRateLimit(clientIp);
+  if (!rateLimit.allowed) {
+    res.setHeader("Retry-After", String(rateLimit.retryAfter));
+    return res.status(429).json({ error: "Too many requests. Please try again shortly." });
+  }
+
+  const contentLength = Number(req.headers["content-length"] || 0);
+  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+    return res.status(413).json({ error: "Request is too large. Please shorten your message." });
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
@@ -12,17 +78,26 @@ export default async function handler(req, res) {
     });
   }
 
-  const { messages, tasks, profile } = req.body || {};
-  if (!Array.isArray(messages) || messages.length === 0) {
-    return res.status(400).json({ error: "Please enter a message." });
+  const requestBody = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : null;
+  if (!requestBody) {
+    return res.status(400).json({ error: "A valid JSON request body is required." });
+  }
+  if (JSON.stringify(requestBody).length > MAX_BODY_BYTES) {
+    return res.status(413).json({ error: "Request is too large. Please shorten your message." });
   }
 
-  const safeMessages = messages.slice(-10).filter((item) =>
+  const { messages, tasks, profile } = requestBody;
+  if (!Array.isArray(messages) || messages.length === 0 || messages.length > 10) {
+    return res.status(400).json({ error: "Please send between 1 and 10 messages." });
+  }
+
+  const safeMessages = messages.filter((item) =>
     item && ["user", "assistant"].includes(item.role) &&
-    typeof item.text === "string" && item.text.trim()
+    typeof item.text === "string" && item.text.trim() &&
+    item.text.length <= 2000
   );
-  if (!safeMessages.length) {
-    return res.status(400).json({ error: "No valid messages were provided." });
+  if (safeMessages.length !== messages.length) {
+    return res.status(400).json({ error: "Each message must have a valid role and contain 1 to 2,000 characters." });
   }
 
   const currentDate = new Date().toISOString().slice(0, 10);
