@@ -537,8 +537,11 @@ export default function App() {
   const [plannerItems, setPlannerItems] = useState(() =>
     Object.fromEntries(Object.entries(profileData).map(([name, data]) => [name, data.planner.map((item, index) => ({ id: name + "-" + index, time: item[0], title: item[1], category: item[2] }))]))
   );
+  const todayISO = new Date().getFullYear() + "-" + String(new Date().getMonth() + 1).padStart(2, "0") + "-" + String(new Date().getDate()).padStart(2, "0");
   const [plannerTitle, setPlannerTitle] = useState("");
   const [plannerTime, setPlannerTime] = useState("18:00");
+  const [plannerDate, setPlannerDate] = useState(todayISO);
+  const [plannerMonth, setPlannerMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [plannerCategory, setPlannerCategory] = useState("Study");
 
   const [filter, setFilter] = useState("All");
@@ -815,7 +818,7 @@ export default function App() {
     if (!title || !plannerTime) return;
     const [hours, minutes] = plannerTime.split(":");
     const displayTime = new Date(2000, 0, 1, Number(hours), Number(minutes)).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-    const item = { id: Date.now(), time: displayTime, title, category: plannerCategory };
+    const item = { id: Date.now(), date: plannerDate, time: displayTime, title, category: plannerCategory };
     setPlannerItems(current => ({
       ...current,
       [profileName]: [...(current[profileName] || []), item].sort((a, b) => {
@@ -1524,33 +1527,46 @@ export default function App() {
               </div>
 
               <div className="panel planner-add">
-                <h3><Plus /> Add to your day</h3>
+                <h3><Plus /> Add an activity</h3>
                 <div className="planner-form">
                   <input aria-label="Activity name" value={plannerTitle} onChange={event => setPlannerTitle(event.target.value)} placeholder="What do you need to do?" />
+                  <input aria-label="Activity date" type="date" value={plannerDate} onChange={event => setPlannerDate(event.target.value)} />
                   <input aria-label="Activity time" type="time" value={plannerTime} onChange={event => setPlannerTime(event.target.value)} />
                   <select aria-label="Activity category" value={plannerCategory} onChange={event => setPlannerCategory(event.target.value)}>
-                    <option>Study</option>
-                    <option>Family</option>
-                    <option>Personal</option>
-                    <option>Work</option>
-                    <option>Break</option>
+                    <option>Study</option><option>Family</option><option>Personal</option><option>Work</option><option>Break</option>
                   </select>
                   <button className="primary" type="button" onClick={addPlannerItem} disabled={!plannerTitle.trim()}><Plus /> Add activity</button>
                 </div>
-                <small className="planner-hint">Your additions appear in this demo planner for the current profile. They are not sent to an external calendar.</small>
+                <small className="planner-hint">Choose a date to place an activity in your monthly plan. Changes stay in this demo profile.</small>
               </div>
 
-              <div className="panel timeline">
-                {(plannerItems[profileName] || []).map(e => (
-                  <div className="event" key={e.id}>
-                    <strong>{e.time}</strong>
-                    <div>
-                      <b>{e.title}</b>
-                      <small>{e.category}</small>
-                    </div>
-                  </div>
-                ))}
+              <div className="panel" style={{padding:"20px",marginTop:"18px"}}>
+                <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px",marginBottom:"16px"}}>
+                  <button className="secondary" type="button" aria-label="Previous month" onClick={() => setPlannerMonth(new Date(plannerMonth.getFullYear(),plannerMonth.getMonth()-1,1))}>‹</button>
+                  <h2 style={{margin:0}}>{plannerMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h2>
+                  <button className="secondary" type="button" aria-label="Next month" onClick={() => setPlannerMonth(new Date(plannerMonth.getFullYear(),plannerMonth.getMonth()+1,1))}>›</button>
+                </div>
+                <div style={{display:"grid",gridTemplateColumns:"repeat(7,minmax(0,1fr))",gap:"6px",textAlign:"center"}}>
+                  {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(day=><b key={day} style={{fontSize:"12px",padding:"7px 0"}}>{day}</b>)}
+                  {Array.from({length:new Date(plannerMonth.getFullYear(),plannerMonth.getMonth(),1).getDay()},(_,i)=><span key={"blank-"+i}/>)}
+                  {Array.from({length:new Date(plannerMonth.getFullYear(),plannerMonth.getMonth()+1,0).getDate()},(_,i)=>{
+                    const day=i+1;
+                    const dateKey=plannerMonth.getFullYear()+"-"+String(plannerMonth.getMonth()+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+                    const dayItems=(plannerItems[profileName]||[]).filter(item=>item.date===dateKey);
+                    const chosen=plannerDate===dateKey;
+                    return <button key={dateKey} type="button" onClick={()=>setPlannerDate(dateKey)} aria-pressed={chosen} style={{minHeight:"66px",border:chosen?"2px solid var(--primary)":"1px solid var(--border)",borderRadius:"10px",background:chosen?"var(--surface-2)":"transparent",color:"inherit",padding:"5px 2px",display:"flex",flexDirection:"column",alignItems:"center",gap:"4px"}}>
+                      <b>{day}</b><small style={{fontSize:"10px",lineHeight:1.2}}>{dayItems.length?dayItems.length+" item"+(dayItems.length===1?"":"s"):""}</small>
+                    </button>;
+                  })}
+                </div>
+                <div style={{marginTop:"18px"}}>
+                  <h3 style={{marginBottom:"10px"}}>{new Date(plannerDate+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})}</h3>
+                  {(plannerItems[profileName]||[]).filter(item=>item.date===plannerDate).sort((a,b)=>a.time.localeCompare(b.time)).length===0
+                    ? <p className="muted">No activities planned for this date. Select another day or add an activity above.</p>
+                    : (plannerItems[profileName]||[]).filter(item=>item.date===plannerDate).sort((a,b)=>a.time.localeCompare(b.time)).map(item=><div className="event" key={item.id}><strong>{item.time}</strong><div><b>{item.title}</b><small>{item.category}</small></div></div>)}
+                </div>
               </div>
+              <p className="disclaimer">Monthly planner · Select a date to view its activities. Demo data only; no external calendar is changed.</p>
 
               <p className="disclaimer">
                 Illustrative schedule · Times are demo suggestions,
