@@ -1,6 +1,4 @@
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
-
 :root {
   font-family: 'DM Sans', system-ui, sans-serif;
   color: #29334A;
@@ -8,8 +6,8 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --purple: #6552B5;
-  --purple-dark: #55439F;
+  --purple: #4B348D;
+  --purple-dark: #38256F;
   --mint: #65B9AD;
   --ink: #29334A;
   --muted: #596579;
@@ -173,7 +171,7 @@ main {
   height: 36px;
   border-radius: 50%;
   background: #E9E4FC;
-  color: #5B4BB0;
+  color: #49358B;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -226,7 +224,7 @@ main {
 }
 
 .nav.active {
-  color: #5B4BB0;
+  color: #49358B;
   background: #F0EDFC;
   font-weight: 700;
 }
@@ -238,7 +236,7 @@ main {
   padding: 0 5px;
   border-radius: 20px;
   background: #E8E3FA;
-  color: #5B4BB0;
+  color: #49358B;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -402,7 +400,7 @@ footer {
 }
 
 .secondary {
-  color: #5B4BB0;
+  color: #49358B;
   background: #F0EDFC;
 }
 
@@ -440,7 +438,7 @@ footer {
   border: 1px solid #EDE9FC;
   border-radius: 12px;
   background: linear-gradient(110deg, #F3F0FD, #F1F8F6);
-  color: #5B4BB0;
+  color: #49358B;
   font-size: 12px;
   line-height: 1.7;
 }
@@ -500,7 +498,7 @@ footer {
 
 /* COLORFUL WELLNESS TEXT */
 .wellness-heading h2 {
-  background: linear-gradient(90deg, #765BCB, #D36C91, #279B8A);
+  background: linear-gradient(90deg, #4A368B, #A34D70, #1D7165);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -515,7 +513,7 @@ footer {
 }
 
 .wellness-tip.nutrition p { color: #A66B25; }
-.wellness-tip.mental p { color: #7760B5; }
+.wellness-tip.mental p { color: #4B368C; }
 .wellness-tip.balance p { color: #328875; }
 
 .wellness-challenge b {
@@ -572,7 +570,7 @@ footer {
 }
 
 .wellness-tip.nutrition > span { color: #C58B3D; }
-.wellness-tip.mental > span { color: #8873C9; }
+.wellness-tip.mental > span { color: #5A4699; }
 .wellness-tip.balance > span { color: #4D9C88; }
 
 .wellness-tip p {
@@ -793,7 +791,7 @@ footer {
   height: 45px;
   border-radius: 10px;
   background: #F1EEFC;
-  color: #5B4BB0;
+  color: #49358B;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1011,7 +1009,7 @@ footer {
 .filters button.selected {
   border-color: #E7E1FA;
   background: #F1EEFC;
-  color: #5B4BB0;
+  color: #49358B;
   font-weight: 700;
 }
 
@@ -1092,7 +1090,7 @@ footer {
   border: 0;
   border-radius: 6px;
   background: #F2EFFC;
-  color: #5B4BB0;
+  color: #49358B;
   font-size: 9px;
   font-weight: 700;
 }
@@ -1397,7 +1395,7 @@ footer {
   align-items: center;
   justify-content: center;
   background: #F0EDFC;
-  color: #5B4BB0;
+  color: #49358B;
   font-size: 12px;
 }
 
@@ -1635,7 +1633,7 @@ footer {
   border: 1px solid #E7E3F3;
   border-radius: 8px;
   background: #FFFFFF;
-  color: #5B4BB0;
+  color: #49358B;
   font-size: 11px;
 }
 
@@ -2174,7 +2172,7 @@ footer {
   border: 1px solid #e9e4f8;
   border-radius: 12px;
   background: #fff;
-  color: #5B4BB0;
+  color: #49358B;
   font-size: 10px;
   font-weight: 700;
   white-space: nowrap;
@@ -2242,4 +2240,23 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   .assistant-eye { animation: none; }
   .assistant-pupil { transition: none; }
+}
+
+
+/* Self-hosted DM Sans and stronger purple text contrast */
+.pagehead small,
+.welcome > div > small,
+.link,
+.secondary,
+.nav.active,
+.nav em,
+.filters button.selected,
+.event > strong,
+.quote {
+  color: #49358B;
+}
+
+.notice.warning {
+  border-color: #E7C98A;
+  background: #FFF9EA;
 }
