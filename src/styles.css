@@ -768,7 +768,7 @@ footer {
 }
 
 .strike {
-  color: #A3A7B4 !important;
+  color: #6b7280 !important;
   text-decoration: line-through;
 }
 
@@ -1194,7 +1194,7 @@ footer {
   letter-spacing: 1px;
 }
 
-.resource h3 {
+.resource h2 {
   margin: 0;
   color: #465065;
   font-size: 13px;
@@ -1261,6 +1261,7 @@ footer {
 }
 
 .bubble {
+  white-space: pre-line;
   max-width: 82%;
   padding: 12px 15px;
   border-radius: 12px;
@@ -1323,7 +1324,7 @@ footer {
   letter-spacing: 1px;
 }
 
-.step h3 {
+.step h2 {
   margin: 12px 0 8px;
   color: #465065;
   font-size: 13px;
