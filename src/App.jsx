@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import {
   LayoutDashboard, Inbox, ListTodo, CalendarDays, BookOpen,
@@ -5,6 +6,8 @@ import {
   HeartPulse, Landmark, ShieldCheck, Bot, GitBranch, Baby,
   Send, Menu, X, ArrowUpRight, Search
 } from "lucide-react";
+
+const profiles = ["Ayesha", "Nadia", "Rafi"];
 
 const initialMessages = [
   {
@@ -93,9 +96,82 @@ const nav = [
   ["Human Approval", ShieldCheck]
 ];
 
+function MotherLogo() {
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      aria-label="Mother holding a child beside books and a laptop"
+    >
+      <path
+        d="M17 78h66"
+        stroke="white"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M23 72V49c0-15 10-26 24-26s24 11 24 26v23"
+        fill="#F5C9A9"
+      />
+      <path
+        d="M28 46c0-17 9-28 23-28 12 0 21 10 21 25-8-1-15-6-19-12-5 8-14 13-25 15Z"
+        fill="#49344F"
+      />
+      <circle cx="51" cy="43" r="15" fill="#E8AD8D"/>
+      <path
+        d="M36 39c2-14 10-21 19-21 10 0 17 8 18 19-9-1-17-6-21-12-4 7-9 11-16 14Z"
+        fill="#49344F"
+      />
+      <path
+        d="M37 57c-8 5-12 13-12 21h48c0-12-7-22-19-25"
+        fill="#8274D6"
+      />
+      <circle cx="68" cy="48" r="10" fill="#F1C6A5"/>
+      <path
+        d="M59 45c1-9 7-13 13-11 5 2 8 7 7 12-5-1-10-4-12-8-2 4-4 6-8 7Z"
+        fill="#49344F"
+      />
+      <path
+        d="M60 59c5-5 13-5 18 1 4 5 5 11 4 17H58c-2-7-1-13 2-18Z"
+        fill="#65B9AD"
+      />
+      <path
+        d="M10 66h18v12H10z"
+        fill="#E7B66B"
+        stroke="white"
+        strokeWidth="2"
+      />
+      <path
+        d="M12 62h18v12H12z"
+        fill="#F5D69E"
+        stroke="white"
+        strokeWidth="2"
+      />
+      <path
+        d="M76 66h15v12H76z"
+        fill="#65B9AD"
+        stroke="white"
+        strokeWidth="2"
+      />
+      <path
+        d="M75 63h17v4H75z"
+        fill="white"
+      />
+      <path
+        d="M79 78v-8h9v8"
+        stroke="white"
+        strokeWidth="2"
+      />
+    </svg>
+  );
+}
+
 export default function App() {
   const [page, setPage] = useState("Dashboard");
   const [mobile, setMobile] = useState(false);
+  const [profileName, setProfileName] = useState("Ayesha");
   const [messages, setMessages] = useState(initialMessages);
   const [tasks, setTasks] = useState(seedTasks);
   const [filter, setFilter] = useState("All");
@@ -111,6 +187,9 @@ export default function App() {
   const [approved, setApproved] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
   const [apiStatus, setApiStatus] = useState("Ready to connect");
+
+  const firstName = profileName;
+  const profileInitials = profileName.slice(0, 2).toUpperCase();
 
   const done = tasks.filter(t => t.done).length;
   const unread = messages.filter(m => m.unread).length;
@@ -277,7 +356,9 @@ export default function App() {
     <div className="shell">
       <aside className={mobile ? "sidebar open" : "sidebar"}>
         <div className="brand">
-          <div className="logo"><Sparkles /></div>
+          <div className="logo">
+            <MotherLogo />
+          </div>
           <div>
             <b>LifeSync</b>
             <small>Life & Study Organizer</small>
@@ -292,10 +373,10 @@ export default function App() {
         </div>
 
         <div className="profile">
-          <div className="avatar">AR</div>
+          <div className="avatar">{profileInitials}</div>
           <div>
-            <b>Ayesha Rahman</b>
-            <small>Online student · Mom</small>
+            <b>{profileName}</b>
+            <small>Demo profile</small>
           </div>
         </div>
 
@@ -369,7 +450,7 @@ export default function App() {
           <div className="righthead">
             Sunday, December 6, 2026
             <Bell />
-            <div className="avatar small">AR</div>
+            <div className="avatar small">{profileInitials}</div>
           </div>
         </header>
 
@@ -381,7 +462,7 @@ export default function App() {
               <div className="welcome">
                 <div>
                   <small>YOUR PERSONAL WORKSPACE</small>
-                  <h1>Welcome back, Ayesha <i>✦</i></h1>
+                  <h1>Welcome back, {firstName} <i>✦</i></h1>
                   <p>Let's make today a little more manageable.</p>
                 </div>
 
@@ -648,7 +729,7 @@ export default function App() {
 
               <div className="progressline">
                 {done} of {tasks.length} completed
-                <progress value={done} max={tasks.length} />
+                <progress value={done} max={tasks.length || 1} />
               </div>
 
               <div className="panel">
@@ -831,15 +912,17 @@ export default function App() {
               <Head
                 eyebrow="HOW THE AGENT WORKS"
                 title="Demo Agent"
-                sub="A transparent walkthrough of the organizer's decision process."
+                sub="A transparent six-step workflow with human approval."
               />
 
               <div className="four">
                 {[
-                  ["01", "Receive", "A sample university, clinic, or bank message arrives."],
-                  ["02", "Understand", "Identify the source, topic, date, and possible urgency."],
-                  ["03", "Suggest", "Propose a task or schedule update for Ayesha to review."],
-                  ["04", "Ask permission", "Any external action waits for Ayesha's approval."]
+                  ["01", "Receive information", "A sample university, clinic, or bank message arrives."],
+                  ["02", "Understand the message", "Identify the source, topic, date, and possible urgency."],
+                  ["03", "Make a decision", "The AI considers the message and the existing task list."],
+                  ["04", "Prepare an action", "Suggest a task, reminder, or schedule adjustment."],
+                  ["05", "Request approval", `${profileName} reviews the suggestion before any external action.`],
+                  ["06", "Record the result", "The demo records whether the suggestion was approved or declined."]
                 ].map(s => (
                   <div className="panel step" key={s[0]}>
                     <small>{s[0]}</small>
@@ -851,7 +934,7 @@ export default function App() {
 
               <Notice
                 title="Human oversight is always part of the flow."
-                text="The demo shows suggestions only. It does not send messages, change real calendars, or contact institutions."
+                text="This is a demonstration workflow. It shows how an AI agent could prepare actions, but it does not send messages, change real calendars, or contact institutions."
               />
             </>
           )}
@@ -869,8 +952,9 @@ export default function App() {
                 {[
                   ["Input sources", "Fictional university, hospital, and bank messages"],
                   ["Message understanding", "Source, topic, date, and urgency are identified"],
-                  ["Organizer records", "A suggested task or schedule item is prepared"],
-                  ["Human review", "Ayesha checks the suggestion and decides what happens next"]
+                  ["Decision and planning", "The organizer considers tasks and prepares a suggestion"],
+                  ["Human review", `${profileName} checks the suggestion and decides what happens next`],
+                  ["Result recording", "The demo records the approval decision"]
                 ].map((s, i) => (
                   <div className="flowrow" key={s[0]}>
                     <strong>{i + 1}</strong>
@@ -884,7 +968,7 @@ export default function App() {
 
               <Notice
                 title="No real integrations are active."
-                text="All sources and records are simulated for this demonstration. No personal data is transmitted."
+                text="All sources and records are simulated for this demonstration. No personal data is transmitted to external services by this workflow."
               />
             </>
           )}
@@ -902,9 +986,9 @@ export default function App() {
                 <Baby />
                 <div>
                   <small>DEMO SCENARIO</small>
-                  <h2>Ayesha's child is unwell</h2>
+                  <h2>{profileName}'s child is unwell</h2>
                   <p>
-                    A family health need changes Ayesha's planned evening study block.
+                    A family health need changes the planned evening study block.
                   </p>
                 </div>
               </div>
@@ -913,8 +997,8 @@ export default function App() {
                 {[
                   "Recognize the new family priority from a sample clinic message.",
                   "Suggest moving the study block instead of treating the plan as fixed.",
-                  "Keep the assignment deadline visible so Ayesha can make an informed choice.",
-                  "Ask Ayesha before changing any connected calendar or sending a message."
+                  "Keep the assignment deadline visible so the student can make an informed choice.",
+                  `Ask ${profileName} before changing any connected calendar or sending a message.`
                 ].map((s, i) => (
                   <div className="flowrow" key={i}>
                     <strong>{i + 1}</strong>
@@ -951,6 +1035,8 @@ export default function App() {
                 <div className="detail">
                   <span>Requested by</span>
                   <b>LifeSync Assistant</b>
+                  <span>Reviewed by</span>
+                  <b>{profileName}</b>
                   <span>Impact</span>
                   <b>Study schedule only</b>
                   <span>External action</span>
@@ -966,7 +1052,7 @@ export default function App() {
                   </button>
                 ) : (
                   <p className="success">
-                    ✓ Approved in this demo. No real calendar was changed.
+                    ✓ Approved by {profileName} in this demo. No real calendar was changed.
                   </p>
                 )}
               </div>
@@ -984,22 +1070,64 @@ export default function App() {
               <Head
                 eyebrow="DEMO PROFILE"
                 title="Settings"
-                sub="Application information and sample profile."
+                sub="Choose who is using the LifeSync demonstration."
               />
 
               <div className="panel settings">
-                {[
-                  ["Name", "Ayesha Rahman"],
-                  ["Program", "Online BSc Computer Science"],
-                  ["University", "Lakeside University Online"],
-                  ["Study window", "7:30–9:30 PM ET"],
-                  ["Integration mode", "Simulated"]
-                ].map(x => (
-                  <div key={x[0]}>
-                    <span>{x[0]}</span>
-                    <b>{x[1]}</b>
-                  </div>
-                ))}
+                <div className="profile-setting">
+                  <span>Choose demo profile</span>
+                  <select
+                    value={profileName}
+                    onChange={e => {
+                      setProfileName(e.target.value);
+                      setChatLog([
+                        {
+                          role: "assistant",
+                          text: `Hi ${e.target.value}! I can help break an assignment into smaller steps, organize your day, or think through competing priorities. What would you like help with?`
+                        }
+                      ]);
+                      setApproved(false);
+                    }}
+                    aria-label="Choose demo profile"
+                  >
+                    {profiles.map(name => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <span>Selected profile</span>
+                  <b>{profileName}</b>
+                </div>
+
+                <div>
+                  <span>Program</span>
+                  <b>Online BSc Computer Science</b>
+                </div>
+
+                <div>
+                  <span>University</span>
+                  <b>Lakeside University Online</b>
+                </div>
+
+                <div>
+                  <span>Study window</span>
+                  <b>7:30–9:30 PM ET</b>
+                </div>
+
+                <div>
+                  <span>Integration mode</span>
+                  <b>Simulated</b>
+                </div>
+
+                <p className="disclaimer">
+                  Profile selection updates the name and avatar throughout the app.
+                  This demo selection is temporary and resets when the page reloads.
+                  All three profiles currently share the same sample tasks and messages.
+                </p>
               </div>
             </>
           )}
