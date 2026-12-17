@@ -8,81 +8,226 @@ import {
   CheckCircle2, AlertCircle
 } from "lucide-react";
 
+/* --------------------------------------------------
+   PROFILE DATA
+-------------------------------------------------- */
+
+const profileData = {
+  Ayesha: {
+    program: "Online BSc Computer Science",
+    field: "Computer Science",
+    university: "Lakeside University Online",
+    studyWindow: "7:30–9:30 PM ET",
+    studyBlocks: 3,
+    messages: [
+      {
+        id: 1,
+        from: "Lakeside University",
+        type: "University",
+        subject: "CS101: Unit 3 assignment reminder",
+        body: "Your Loops, Functions and Input Validation assignment is due Sunday, December 6 at 11:59 PM ET. Review the rubric before submitting.",
+        time: "9:15 AM",
+        unread: true
+      },
+      {
+        id: 2,
+        from: "Green Valley Children's Clinic",
+        type: "Hospital",
+        subject: "Appointment confirmation",
+        body: "A routine pediatric appointment for your child is confirmed for tomorrow at 10:30 AM. Please bring the health card.",
+        time: "8:42 AM",
+        unread: true
+      },
+      {
+        id: 3,
+        from: "Community Bank",
+        type: "Bank",
+        subject: "Monthly account statement is ready",
+        body: "Your November statement is available in your online banking account. This is a simulated notification.",
+        time: "Yesterday",
+        unread: false
+      },
+      {
+        id: 4,
+        from: "Lakeside University",
+        type: "University",
+        subject: "Study skills workshop this week",
+        body: "Join the online study skills workshop on Thursday. Registration is optional.",
+        time: "Yesterday",
+        unread: false
+      }
+    ],
+    tasks: [
+      { id: 1, title: "Complete CS101 Unit 3 assignment", course: "Computer Science", due: "Dec 6 · 11:59 PM", priority: "High", done: false },
+      { id: 2, title: "Review loops and functions", course: "CS101", due: "Today · 7:30 PM", priority: "Medium", done: false },
+      { id: 3, title: "Prepare questions for tutor session", course: "Learning", due: "Tomorrow", priority: "Low", done: true },
+      { id: 4, title: "Confirm child's clinic appointment", course: "Family", due: "Tomorrow · 10:30 AM", priority: "Medium", done: false }
+    ],
+    events: [
+      ["06", "DEC", "CS101 Unit 3 assignment", "11:59 PM · University"],
+      ["07", "DEC", "Child's clinic appointment", "10:30 AM · Family"],
+      ["08", "DEC", "Review weekly study plan", "7:30 PM · Personal"]
+    ],
+    planner: [
+      ["7:30 AM", "Family morning routine", "Family"],
+      ["9:00 AM", "Home and personal tasks", "Personal"],
+      ["1:00 PM", "Rest and family time", "Break"],
+      ["7:30 PM", "CS101 focused study block", "Study"],
+      ["8:15 PM", "Practice loops and functions", "Study"],
+      ["9:00 PM", "Review and prepare tomorrow", "Personal"]
+    ],
+    resources: [
+      ["Loops and Functions: Quick Guide", "CS101 · 12 min read", "A refresher on iteration, parameters, and return values."],
+      ["Input Validation Checklist", "Programming · 8 min read", "Common validation patterns and edge cases to test."],
+      ["Study in Small Blocks", "Wellbeing · 5 min read", "A practical guide to focused study around family routines."]
+    ],
+    focus: "Programming assignments and coding practice"
+  },
+
+  Nadia: {
+    program: "Degree in Public Health",
+    field: "Public Health",
+    university: "Lakeside University Online",
+    studyWindow: "6:30–8:30 PM ET",
+    studyBlocks: 3,
+    messages: [
+      {
+        id: 11,
+        from: "Lakeside University",
+        type: "University",
+        subject: "Introduction to Epidemiology assignment",
+        body: "Your assignment on disease patterns and population health is due Sunday. Review the required case study.",
+        time: "9:20 AM",
+        unread: true
+      },
+      {
+        id: 12,
+        from: "Public Health Department",
+        type: "University",
+        subject: "Community health research workshop",
+        body: "A sample notification about a community health research workshop and data collection methods.",
+        time: "10:15 AM",
+        unread: true
+      },
+      {
+        id: 13,
+        from: "Green Valley Children's Clinic",
+        type: "Hospital",
+        subject: "Health awareness appointment reminder",
+        body: "A simulated reminder about a family health awareness appointment.",
+        time: "Yesterday",
+        unread: false
+      },
+      {
+        id: 14,
+        from: "Community Bank",
+        type: "Bank",
+        subject: "Monthly account statement is ready",
+        body: "Your November statement is available in your online banking account. This is a simulated notification.",
+        time: "Yesterday",
+        unread: false
+      }
+    ],
+    tasks: [
+      { id: 11, title: "Complete Introduction to Epidemiology assignment", course: "Public Health", due: "Dec 7 · 11:59 PM", priority: "High", done: false },
+      { id: 12, title: "Review disease transmission models", course: "Epidemiology", due: "Today · 6:30 PM", priority: "Medium", done: false },
+      { id: 13, title: "Read community health case study", course: "Community Health", due: "Tomorrow", priority: "Medium", done: false },
+      { id: 14, title: "Prepare research questions", course: "Research", due: "Dec 9", priority: "Low", done: true }
+    ],
+    events: [
+      ["07", "DEC", "Epidemiology assignment", "11:59 PM · University"],
+      ["08", "DEC", "Community health workshop", "2:00 PM · Research"],
+      ["09", "DEC", "Review research questions", "6:30 PM · Study"]
+    ],
+    planner: [
+      ["8:00 AM", "Morning routine", "Personal"],
+      ["10:00 AM", "Read public health lecture notes", "Study"],
+      ["1:00 PM", "Rest and personal time", "Break"],
+      ["6:30 PM", "Epidemiology focused study", "Study"],
+      ["7:15 PM", "Review disease transmission models", "Study"],
+      ["8:00 PM", "Prepare research questions", "Research"]
+    ],
+    resources: [
+      ["Introduction to Epidemiology", "Public Health · 15 min read", "Understand disease distribution and patterns in populations."],
+      ["Community Health Assessment", "Community Health · 12 min read", "Learn the basics of identifying community health needs."],
+      ["Research Methods Checklist", "Research · 8 min read", "A practical checklist for planning a public health research project."]
+    ],
+    focus: "Epidemiology, community health and research"
+  },
+
+  Rafi: {
+    program: "Master of Business Administration (MBA)",
+    field: "Business Administration",
+    university: "Lakeside University Online",
+    studyWindow: "7:00–9:00 PM ET",
+    studyBlocks: 3,
+    messages: [
+      {
+        id: 21,
+        from: "Lakeside University",
+        type: "University",
+        subject: "MBA: Strategic Management case study",
+        body: "Your strategic management case study is due Sunday. Review the business analysis requirements.",
+        time: "9:10 AM",
+        unread: true
+      },
+      {
+        id: 22,
+        from: "Business School",
+        type: "University",
+        subject: "Financial Management seminar",
+        body: "A sample invitation to an online seminar about financial planning and business decisions.",
+        time: "10:30 AM",
+        unread: true
+      },
+      {
+        id: 23,
+        from: "Community Bank",
+        type: "Bank",
+        subject: "Monthly account statement is ready",
+        body: "Your November statement is available in your online banking account. This is a simulated notification.",
+        time: "Yesterday",
+        unread: false
+      },
+      {
+        id: 24,
+        from: "Lakeside University",
+        type: "University",
+        subject: "Leadership discussion forum",
+        body: "Prepare a short response about leadership approaches in modern organizations.",
+        time: "Yesterday",
+        unread: false
+      }
+    ],
+    tasks: [
+      { id: 21, title: "Complete Strategic Management case study", course: "MBA", due: "Dec 7 · 11:59 PM", priority: "High", done: false },
+      { id: 22, title: "Review financial management concepts", course: "Finance", due: "Today · 7:00 PM", priority: "Medium", done: false },
+      { id: 23, title: "Prepare leadership discussion response", course: "Management", due: "Tomorrow", priority: "Medium", done: false },
+      { id: 24, title: "Read business strategy chapter", course: "Strategy", due: "Dec 9", priority: "Low", done: true }
+    ],
+    events: [
+      ["07", "DEC", "Strategic Management case study", "11:59 PM · University"],
+      ["08", "DEC", "Financial Management seminar", "2:00 PM · Business School"],
+      ["09", "DEC", "Leadership discussion response", "7:00 PM · Study"]
+    ],
+    planner: [
+      ["8:00 AM", "Morning routine", "Personal"],
+      ["10:00 AM", "Review business strategy notes", "Study"],
+      ["1:00 PM", "Personal and work commitments", "Personal"],
+      ["7:00 PM", "Financial management study", "Study"],
+      ["7:45 PM", "Strategic management case study", "Study"],
+      ["8:30 PM", "Prepare leadership discussion", "Management"]
+    ],
+    resources: [
+      ["Strategic Management Essentials", "MBA · 15 min read", "Review competitive advantage and strategic decision-making."],
+      ["Financial Management Basics", "Finance · 12 min read", "Understand key financial concepts used in business."],
+      ["Leadership and Organizations", "Management · 10 min read", "Explore leadership approaches and organizational behavior."]
+    ],
+    focus: "Business strategy, finance and leadership"
+  }
+};
+
 const profiles = ["Ayesha", "Nadia", "Rafi"];
-
-const initialMessages = [
-  {
-    id: 1,
-    from: "Lakeside University",
-    type: "University",
-    subject: "CS101: Unit 3 assignment reminder",
-    body: "Your Loops, Functions and Input Validation assignment is due Sunday, December 6 at 11:59 PM ET. Review the rubric before submitting.",
-    time: "9:15 AM",
-    unread: true
-  },
-  {
-    id: 2,
-    from: "Green Valley Children's Clinic",
-    type: "Hospital",
-    subject: "Appointment confirmation",
-    body: "A routine pediatric appointment for your child is confirmed for tomorrow at 10:30 AM. Please bring the health card.",
-    time: "8:42 AM",
-    unread: true
-  },
-  {
-    id: 3,
-    from: "Community Bank",
-    type: "Bank",
-    subject: "Monthly account statement is ready",
-    body: "Your November statement is available in your online banking account. This is a simulated notification.",
-    time: "Yesterday",
-    unread: false
-  },
-  {
-    id: 4,
-    from: "Lakeside University",
-    type: "University",
-    subject: "Study skills workshop this week",
-    body: "Join the online study skills workshop on Thursday. Registration is optional.",
-    time: "Yesterday",
-    unread: false
-  }
-];
-
-const seedTasks = [
-  {
-    id: 1,
-    title: "Complete CS101 Unit 3 assignment",
-    course: "Computer Science",
-    due: "Dec 6 · 11:59 PM",
-    priority: "High",
-    done: false
-  },
-  {
-    id: 2,
-    title: "Review loops and functions",
-    course: "CS101",
-    due: "Today · 7:30 PM",
-    priority: "Medium",
-    done: false
-  },
-  {
-    id: 3,
-    title: "Prepare questions for tutor session",
-    course: "Learning",
-    due: "Tomorrow",
-    priority: "Low",
-    done: true
-  },
-  {
-    id: 4,
-    title: "Confirm child's clinic appointment",
-    course: "Family",
-    due: "Tomorrow · 10:30 AM",
-    priority: "Medium",
-    done: false
-  }
-];
 
 const nav = [
   ["Dashboard", LayoutDashboard],
@@ -98,15 +243,15 @@ const nav = [
   ["Agent Activity Log", Activity]
 ];
 
+/* --------------------------------------------------
+   LOGO AND SHARED COMPONENTS
+-------------------------------------------------- */
+
 function MotherLogo() {
   return (
-    <svg
-      viewBox="0 0 100 100"
-      fill="none"
+    <svg viewBox="0 0 100 100" fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      role="img"
-      aria-label="Mother holding a child beside books and a laptop"
-    >
+      role="img" aria-label="Mother holding a child beside books">
       <path d="M17 78h66" stroke="white" strokeWidth="4" strokeLinecap="round"/>
       <path d="M23 72V49c0-15 10-26 24-26s24 11 24 26v23" fill="#F5C9A9"/>
       <path d="M28 46c0-17 9-28 23-28 12 0 21 10 21 25-8-1-15-6-19-12-5 8-14 13-25 15Z" fill="#49344F"/>
@@ -125,27 +270,57 @@ function MotherLogo() {
   );
 }
 
+function Head({ eyebrow, title, sub }) {
+  return (
+    <div className="pagehead">
+      <small>{eyebrow}</small>
+      <h1>{title}</h1>
+      <p>{sub}</p>
+    </div>
+  );
+}
+
+function Notice({ title, text }) {
+  return (
+    <div className="notice">
+      <ShieldCheck />
+      <div>
+        <b>{title}</b>
+        <p>{text}</p>
+      </div>
+    </div>
+  );
+}
+
+/* --------------------------------------------------
+   MAIN APP
+-------------------------------------------------- */
+
 export default function App() {
   const [page, setPage] = useState("Dashboard");
   const [mobile, setMobile] = useState(false);
   const [profileName, setProfileName] = useState("Ayesha");
-  const [messages, setMessages] = useState(initialMessages);
-  const [tasks, setTasks] = useState(seedTasks);
+
+  const currentProfile = profileData[profileName];
+
+  const [messages, setMessages] = useState(profileData.Ayesha.messages);
+  const [tasks, setTasks] = useState(profileData.Ayesha.tasks);
+
   const [filter, setFilter] = useState("All");
   const [query, setQuery] = useState("");
   const [newTask, setNewTask] = useState("");
   const [chat, setChat] = useState("");
-  const [chatLog, setChatLog] = useState([
-    {
-      role: "assistant",
-      text: "Hi Ayesha! I can help break an assignment into smaller steps, organize your day, or think through competing priorities. What would you like help with?"
-    }
-  ]);
   const [approved, setApproved] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
   const [apiStatus, setApiStatus] = useState("Ready to connect");
 
-  // Agent Activity Log
+  const [chatLog, setChatLog] = useState([
+    {
+      role: "assistant",
+      text: "Hi Ayesha! I can help you organize your study tasks and daily priorities. What would you like help with?"
+    }
+  ]);
+
   const [activityLog, setActivityLog] = useState([
     {
       id: 1,
@@ -157,7 +332,21 @@ export default function App() {
     }
   ]);
 
-  const recordActivity = (title, detail, category = "Agent", status = "Recorded") => {
+  const firstName = profileName;
+  const profileInitials = profileName.slice(0, 2).toUpperCase();
+
+  const done = tasks.filter(t => t.done).length;
+  const unread = messages.filter(m => m.unread).length;
+  const openTasks = tasks.filter(t => !t.done).length;
+
+  /* Activity logging */
+
+  const recordActivity = (
+    title,
+    detail,
+    category = "Agent",
+    status = "Recorded"
+  ) => {
     setActivityLog(current => [
       {
         id: Date.now() + Math.random(),
@@ -171,38 +360,74 @@ export default function App() {
     ].slice(0, 100));
   };
 
-  const firstName = profileName;
-  const profileInitials = profileName.slice(0, 2).toUpperCase();
+  const getActivityIcon = category => {
+    if (category === "API") return <Activity />;
+    if (category === "Task") return <CheckCircle2 />;
+    if (category === "Approval") return <ShieldCheck />;
+    if (category === "AI Decision") return <Sparkles />;
+    return <Clock />;
+  };
 
-  const done = tasks.filter(t => t.done).length;
-  const unread = messages.filter(m => m.unread).length;
+  /* Profile switching */
+
+  const changeProfile = selected => {
+    setProfileName(selected);
+    setMessages(profileData[selected].messages.map(m => ({ ...m })));
+    setTasks(profileData[selected].tasks.map(t => ({ ...t })));
+    setFilter("All");
+    setQuery("");
+    setNewTask("");
+    setApproved(false);
+
+    setChatLog([
+      {
+        role: "assistant",
+        text: `Hi ${selected}! You're using the ${profileData[selected].program} demo profile. I can help organize your assignments, study schedule, and priorities. What would you like help with?`
+      }
+    ]);
+
+    setChat("");
+    setApiStatus("Ready to connect");
+
+    recordActivity(
+      "Demo profile changed",
+      `The active profile changed to ${selected} (${profileData[selected].program}). Its sample messages and tasks were loaded.`,
+      "System",
+      "Updated"
+    );
+  };
+
+  /* Workload chart */
 
   const workloadCategories = [
     {
       name: "Study",
-      count: tasks.filter(
-        t => !t.done && !["family", "work", "personal"].includes((t.course || "").toLowerCase())
+      count: tasks.filter(t =>
+        !t.done &&
+        !["family", "work", "personal"].includes(
+          (t.course || "").toLowerCase()
+        )
       ).length,
       color: "#8274D6"
     },
     {
       name: "Family",
-      count: tasks.filter(
-        t => !t.done && (t.course || "").toLowerCase() === "family"
+      count: tasks.filter(t =>
+        !t.done && (t.course || "").toLowerCase() === "family"
       ).length,
       color: "#65B9AD"
     },
     {
       name: "Work",
-      count: tasks.filter(
-        t => !t.done && (t.course || "").toLowerCase() === "work"
+      count: tasks.filter(t =>
+        !t.done && (t.course || "").toLowerCase() === "work"
       ).length,
       color: "#E7B66B"
     },
     {
       name: "Personal",
-      count: tasks.filter(
-        t => !t.done && (t.course || "").toLowerCase() === "personal"
+      count: tasks.filter(t =>
+        !t.done && (t.course || "").toLowerCase() === "personal"
       ).length,
       color: "#E58F9B"
     }
@@ -218,10 +443,12 @@ export default function App() {
   const workloadGradient = workloadTotal
     ? workloadCategories.map(item => {
         const start = workloadOffset;
-        workloadOffset += (item.count / workloadTotal) * 100;
+        workloadOffset += item.count / workloadTotal * 100;
         return `${item.color} ${start}% ${workloadOffset}%`;
       }).join(", ")
     : "#E9E7F2 0% 100%";
+
+  /* Task actions */
 
   const addTask = () => {
     if (!newTask.trim()) return;
@@ -242,7 +469,7 @@ export default function App() {
 
     recordActivity(
       "New task added",
-      `The task "${title}" was added to Task Manager.`,
+      `The task "${title}" was added to ${profileName}'s Task Manager.`,
       "Task",
       "Created"
     );
@@ -250,7 +477,7 @@ export default function App() {
     setNewTask("");
   };
 
-  const toggleTask = (id) => {
+  const toggleTask = id => {
     const task = tasks.find(t => t.id === id);
     if (!task) return;
 
@@ -270,9 +497,10 @@ export default function App() {
     );
   };
 
+  /* Gemini AI */
+
   const sendChat = async () => {
     const message = chat.trim();
-
     if (!message || isThinking) return;
 
     const nextLog = [
@@ -287,7 +515,7 @@ export default function App() {
 
     recordActivity(
       "Gemini API request sent",
-      `A request was sent to /api/gemini. User message: "${message.slice(0, 180)}"`,
+      `A request was sent to /api/gemini for ${profileName}. Message: "${message.slice(0, 180)}"`,
       "API",
       "Request sent"
     );
@@ -295,23 +523,22 @@ export default function App() {
     try {
       const response = await fetch("/api/gemini", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          profile: {
+            name: profileName,
+            program: currentProfile.program,
+            focus: currentProfile.focus,
+            studyWindow: currentProfile.studyWindow
+          },
           messages: nextLog.slice(-10),
           tasks: tasks.map(({ title, course, due, done, priority }) => ({
-            title,
-            course,
-            due,
-            done,
-            priority
+            title, course, due, done, priority
           }))
         })
       });
 
       const responseText = await response.text();
-
       let data;
 
       try {
@@ -319,9 +546,7 @@ export default function App() {
       } catch {
         throw new Error(
           "API returned a non-JSON response (HTTP " +
-          response.status +
-          "): " +
-          responseText.slice(0, 220)
+          response.status + "): " + responseText.slice(0, 220)
         );
       }
 
@@ -377,32 +602,20 @@ export default function App() {
     }
   };
 
-  const filtered = messages.filter(
-    m =>
-      (filter === "All" || m.type === filter) &&
-      (m.subject + m.from + m.body)
-        .toLowerCase()
-        .includes(query.toLowerCase())
-  );
+  /* Inbox filters */
 
-  const Head = ({ eyebrow, title, sub }) => (
-    <div className="pagehead">
-      <small>{eyebrow}</small>
-      <h1>{title}</h1>
-      <p>{sub}</p>
-    </div>
+  const filtered = messages.filter(m =>
+    (filter === "All" || m.type === filter) &&
+    (m.subject + m.from + m.body)
+      .toLowerCase()
+      .includes(query.toLowerCase())
   );
-
-  const getActivityIcon = (category) => {
-    if (category === "API") return <Activity />;
-    if (category === "Task") return <CheckCircle2 />;
-    if (category === "Approval") return <ShieldCheck />;
-    if (category === "AI Decision") return <Sparkles />;
-    return <Clock />;
-  };
 
   return (
     <div className="shell">
+
+      {/* SIDEBAR */}
+
       <aside className={mobile ? "sidebar open" : "sidebar"}>
         <div className="brand">
           <div className="logo">
@@ -425,7 +638,7 @@ export default function App() {
           <div className="avatar">{profileInitials}</div>
           <div>
             <b>{profileName}</b>
-            <small>Demo profile</small>
+            <small>{currentProfile.field} student</small>
           </div>
         </div>
 
@@ -459,14 +672,15 @@ export default function App() {
           >
             <I />
             <span>{n}</span>
-            {n === "Agent Activity Log" && activityLog.length > 0 && (
-              <em>{activityLog.length}</em>
-            )}
+            {n === "Agent Activity Log" && <em>{activityLog.length}</em>}
           </button>
         ))}
 
         <div className="sidebottom">
-          <button className="nav" onClick={() => setPage("Settings")}>
+          <button
+            className={page === "Settings" ? "nav active" : "nav"}
+            onClick={() => setPage("Settings")}
+          >
             <Settings />
             <span>Settings</span>
           </button>
@@ -480,10 +694,7 @@ export default function App() {
       </aside>
 
       {mobile && (
-        <div
-          className="scrim"
-          onClick={() => setMobile(false)}
-        />
+        <div className="scrim" onClick={() => setMobile(false)} />
       )}
 
       <main>
@@ -509,19 +720,16 @@ export default function App() {
         <section className="content">
 
           {/* DASHBOARD */}
+
           {page === "Dashboard" && (
             <>
               <div className="welcome">
                 <div>
                   <small>YOUR PERSONAL WORKSPACE</small>
                   <h1>Welcome back, {firstName} <i>✦</i></h1>
-                  <p>Let's make today a little more manageable.</p>
+                  <p>{currentProfile.program} · {currentProfile.focus}</p>
                 </div>
-
-                <button
-                  className="primary"
-                  onClick={() => setPage("Daily Planner")}
-                >
+                <button className="primary" onClick={() => setPage("Daily Planner")}>
                   <Plus /> Plan my day
                 </button>
               </div>
@@ -533,16 +741,16 @@ export default function App() {
 
               <div className="stats">
                 {[
-                  [ListTodo, "Open tasks", tasks.length - done, "Across study & home"],
-                  [CalendarDays, "Study blocks", "3", "Planned for today"],
+                  [ListTodo, "Open tasks", openTasks, "Across study & home"],
+                  [CalendarDays, "Study blocks", currentProfile.studyBlocks, "Planned for today"],
                   [Inbox, "Unread messages", unread, "From your inbox"],
                   [ShieldCheck, "Pending approval", approved ? "0" : "1", "You stay in control"]
-                ].map(([I, l, v, n]) => (
-                  <div className="stat" key={l}>
+                ].map(([I, label, value, note]) => (
+                  <div className="stat" key={label}>
                     <I />
-                    <span>{l}</span>
-                    <strong>{v}</strong>
-                    <small>{n}</small>
+                    <span>{label}</span>
+                    <strong>{value}</strong>
+                    <small>{note}</small>
                   </div>
                 ))}
               </div>
@@ -554,10 +762,7 @@ export default function App() {
                       <h2>Today's priorities</h2>
                       <p>Your next small steps</p>
                     </div>
-                    <button
-                      className="link"
-                      onClick={() => setPage("Task Manager")}
-                    >
+                    <button className="link" onClick={() => setPage("Task Manager")}>
                       View all ↗
                     </button>
                   </div>
@@ -576,6 +781,7 @@ export default function App() {
                       <label>{t.priority}</label>
                     </div>
                   ))}
+                  {openTasks === 0 && <p>No open tasks. Great work!</p>}
                 </div>
 
                 <div className="panel">
@@ -587,12 +793,8 @@ export default function App() {
                     <CalendarDays />
                   </div>
 
-                  {[
-                    ["06", "DEC", "CS101 Unit 3 assignment", "11:59 PM · University"],
-                    ["07", "DEC", "Child's clinic appointment", "10:30 AM · Family"],
-                    ["08", "DEC", "Review weekly study plan", "7:30 PM · Personal"]
-                  ].map(e => (
-                    <div className="event" key={e[0]}>
+                  {currentProfile.events.map(e => (
+                    <div className="event" key={e[0] + e[2]}>
                       <strong>
                         {e[0]}
                         <small>{e[1]}</small>
@@ -619,9 +821,7 @@ export default function App() {
                   <div className="donut-wrap">
                     <div
                       className="donut-chart"
-                      style={{
-                        background: `conic-gradient(${workloadGradient})`
-                      }}
+                      style={{ background: `conic-gradient(${workloadGradient})` }}
                     >
                       <div className="donut-hole">
                         <strong>{workloadTotal}</strong>
@@ -633,10 +833,7 @@ export default function App() {
                   <div className="workload-legend">
                     {workloadCategories.map(item => (
                       <div className="legend-row" key={item.name}>
-                        <span
-                          className="legend-dot"
-                          style={{ background: item.color }}
-                        />
+                        <span className="legend-dot" style={{ background: item.color }} />
                         <span>{item.name}</span>
                         <b>{item.count}</b>
                         <small>
@@ -650,7 +847,7 @@ export default function App() {
                 </div>
 
                 <p className="chart-note">
-                  Based on unfinished tasks in your Task Manager.
+                  Based on unfinished tasks in {profileName}'s Task Manager.
                   Complete or add tasks to update this chart.
                 </p>
               </div>
@@ -661,10 +858,7 @@ export default function App() {
                   <b>Need help balancing everything?</b>
                   <p>Your assistant can help break big tasks into manageable steps.</p>
                 </div>
-                <button
-                  className="secondary"
-                  onClick={() => setPage("AI Assistant")}
-                >
+                <button className="secondary" onClick={() => setPage("AI Assistant")}>
                   Talk to assistant ↗
                 </button>
               </div>
@@ -672,12 +866,13 @@ export default function App() {
           )}
 
           {/* SMART INBOX */}
+
           {page === "Smart Inbox" && (
             <>
               <Head
                 eyebrow="ALL YOUR IMPORTANT UPDATES"
                 title="Smart Inbox"
-                sub="Messages gathered in one calm, organized place."
+                sub={`Messages for ${profileName} · ${currentProfile.program}`}
               />
 
               <div className="tools">
@@ -719,24 +914,16 @@ export default function App() {
                         <b>{m.from}</b>
                         <span>{m.time}</span>
                       </div>
-
                       <h3>{m.subject}</h3>
                       <p>{m.body}</p>
-
                       <div className="msgfoot">
                         {m.type}
                         {m.unread && (
-                          <button
-                            onClick={() =>
-                              setMessages(current =>
-                                current.map(x =>
-                                  x.id === m.id
-                                    ? { ...x, unread: false }
-                                    : x
-                                )
-                              )
-                            }
-                          >
+                          <button onClick={() =>
+                            setMessages(current => current.map(x =>
+                              x.id === m.id ? { ...x, unread: false } : x
+                            ))
+                          }>
                             Mark as read
                           </button>
                         )}
@@ -744,7 +931,6 @@ export default function App() {
                     </div>
                   </div>
                 ))}
-
                 {!filtered.length && <p>No matching messages.</p>}
               </div>
 
@@ -756,12 +942,13 @@ export default function App() {
           )}
 
           {/* TASK MANAGER */}
+
           {page === "Task Manager" && (
             <>
               <Head
                 eyebrow="ONE STEP AT A TIME"
                 title="Task Manager"
-                sub="Keep study, family, and personal tasks together."
+                sub={`Manage ${profileName}'s ${currentProfile.field} and personal tasks.`}
               />
 
               <div className="add">
@@ -771,7 +958,6 @@ export default function App() {
                   onKeyDown={e => e.key === "Enter" && addTask()}
                   placeholder="Add a task you want to remember..."
                 />
-
                 <button className="primary" onClick={addTask}>
                   <Plus /> Add task
                 </button>
@@ -787,23 +973,15 @@ export default function App() {
                   <div className="task" key={t.id}>
                     <button
                       className={t.done ? "check checked" : "check"}
-                      aria-label={
-                        t.done
-                          ? `Mark ${t.title} incomplete`
-                          : `Mark ${t.title} complete`
-                      }
+                      aria-label={t.done ? `Mark ${t.title} incomplete` : `Mark ${t.title} complete`}
                       onClick={() => toggleTask(t.id)}
                     >
                       {t.done && <Check />}
                     </button>
-
                     <div>
-                      <b className={t.done ? "strike" : ""}>
-                        {t.title}
-                      </b>
+                      <b className={t.done ? "strike" : ""}>{t.title}</b>
                       <small>{t.course} · {t.due}</small>
                     </div>
-
                     <label>{t.priority}</label>
                   </div>
                 ))}
@@ -812,28 +990,22 @@ export default function App() {
           )}
 
           {/* DAILY PLANNER */}
+
           {page === "Daily Planner" && (
             <>
               <Head
                 eyebrow="A REALISTIC PLAN, NOT A PERFECT ONE"
                 title="Daily Planner"
-                sub="A flexible outline that leaves room for life."
+                sub={`A flexible study plan for ${profileName}, studying ${currentProfile.field}.`}
               />
 
               <div className="quote">
-                Suggested study window: <b>7:30–9:30 PM ET</b>.
-                Adjust it whenever family needs change.
+                Suggested study window: <b>{currentProfile.studyWindow}</b>.
+                Adjust it whenever life needs change.
               </div>
 
               <div className="panel timeline">
-                {[
-                  ["7:30 AM", "Family morning routine", "Family"],
-                  ["9:00 AM", "Home and personal tasks", "Personal"],
-                  ["1:00 PM", "Rest and family time", "Break"],
-                  ["7:30 PM", "CS101 focused study block", "Study"],
-                  ["8:15 PM", "Practice loops and functions", "Study"],
-                  ["9:00 PM", "Review and prepare tomorrow", "Personal"]
-                ].map(e => (
+                {currentProfile.planner.map(e => (
                   <div className="event" key={e[0]}>
                     <strong>{e[0]}</strong>
                     <div>
@@ -852,32 +1024,17 @@ export default function App() {
           )}
 
           {/* STUDY RESOURCES */}
+
           {page === "Study Resources" && (
             <>
               <Head
                 eyebrow="LEARN AT YOUR OWN PACE"
                 title="Study Resources"
-                sub="Short, practical materials for your current learning goals."
+                sub={`Learning materials selected for ${profileName}'s ${currentProfile.field} studies.`}
               />
 
               <div className="resourcegrid">
-                {[
-                  [
-                    "Loops and Functions: Quick Guide",
-                    "CS101 · 12 min read",
-                    "A refresher on iteration, parameters, and return values."
-                  ],
-                  [
-                    "Input Validation Checklist",
-                    "Programming · 8 min read",
-                    "Common validation patterns and edge cases to test."
-                  ],
-                  [
-                    "Study in Small Blocks",
-                    "Wellbeing · 5 min read",
-                    "A practical guide to focused study around family routines."
-                  ]
-                ].map(r => (
+                {currentProfile.resources.map(r => (
                   <div className="panel resource" key={r[0]}>
                     <BookOpen />
                     <small>STUDY GUIDE</small>
@@ -891,12 +1048,13 @@ export default function App() {
           )}
 
           {/* AI ASSISTANT */}
+
           {page === "AI Assistant" && (
             <>
               <Head
                 eyebrow="A SUPPORTIVE PLANNING PARTNER"
                 title="AI Assistant"
-                sub="Think through priorities and turn big tasks into smaller steps."
+                sub={`Your planning assistant for ${currentProfile.program}.`}
               />
 
               <div className="panel chat">
@@ -914,23 +1072,17 @@ export default function App() {
                       {m.text}
                     </div>
                   ))}
-
-                  {isThinking && (
-                    <div className="bubble assistant">Thinking...</div>
-                  )}
+                  {isThinking && <div className="bubble assistant">Thinking...</div>}
                 </div>
 
                 <div className="compose">
                   <input
                     value={chat}
                     onChange={e => setChat(e.target.value)}
-                    onKeyDown={e =>
-                      e.key === "Enter" && !isThinking && sendChat()
-                    }
-                    placeholder="Ask about your tasks or study plan..."
+                    onKeyDown={e => e.key === "Enter" && !isThinking && sendChat()}
+                    placeholder={`Ask about your ${currentProfile.field} tasks or study plan...`}
                     disabled={isThinking}
                   />
-
                   <button
                     className="primary"
                     aria-label="Send message"
@@ -942,15 +1094,16 @@ export default function App() {
                 </div>
 
                 <p className="disclaimer">
-                  Gemini AI responses are generated live. Your task list is sent
-                  with your question to help personalize planning advice.
-                  No calendar, email, or other external action is taken.
+                  Gemini AI responses are generated live. Your profile,
+                  tasks and question are sent to the API to personalize
+                  planning advice. No external calendar or email action is taken.
                 </p>
               </div>
             </>
           )}
 
           {/* DEMO AGENT */}
+
           {page === "Demo Agent" && (
             <>
               <Head
@@ -963,7 +1116,7 @@ export default function App() {
                 {[
                   ["01", "Receive information", "A sample university, clinic, or bank message arrives."],
                   ["02", "Understand the message", "Identify the source, topic, date, and possible urgency."],
-                  ["03", "Make a decision", "The AI considers the message and the existing task list."],
+                  ["03", "Make a decision", `Consider ${profileName}'s tasks and ${currentProfile.field} study needs.`],
                   ["04", "Prepare an action", "Suggest a task, reminder, or schedule adjustment."],
                   ["05", "Request approval", `${profileName} reviews the suggestion before any external action.`],
                   ["06", "Record the result", "The demo records whether the suggestion was approved or declined."]
@@ -984,6 +1137,7 @@ export default function App() {
           )}
 
           {/* DATA FLOW */}
+
           {page === "Data Flow" && (
             <>
               <Head
@@ -996,7 +1150,7 @@ export default function App() {
                 {[
                   ["Input sources", "Fictional university, hospital, and bank messages"],
                   ["Message understanding", "Source, topic, date, and urgency are identified"],
-                  ["Decision and planning", "The organizer considers tasks and prepares a suggestion"],
+                  ["Decision and planning", `The organizer considers ${profileName}'s ${currentProfile.field} tasks and prepares a suggestion`],
                   ["Human review", `${profileName} checks the suggestion and decides what happens next`],
                   ["Result recording", "The demo records the approval decision"]
                 ].map((s, i) => (
@@ -1018,6 +1172,7 @@ export default function App() {
           )}
 
           {/* SICK CHILD SCENARIO */}
+
           {page === "Sick Child Scenario" && (
             <>
               <Head
@@ -1031,9 +1186,7 @@ export default function App() {
                 <div>
                   <small>DEMO SCENARIO</small>
                   <h2>{profileName}'s child is unwell</h2>
-                  <p>
-                    A family health need changes the planned evening study block.
-                  </p>
+                  <p>A family health need changes the planned evening study block.</p>
                 </div>
               </div>
 
@@ -1041,7 +1194,7 @@ export default function App() {
                 {[
                   "Recognize the new family priority from a sample clinic message.",
                   "Suggest moving the study block instead of treating the plan as fixed.",
-                  "Keep the assignment deadline visible so the student can make an informed choice.",
+                  `Keep ${profileName}'s ${currentProfile.field} assignment deadline visible so the student can make an informed choice.`,
                   `Ask ${profileName} before changing any connected calendar or sending a message.`
                 ].map((s, i) => (
                   <div className="flowrow" key={i}>
@@ -1059,6 +1212,7 @@ export default function App() {
           )}
 
           {/* HUMAN APPROVAL */}
+
           {page === "Human Approval" && (
             <>
               <Head
@@ -1072,8 +1226,8 @@ export default function App() {
                 <small>PENDING SUGGESTION</small>
                 <h2>Move the evening study block</h2>
                 <p>
-                  Suggested change: move today's 7:30 PM CS101 study block
-                  to tomorrow evening because of the family appointment scenario.
+                  Suggested change: move today's {currentProfile.field} study
+                  block to tomorrow evening because of the family appointment scenario.
                 </p>
 
                 <div className="detail">
@@ -1081,8 +1235,8 @@ export default function App() {
                   <b>LifeSync Assistant</b>
                   <span>Reviewed by</span>
                   <b>{profileName}</b>
-                  <span>Impact</span>
-                  <b>Study schedule only</b>
+                  <span>Study program</span>
+                  <b>{currentProfile.program}</b>
                   <span>External action</span>
                   <b>None in this demo</b>
                 </div>
@@ -1117,6 +1271,7 @@ export default function App() {
           )}
 
           {/* AGENT ACTIVITY LOG */}
+
           {page === "Agent Activity Log" && (
             <>
               <Head
@@ -1167,9 +1322,7 @@ export default function App() {
                     <h2>Activity history</h2>
                     <p>Newest events appear first.</p>
                   </div>
-                  <span className="chart-total">
-                    {activityLog.length} events
-                  </span>
+                  <span className="chart-total">{activityLog.length} events</span>
                 </div>
 
                 {activityLog.length === 0 ? (
@@ -1181,23 +1334,22 @@ export default function App() {
                         <div className="activity-icon">
                           {getActivityIcon(item.category)}
                         </div>
-
                         <div className="activity-main">
                           <div className="activity-heading">
                             <b>{item.title}</b>
                             <span className={
                               item.status === "Error"
                                 ? "activity-status error"
-                                : item.status === "Success" || item.status === "Completed" || item.status === "Approved in demo"
+                                : item.status === "Success" ||
+                                  item.status === "Completed" ||
+                                  item.status === "Approved in demo"
                                   ? "activity-status success"
                                   : "activity-status"
                             }>
                               {item.status}
                             </span>
                           </div>
-
                           <p>{item.detail}</p>
-
                           <div className="activity-meta">
                             <span>{item.category}</span>
                             <span>{item.time}</span>
@@ -1217,6 +1369,7 @@ export default function App() {
           )}
 
           {/* SETTINGS */}
+
           {page === "Settings" && (
             <>
               <Head
@@ -1230,29 +1383,11 @@ export default function App() {
                   <span>Choose demo profile</span>
                   <select
                     value={profileName}
-                    onChange={e => {
-                      setProfileName(e.target.value);
-                      setChatLog([
-                        {
-                          role: "assistant",
-                          text: `Hi ${e.target.value}! I can help break an assignment into smaller steps, organize your day, or think through competing priorities. What would you like help with?`
-                        }
-                      ]);
-                      setApproved(false);
-
-                      recordActivity(
-                        "Demo profile changed",
-                        `The active demo profile was changed to ${e.target.value}.`,
-                        "System",
-                        "Updated"
-                      );
-                    }}
+                    onChange={e => changeProfile(e.target.value)}
                     aria-label="Choose demo profile"
                   >
                     {profiles.map(name => (
-                      <option key={name} value={name}>
-                        {name}
-                      </option>
+                      <option key={name} value={name}>{name}</option>
                     ))}
                   </select>
                 </div>
@@ -1264,17 +1399,22 @@ export default function App() {
 
                 <div>
                   <span>Program</span>
-                  <b>Online BSc Computer Science</b>
+                  <b>{currentProfile.program}</b>
                 </div>
 
                 <div>
                   <span>University</span>
-                  <b>Lakeside University Online</b>
+                  <b>{currentProfile.university}</b>
                 </div>
 
                 <div>
                   <span>Study window</span>
-                  <b>7:30–9:30 PM ET</b>
+                  <b>{currentProfile.studyWindow}</b>
+                </div>
+
+                <div>
+                  <span>Study focus</span>
+                  <b>{currentProfile.focus}</b>
                 </div>
 
                 <div>
@@ -1283,9 +1423,9 @@ export default function App() {
                 </div>
 
                 <p className="disclaimer">
-                  Profile selection updates the name and avatar throughout the app.
-                  This demo selection is temporary and resets when the page reloads.
-                  All three profiles currently share the same sample tasks and messages.
+                  Each demo profile has separate sample messages, tasks,
+                  study resources, and planner information. Profile data
+                  is temporary and resets when the page reloads.
                 </p>
               </div>
             </>
@@ -1297,18 +1437,6 @@ export default function App() {
           LifeSync · AI Life & Study Organizer · Fictional demo data
         </footer>
       </main>
-    </div>
-  );
-}
-
-function Notice({ title, text }) {
-  return (
-    <div className="notice">
-      <ShieldCheck />
-      <div>
-        <b>{title}</b>
-        <p>{text}</p>
-      </div>
     </div>
   );
 }
