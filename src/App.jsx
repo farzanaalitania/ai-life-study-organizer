@@ -323,6 +323,55 @@ function AssistantEyes() {
   );
 }
 
+function parseTaskDeadline(due) {
+  if (!due || due === "Not scheduled") return null;
+  const now = new Date();
+  let date = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let time = "11:59 PM";
+  const parts = due.split("·").map(part => part.trim());
+  const dayLabel = parts[0];
+  if (parts[1]) time = parts[1];
+  if (/^today$/i.test(dayLabel)) {
+    // use today's date
+  } else if (/^tomorrow$/i.test(dayLabel)) {
+    date.setDate(date.getDate() + 1);
+  } else {
+    const match = dayLabel.match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})$/i);
+    if (!match) return null;
+    const month = new Date(Date.parse(match[1] + " 1, 2000")).getMonth();
+    date = new Date(now.getFullYear(), month, Number(match[2]));
+  }
+  const clock = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (clock) {
+    let hour = Number(clock[1]) % 12;
+    if (clock[3].toUpperCase() === "PM") hour += 12;
+    date.setHours(hour, Number(clock[2]), 0, 0);
+  } else {
+    date.setHours(23, 59, 0, 0);
+  }
+  return date;
+}
+
+function DeadlineTimer({ due, compact = false }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const deadline = parseTaskDeadline(due);
+  if (!deadline) return null;
+  const remaining = deadline.getTime() - now;
+  if (remaining <= 0) {
+    return <span className="deadline-countdown overdue">{remaining > -60000 ? "Due now" : "Deadline passed"}</span>;
+  }
+  const days = Math.floor(remaining / 86400000);
+  const hours = Math.floor((remaining % 86400000) / 3600000);
+  const minutes = Math.floor((remaining % 3600000) / 60000);
+  const seconds = Math.floor((remaining % 60000) / 1000);
+  const value = days > 0 ? `${days}d ${hours}h ${minutes}m` : hours > 0 ? `${hours}h ${minutes}m ${seconds}s` : `${minutes}m ${seconds}s`;
+  return <span className={`deadline-countdown ${remaining < 3600000 ? "urgent" : ""}`} aria-live="off">⏳ {compact ? value : `Time left: ${value}`}</span>;
+}
+
 /* --------------------------------------------------
    MAIN APP
 -------------------------------------------------- */
@@ -1075,7 +1124,7 @@ export default function App() {
                       />
                       <div>
                         <b>{t.title}</b>
-                        <small>{t.course} · {t.due}</small>
+                        <small>{t.course} · {t.due}</small>{!t.done && <DeadlineTimer due={t.due} compact />}
                       </div>
                       <label>{t.priority}</label>
                     </div>
@@ -1310,7 +1359,7 @@ export default function App() {
                     </button>
                     <div>
                       <b className={t.done ? "strike" : ""}>{t.title}</b>
-                      <small>{t.course} · {t.due}</small>
+                      <small>{t.course} · {t.due}</small>{!t.done && <DeadlineTimer due={t.due} />}
                     </div>
                     <label>{t.priority}</label>
                   </div>
