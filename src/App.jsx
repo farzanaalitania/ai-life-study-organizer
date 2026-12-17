@@ -1860,6 +1860,49 @@ export default function App() {
                 </div>
               </div>
 
+              <div className="panel newsletter-sources">
+                <div className="paneltitle">
+                  <div>
+                    <small>VERIFIED PUBLISHER SOURCES</small>
+                    <h2>Authentic newsletters and career updates</h2>
+                    <p>These are real publisher or organization pages. Open the source to read or subscribe.</p>
+                  </div>
+                  <span className="newsletter-verified"><CheckCircle2 /> Real sources</span>
+                </div>
+                <div className="newsletter-source-list">
+                  {(profileName === "Ayesha"
+                    ? [
+                        { name: "IBM Think & AI newsletters", detail: "AI, security, data, automation and emerging technology.", url: "https://www.ibm.com/subscribe" },
+                        { name: "IEEE Computer Society newsletters", detail: "Computing research, technology trends and career development.", url: "https://www.computer.org/resources/newsletters" },
+                        { name: "TechTarget AI, Data & Cybersecurity", detail: "Professional updates on AI, analytics, data and cybersecurity.", url: "https://www.techtarget.com/signup/" },
+                        { name: "CrowdStrike Emerging Talent", detail: "Recruiting events, internships and early-career opportunities.", url: "https://www.crowdstrike.com/en-us/careers/university-interns/" }
+                      ]
+                    : profileName === "Nadia"
+                    ? [
+                        { name: "WHO newsletters", detail: "Public health, digital health, health workforce and global health updates.", url: "https://www.who.int/news-room/newsletters" },
+                        { name: "NIH Fogarty Global Health Matters", detail: "Global health research news, funding and researcher opportunities.", url: "https://www.fic.nih.gov/News/pages/default.aspx" },
+                        { name: "Wellcome newsletters", detail: "Global health research, funding opportunities and events.", url: "https://wellcome.org/insights/newsletters" },
+                        { name: "CDC Around the World", detail: "Global public health developments, research and health campaigns.", url: "https://www.cdc.gov/global-health/newsletter/" }
+                      ]
+                    : [
+                        { name: "PwC FinTech Insights", detail: "FinTech, digital payments and financial regulation insights.", url: "https://www.pwc.in/industries/financial-services/fintech/subscribe-to-our-newsletters.html" },
+                        { name: "Deutsche Bank flow digest", detail: "Banking, payments, treasury and financial technology analysis.", url: "https://flow.db.com/newsletter/" },
+                        { name: "eFinancialCareers newsletters", detail: "Finance and FinTech jobs and career updates, including Asia-Pacific.", url: "https://www.efinancialcareers.com/" }
+                      ]
+                  ).map(source => (
+                    <div className="newsletter-source" key={source.name}>
+                      <div className="newsletter-source-icon"><Newspaper /></div>
+                      <div className="newsletter-source-copy">
+                        <b>{source.name}</b>
+                        <p>{source.detail}</p>
+                        <a href={source.url} target="_blank" rel="noreferrer">Visit official source <ArrowUpRight /></a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <p className="newsletter-source-note">The agent must summarize only content it can verify from the original publisher. A subscription page is a source directory, not proof that a newsletter issue has been received or read.</p>
+              </div>
+
               <div className="panel newsletter-empty">
                 <div className="newsletter-empty-icon"><Inbox /></div>
                 <h2>Newsletter summaries will appear here</h2>
