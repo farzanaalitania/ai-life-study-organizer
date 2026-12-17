@@ -337,6 +337,7 @@ export default function App() {
   const [newsletterMessage, setNewsletterMessage] = useState("");
   const [edgeCaseStage, setEdgeCaseStage] = useState("idle");
   const [edgeCaseApproved, setEdgeCaseApproved] = useState(false);
+  const [sickScenarioStage, setSickScenarioStage] = useState("idle");
 
 
   const currentProfile = profileData[profileName];
@@ -1837,29 +1838,44 @@ export default function App() {
               <div className="panel scenario">
                 <Baby />
                 <div>
-                  <small>DEMO SCENARIO</small>
+                  <small>INTERACTIVE DEMO SCENARIO</small>
                   <h2>{profileName}'s child is unwell</h2>
-                  <p>A family health need changes the planned evening study block.</p>
+                  <p>A sample clinic message reports that the child has a fever and an urgent appointment tomorrow at 10:30 AM. The CS101 assignment is due tonight at 11:59 PM.</p>
+                  <button className="primary" type="button" onClick={() => {
+                    setSickScenarioStage("complete");
+                    setApproved(false);
+                    recordActivity("Sick child scenario started", "LifeSync reviewed the sample clinic message, identified the family health priority, checked the assignment deadline, and prepared a suggestion to keep tonight's study block. No external action was taken.", "Agent", "Scenario completed");
+                  }}>
+                    <PlayCircle /> Run sick child scenario
+                  </button>
+                  {sickScenarioStage === "complete" && <p className="success">Scenario completed. Review the agent's decision trace below and then open Human Approval.</p>}
                 </div>
               </div>
 
               <div className="panel flow">
+                <h2>Agent decision trace</h2>
                 {[
-                  "Recognize the new family priority from a sample clinic message.",
-                  "Protect the CS101 study block tonight because the assignment is due at 11:59 PM.",
-                  `Keep ${profileName}'s ${currentProfile.field} assignment deadline visible so the student can make an informed choice.`,
-                  `Ask ${profileName} before changing any connected calendar or sending a message.`
-                ].map((s, i) => (
-                  <div className="flowrow" key={i}>
-                    <strong>{i + 1}</strong>
-                    <p>{s}</p>
+                  ["1", "PLAN", "Review the sample clinic message and compare the appointment with the study deadline."],
+                  ["2", "ACT", "Read the demo inbox and assignment details. No email or calendar service is contacted."],
+                  ["3", "OBSERVE", "The clinic appointment is tomorrow at 10:30 AM; the CS101 assignment is due tonight at 11:59 PM."],
+                  ["4", "DECIDE", "Keep tonight's 7:30 PM study block. The appointment does not overlap with it."],
+                  ["5", "ASK", "Present the recommendation for human approval. Do not change an external calendar."]
+                ].map(([n, stage, detail]) => (
+                  <div className="flowrow" key={n}>
+                    <strong>{n}</strong>
+                    <div><b>{stage}</b><p>{detail}</p></div>
                   </div>
                 ))}
+                {sickScenarioStage === "complete" ? (
+                  <button className="primary" type="button" onClick={() => setPage("Human Approval")}>Review recommendation in Human Approval <ArrowUpRight /></button>
+                ) : (
+                  <p>Press “Run sick child scenario” to start the demo and record its steps in Agent Activity Log.</p>
+                )}
               </div>
 
               <Notice
                 title="Support, not pressure."
-                text="The organizer should adapt to changing circumstances without making medical decisions."
+                text="This is a simulated planning example, not medical advice. No real email is read and no calendar is changed."
               />
             </>
           )}
