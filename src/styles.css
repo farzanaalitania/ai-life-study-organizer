@@ -1318,7 +1318,7 @@ footer {
 }
 
 .step > small {
-  color: var(--purple);
+  color: #49358B;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1px;
@@ -1348,7 +1348,7 @@ footer {
   border: 1px solid #DDEFE9;
   border-radius: 11px;
   background: #F3FAF7;
-  color: #527F72;
+  color: #315F52;
 }
 
 .notice > svg {
