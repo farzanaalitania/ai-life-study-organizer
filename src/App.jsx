@@ -343,6 +343,12 @@ export default function App() {
 
   const [messages, setMessages] = useState(profileData.Ayesha.messages);
   const [tasks, setTasks] = useState(profileData.Ayesha.tasks);
+  const [plannerItems, setPlannerItems] = useState(() =>
+    Object.fromEntries(Object.entries(profileData).map(([name, data]) => [name, data.planner.map((item, index) => ({ id: name + "-" + index, time: item[0], title: item[1], category: item[2] }))]))
+  );
+  const [plannerTitle, setPlannerTitle] = useState("");
+  const [plannerTime, setPlannerTime] = useState("18:00");
+  const [plannerCategory, setPlannerCategory] = useState("Study");
 
   const [filter, setFilter] = useState("All");
   const [query, setQuery] = useState("");
@@ -610,6 +616,29 @@ export default function App() {
       "Task",
       nextDone ? "Completed" : "Updated"
     );
+  };
+
+  const addPlannerItem = () => {
+    const title = plannerTitle.trim();
+    if (!title || !plannerTime) return;
+    const [hours, minutes] = plannerTime.split(":");
+    const displayTime = new Date(2000, 0, 1, Number(hours), Number(minutes)).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const item = { id: Date.now(), time: displayTime, title, category: plannerCategory };
+    setPlannerItems(current => ({
+      ...current,
+      [profileName]: [...(current[profileName] || []), item].sort((a, b) => {
+        const toMinutes = value => {
+          const match = value.match(/^(\\d{1,2}):(\\d{2})\\s*(AM|PM)$/i);
+          if (!match) return 0;
+          let hour = Number(match[1]) % 12;
+          if (match[3].toUpperCase() === "PM") hour += 12;
+          return hour * 60 + Number(match[2]);
+        };
+        return toMinutes(a.time) - toMinutes(b.time);
+      })
+    }));
+    recordActivity("Planner item added", '"' + title + '" was added to ' + profileName + "'s Daily Planner.", "Planner", "Created");
+    setPlannerTitle("");
   };
 
   /* Gemini AI */
@@ -1303,13 +1332,30 @@ export default function App() {
                 Adjust it whenever life needs change.
               </div>
 
+              <div className="panel planner-add">
+                <h3><Plus /> Add to your day</h3>
+                <div className="planner-form">
+                  <input aria-label="Activity name" value={plannerTitle} onChange={event => setPlannerTitle(event.target.value)} placeholder="What do you need to do?" />
+                  <input aria-label="Activity time" type="time" value={plannerTime} onChange={event => setPlannerTime(event.target.value)} />
+                  <select aria-label="Activity category" value={plannerCategory} onChange={event => setPlannerCategory(event.target.value)}>
+                    <option>Study</option>
+                    <option>Family</option>
+                    <option>Personal</option>
+                    <option>Work</option>
+                    <option>Break</option>
+                  </select>
+                  <button className="primary" type="button" onClick={addPlannerItem} disabled={!plannerTitle.trim()}><Plus /> Add activity</button>
+                </div>
+                <small className="planner-hint">Your additions appear in this demo planner for the current profile. They are not sent to an external calendar.</small>
+              </div>
+
               <div className="panel timeline">
-                {currentProfile.planner.map(e => (
-                  <div className="event" key={e[0]}>
-                    <strong>{e[0]}</strong>
+                {(plannerItems[profileName] || []).map(e => (
+                  <div className="event" key={e.id}>
+                    <strong>{e.time}</strong>
                     <div>
-                      <b>{e[1]}</b>
-                      <small>{e[2]}</small>
+                      <b>{e.title}</b>
+                      <small>{e.category}</small>
                     </div>
                   </div>
                 ))}
