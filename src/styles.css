@@ -8,11 +8,11 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --purple: #8274D6;
-  --purple-dark: #6F60C5;
+  --purple: #6552B5;
+  --purple-dark: #55439F;
   --mint: #65B9AD;
   --ink: #29334A;
-  --muted: #8991A5;
+  --muted: #596579;
   --line: #ECECF3;
   --surface: #FFFFFF;
   --background: #F7F8FC;
@@ -191,7 +191,7 @@ main {
   display: block;
   padding: 0 10px;
   margin: 0 0 9px;
-  color: #A1A5B5;
+  color: #596579;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 1.3px;
@@ -208,7 +208,7 @@ main {
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: #727B91;
+  color: #596579;
   text-align: left;
   font-size: 12px;
   font-weight: 600;
@@ -256,7 +256,7 @@ main {
   padding: 12px;
   border-radius: 10px;
   background: #F2F8F6;
-  color: #688C83;
+  color: #596579;
   font-size: 10px;
   line-height: 1.7;
 }
@@ -264,7 +264,7 @@ main {
 .demo {
   display: block;
   padding: 0 8px;
-  color: #A2A6B5;
+  color: #596579;
   font-size: 8px;
   font-weight: 800;
   letter-spacing: 1px;
@@ -295,12 +295,12 @@ header {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #969BAA;
+  color: #596579;
   font-size: 11px;
 }
 
 .crumb span {
-  color: #C8C9D2;
+  color: #596579;
 }
 
 .crumb b {
@@ -312,7 +312,7 @@ header {
   display: flex;
   align-items: center;
   gap: 17px;
-  color: #8991A5;
+  color: #596579;
   font-size: 11px;
 }
 
@@ -363,7 +363,7 @@ footer {
   padding: 18px 35px;
   border-top: 1px solid var(--line);
   background: #FFFFFF;
-  color: #A0A5B4;
+  color: #596579;
   text-align: center;
   font-size: 10px;
 }
@@ -429,7 +429,7 @@ footer {
 }
 
 .welcome h1 i {
-  color: #E7B66B;
+  color: #596579;
   font-style: normal;
   font-size: 21px;
 }
@@ -447,7 +447,7 @@ footer {
 
 .quote p {
   margin: 4px 0 0;
-  color: #7F8799;
+  color: #596579;
   font-size: 11px;
 }
 
@@ -477,7 +477,7 @@ footer {
   justify-content: center;
   border-radius: 12px;
   background: #E1F3EC;
-  color: #39977F;
+  color: #596579;
 }
 
 .wellness-icon svg {
@@ -491,7 +491,7 @@ footer {
 }
 
 .wellness-heading small {
-  color: #5B9A89;
+  color: #596579;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 1px;
@@ -519,7 +519,7 @@ footer {
 .wellness-tip.balance p { color: #328875; }
 
 .wellness-challenge b {
-  color: #C06D91;
+  color: #596579;
   font-size: 11px;
 }
 
@@ -536,7 +536,7 @@ footer {
 
 .wellness-heading p {
   margin: 0;
-  color: #829198;
+  color: #596579;
   font-size: 10px;
   line-height: 1.6;
 }
@@ -545,7 +545,7 @@ footer {
   padding: 6px 10px;
   border-radius: 20px;
   background: #E4F3EC;
-  color: #438C76;
+  color: #596579;
   font-size: 8px;
   font-weight: 800;
   letter-spacing: .7px;
@@ -590,7 +590,7 @@ footer {
 }
 
 .wellness-challenge b {
-  color: #538D7D;
+  color: #596579;
   font-size: 10px;
 }
 
@@ -604,7 +604,7 @@ footer {
 .wellness-footnote {
   display: block;
   margin-top: 11px;
-  color: #98A2A5;
+  color: #596579;
   font-size: 8px;
   line-height: 1.5;
 }
@@ -639,7 +639,7 @@ footer {
 }
 
 .stat span {
-  color: #7E879A;
+  color: #596579;
   font-size: 10px;
 }
 
@@ -650,7 +650,7 @@ footer {
 }
 
 .stat small {
-  color: #A0A5B4;
+  color: #596579;
   font-size: 9px;
 }
 
@@ -728,7 +728,7 @@ footer {
 .task small {
   display: block;
   margin-top: 4px;
-  color: #9A9FAE;
+  color: #596579;
   font-size: 9px;
 }
 
@@ -736,7 +736,7 @@ footer {
   padding: 5px 8px;
   border-radius: 6px;
   background: #F3F0FC;
-  color: #8171CB;
+  color: #596579;
   font-size: 9px;
   white-space: nowrap;
 }
@@ -803,7 +803,7 @@ footer {
 
 .event > strong small {
   margin-top: 2px;
-  color: #8E83C7;
+  color: #596579;
   font-size: 8px;
 }
 
@@ -821,7 +821,7 @@ footer {
 .event div small {
   display: block;
   margin-top: 5px;
-  color: #9A9FAE;
+  color: #596579;
   font-size: 9px;
 }
 
@@ -835,7 +835,7 @@ footer {
   padding: 6px 10px;
   border-radius: 20px;
   background: #F3F0FC;
-  color: #7969C8;
+  color: #596579;
   font-size: 10px;
   font-weight: 700;
 }
@@ -915,13 +915,13 @@ footer {
 }
 
 .legend-row small {
-  color: #A1A5B3;
+  color: #596579;
   text-align: right;
 }
 
 .chart-note {
   margin: 12px 0 0;
-  color: #A0A5B4;
+  color: #596579;
   font-size: 9px;
   line-height: 1.6;
 }
@@ -982,7 +982,7 @@ footer {
 .search svg {
   width: 16px;
   height: 16px;
-  color: #A0A5B4;
+  color: #596579;
 }
 
 .search input {
@@ -1004,7 +1004,7 @@ footer {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: #FFFFFF;
-  color: #858C9E;
+  color: #596579;
   font-size: 10px;
 }
 
@@ -1032,7 +1032,7 @@ footer {
   flex-shrink: 0;
   border-radius: 11px;
   background: #F1EEFC;
-  color: #8274D6;
+  color: #596579;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1061,7 +1061,7 @@ footer {
 }
 
 .msgmeta span {
-  color: #A1A5B3;
+  color: #596579;
   font-size: 9px;
 }
 
@@ -1073,7 +1073,7 @@ footer {
 
 .msgbody p {
   margin: 0;
-  color: #858DA0;
+  color: #596579;
   font-size: 10px;
   line-height: 1.8;
 }
@@ -1083,7 +1083,7 @@ footer {
   align-items: center;
   justify-content: space-between;
   margin-top: 10px;
-  color: #9486D0;
+  color: #596579;
   font-size: 9px;
 }
 
@@ -1099,7 +1099,7 @@ footer {
 
 .disclaimer {
   margin: 15px 0;
-  color: #9A9FAE;
+  color: #596579;
   font-size: 9px;
   line-height: 1.7;
 }
@@ -1138,7 +1138,7 @@ footer {
   justify-content: space-between;
   gap: 15px;
   margin-bottom: 13px;
-  color: #7D8699;
+  color: #596579;
   font-size: 10px;
 }
 
@@ -1164,7 +1164,7 @@ footer {
   width: 80px;
   height: 38px;
   background: #F2F8F6;
-  color: #5C9D91;
+  color: #596579;
   font-size: 11px;
 }
 
@@ -1190,7 +1190,7 @@ footer {
 }
 
 .resource > small {
-  color: #A09ABF;
+  color: #596579;
   font-size: 8px;
   font-weight: 800;
   letter-spacing: 1px;
@@ -1204,13 +1204,13 @@ footer {
 }
 
 .resource label {
-  color: #8A7CCB;
+  color: #596579;
   font-size: 9px;
 }
 
 .resource p {
   margin: 0;
-  color: #9299A8;
+  color: #596579;
   font-size: 10px;
   line-height: 1.7;
 }
@@ -1248,7 +1248,7 @@ footer {
 }
 
 .chathead small {
-  color: #9299A8;
+  color: #596579;
   font-size: 9px;
 }
 
@@ -1333,7 +1333,7 @@ footer {
 
 .step p {
   margin: 0;
-  color: #8C94A5;
+  color: #596579;
   font-size: 10px;
   line-height: 1.8;
 }
@@ -1365,7 +1365,7 @@ footer {
 
 .notice p {
   margin: 5px 0 0;
-  color: #78978D;
+  color: #596579;
   font-size: 10px;
   line-height: 1.7;
 }
@@ -1412,7 +1412,7 @@ footer {
 
 .flowrow p {
   margin: 5px 0 0;
-  color: #8C94A5;
+  color: #596579;
   font-size: 10px;
   line-height: 1.7;
 }
@@ -1431,11 +1431,11 @@ footer {
 .scenario > svg {
   width: 38px;
   height: 38px;
-  color: #D99589;
+  color: #596579;
 }
 
 .scenario small {
-  color: #C88C80;
+  color: #596579;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 1px;
@@ -1449,7 +1449,7 @@ footer {
 
 .scenario p {
   margin: 0;
-  color: #9D8588;
+  color: #596579;
   font-size: 10px;
   line-height: 1.7;
 }
@@ -1470,7 +1470,7 @@ footer {
 }
 
 .approval > small {
-  color: #9C91CE;
+  color: #596579;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 1.2px;
@@ -1483,7 +1483,7 @@ footer {
 }
 
 .approval > p {
-  color: #838C9E;
+  color: #596579;
   font-size: 11px;
   line-height: 1.8;
 }
@@ -1499,7 +1499,7 @@ footer {
 }
 
 .detail span {
-  color: #9A9FAE;
+  color: #596579;
   font-size: 10px;
 }
 
@@ -1572,24 +1572,24 @@ footer {
   padding: 4px 8px;
   border-radius: 20px;
   background: #F1EFFA;
-  color: #8274C6;
+  color: #596579;
   font-size: 8px;
   white-space: nowrap;
 }
 
 .activity-status.success {
   background: #EDF7F1;
-  color: #579276;
+  color: #596579;
 }
 
 .activity-status.error {
   background: #FFF0EF;
-  color: #C97873;
+  color: #596579;
 }
 
 .activity-main p {
   margin: 7px 0;
-  color: #8991A2;
+  color: #596579;
   font-size: 10px;
   line-height: 1.7;
   overflow-wrap: anywhere;
@@ -1599,7 +1599,7 @@ footer {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  color: #A2A6B3;
+  color: #596579;
   font-size: 8px;
 }
 
@@ -1619,7 +1619,7 @@ footer {
 }
 
 .settings span {
-  color: #8B93A4;
+  color: #596579;
   font-size: 11px;
 }
 
@@ -1977,7 +1977,7 @@ footer {
 }
 .newsletter-profile-icon {
   background: #e7f5f2;
-  color: #328875;
+  color: #596579;
 }
 .newsletter-topic-list {
   display: grid;
@@ -1996,7 +1996,7 @@ footer {
   width: 17px;
   height: 17px;
   flex: 0 0 auto;
-  color: #399b83;
+  color: #596579;
 }
 .newsletter-how .newsletter-topic {
   margin-top: 17px;
@@ -2006,7 +2006,7 @@ footer {
   gap: 3px;
 }
 .newsletter-how .newsletter-topic small {
-  color: #8791a3;
+  color: #596579;
   font-size: 11px;
 }
 .newsletter-empty {
@@ -2016,7 +2016,7 @@ footer {
 .newsletter-empty-icon {
   margin: 0 auto 14px;
   background: #fff0f5;
-  color: #c06d91;
+  color: #596579;
 }
 @media (max-width: 760px) {
   .newsletter-topics { grid-template-columns: 1fr; }
@@ -2028,7 +2028,7 @@ footer {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #26866e;
+  color: #596579;
   background: #eaf8f3;
   border-radius: 18px;
   padding: 7px 10px;
@@ -2066,7 +2066,7 @@ footer {
 .newsletter-source-copy b { color: #354158; font-size: 13px; }
 .newsletter-source-copy p {
   margin: 5px 0 8px;
-  color: #788397;
+  color: #596579;
   font-size: 11px;
   line-height: 1.5;
 }
@@ -2082,7 +2082,7 @@ footer {
 .newsletter-source-copy a svg { width: 13px; height: 13px; }
 .newsletter-source-note {
   margin: 16px 0 0;
-  color: #8992a2;
+  color: #596579;
   font-size: 11px;
   line-height: 1.5;
 }
