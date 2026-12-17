@@ -37,3 +37,106 @@
   outline: 2px solid #8274D6;
   outline-offset: 2px;
 }
+
+/* Agent Activity Log */
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 0;
+  border-bottom: 1px solid #eeeaf5;
+}
+
+.activity-item:last-child {
+  border-bottom: none;
+}
+
+.activity-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #f0edfb;
+  color: #8274D6;
+}
+
+.activity-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.activity-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.activity-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.activity-heading b {
+  color: #29334A;
+  font-size: 14px;
+}
+
+.activity-main p {
+  margin: 7px 0;
+  color: #697386;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.activity-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: #9299A8;
+  font-size: 11px;
+}
+
+.activity-status {
+  display: inline-flex;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #f1eff8;
+  color: #7165B4;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.activity-status.success {
+  background: #e7f5ef;
+  color: #27845D;
+}
+
+.activity-status.error {
+  background: #fff0f0;
+  color: #C34E55;
+}
+
+@media (max-width: 600px) {
+  .activity-item {
+    gap: 10px;
+  }
+
+  .activity-heading {
+    align-items: flex-start;
+  }
+}
+
