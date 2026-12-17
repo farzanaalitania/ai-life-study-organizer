@@ -58,10 +58,10 @@ const profileData = {
       }
     ],
     tasks: [
-      { id: 1, title: "Complete CS101 Unit 3 assignment", course: "Computer Science", due: "Today · 11:59 PM", priority: "High", done: false },
-      { id: 2, title: "Review loops and functions", course: "CS101", due: "Today · 7:30 PM", priority: "Medium", done: false },
-      { id: 3, title: "Prepare questions for tutor session", course: "Learning", due: "Tomorrow", priority: "Low", done: true },
-      { id: 4, title: "Confirm child's clinic appointment", course: "Family", due: "Tomorrow · 10:30 AM", priority: "Medium", done: false }
+      { id: 1, title: "Complete CS101 Unit 3 assignment", course: "Computer Science", due: "18 Dec 2026 · 11:59 PM", priority: "High", done: false },
+      { id: 2, title: "Review loops and functions", course: "CS101", due: "18 Dec 2026 · 7:30 PM", priority: "Medium", done: false },
+      { id: 3, title: "Prepare questions for tutor session", course: "Learning", due: "19 Dec 2026", priority: "Low", done: true },
+      { id: 4, title: "Confirm child's clinic appointment", course: "Family", due: "19 Dec 2026 · 10:30 AM", priority: "Medium", done: false }
     ],
     events: [
       ["17", "DEC", "CS101 Unit 3 assignment", "11:59 PM · University"],
