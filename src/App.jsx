@@ -289,7 +289,6 @@ export default function App() {
   const [page, setPage] = useState("Dashboard");
   const [mobile, setMobile] = useState(false);
   const [profileName, setProfileName] = useState("Ayesha");
-  const [gmailConnected, setGmailConnected] = useState(false);
   const [newsletterLoading, setNewsletterLoading] = useState(false);
   const [newsletterError, setNewsletterError] = useState("");
   const [newsletterItems, setNewsletterItems] = useState([]);
@@ -489,38 +488,26 @@ export default function App() {
       }).join(", ")
     : "#E9E7F2 0% 100%";
 
-  /* Gmail career newsletter actions */
-
-  useEffect(() => {
-    fetch("/api/auth/status")
-      .then(response => response.json())
-      .then(data => setGmailConnected(Boolean(data.connected)))
-      .catch(() => setGmailConnected(false));
-  }, []);
+  /* Public career newsletter actions: no sign-in or private inbox access */
 
   const loadCareerNewsletters = async () => {
     setNewsletterLoading(true);
     setNewsletterError("");
     setNewsletterMessage("");
     try {
-      const response = await fetch("/api/newsletters", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ profile: profileName })
-      });
+      const response = await fetch("/api/public-newsletters?profile=" + encodeURIComponent(profileName));
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Could not load newsletters.");
+      if (!response.ok) throw new Error(data.error || "Could not load public updates.");
       setNewsletterItems(data.newsletters || []);
       setNewsletterMessage(data.message || "");
-      recordActivity("Career newsletters checked", `The read-only Gmail agent checked newsletter emails for ${profileName}.`, "API", "Success");
+      recordActivity("Public career updates checked", "The public-source agent checked verified feeds for " + profileName + ".", "Public RSS", "Success");
     } catch (error) {
-      setNewsletterError(error.message || "Could not load newsletters.");
-      recordActivity("Career newsletter check failed", error.message || "Gmail request failed.", "API", "Error");
+      setNewsletterError(error.message || "Could not load public updates.");
+      recordActivity("Public career update check failed", error.message || "Public feed request failed.", "Public RSS", "Error");
     } finally {
       setNewsletterLoading(false);
     }
   };
-
   /* Task actions */
 
   const addTask = () => {
@@ -1862,16 +1849,12 @@ export default function App() {
                 <div className="newsletter-intro-icon"><Newspaper /></div>
                 <div>
                   <h2>Your career reading assistant</h2>
-                  <p>The agent will review career newsletters, explain the key points in simple English, and highlight opportunities and deadlines for each student.</p>
-                  <span className={gmailConnected ? "newsletter-status connected" : "newsletter-status"}>{gmailConnected ? "Gmail connected · read-only access" : "Gmail not connected yet"}</span>
+                  <p>The agent reads publicly available updates from trusted publishers, explains key points in simple English, and highlights career opportunities and deadlines.</p>
+                  <span className="newsletter-status connected">Public sources only · no sign-in required</span>
                   <div className="newsletter-actions">
-                    {!gmailConnected ? (
-                      <button className="primary-btn" onClick={() => { window.location.href = "/api/auth/google"; }}>Connect Gmail</button>
-                    ) : (
-                      <button className="primary-btn" onClick={loadCareerNewsletters} disabled={newsletterLoading}>
-                        {newsletterLoading ? "Checking newsletters..." : `Find ${profileName}'s newsletters`}
-                      </button>
-                    )}
+                    <button className="primary-btn" onClick={loadCareerNewsletters} disabled={newsletterLoading}>
+                    {newsletterLoading ? "Checking public updates..." : `Find ${profileName}'s updates`}
+                  </button>
                   </div>
                   {newsletterError && <p className="newsletter-error">{newsletterError}</p>}
                   {newsletterMessage && <p className="newsletter-source-note">{newsletterMessage}</p>}
@@ -1955,14 +1938,14 @@ export default function App() {
               {newsletterItems.length > 0 ? (
                 <div className="newsletter-results">
                   <div className="paneltitle">
-                    <div><small>REAL EMAILS FROM YOUR GMAIL</small><h2>Career newsletter results</h2><p>Summaries are generated from the original email content.</p></div>
+                    <div><small>PUBLICLY AVAILABLE UPDATES</small><h2>Career and industry updates</h2><p>Each item links to its original public publisher page.</p></div>
                     <span className="newsletter-verified">{newsletterItems.length} emails checked</span>
                   </div>
                   {newsletterItems.map(item => (
                     <article className="panel newsletter-result" key={item.id}>
                       <div className="newsletter-result-head">
                         <div><h3>{item.subject}</h3><p>{item.sender} · {item.date}</p></div>
-                        <a href={item.link} target="_blank" rel="noreferrer">Open email <ArrowUpRight /></a>
+                        <a href={item.link} target="_blank" rel="noreferrer">Read original <ArrowUpRight /></a>
                       </div>
                       {item.summary ? (
                         <>
@@ -1981,8 +1964,8 @@ export default function App() {
                 <div className="panel newsletter-empty">
                   <div className="newsletter-empty-icon"><Inbox /></div>
                   <h2>Newsletter summaries will appear here</h2>
-                  <p>{gmailConnected ? `Gmail is connected. Select “Find ${profileName}'s newsletters” above to search real newsletter emails and create summaries.` : "Connect Gmail to let the agent search for authentic career newsletters in your inbox. It will only read matching emails; it will not send, delete or modify messages."}</p>
-                  <span className={gmailConnected ? "newsletter-status connected" : "newsletter-status"}>{gmailConnected ? "Ready to search your Gmail" : "Waiting for Gmail connection"}</span>
+                  <p>Select “Find ${profileName}'s updates” above to retrieve the latest publicly available updates from publisher feeds. No email account is accessed.</p>
+                  <span className="newsletter-status connected">Ready to check public feeds</span>
                 </div>
               )}
             </>
