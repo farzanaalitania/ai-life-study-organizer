@@ -123,7 +123,13 @@ export default async function handler(req, res) {
     const message = result.usedAI
       ? "Retrieved and summarized from public publisher feeds. No Gmail or private account was accessed."
       : "Public updates were retrieved. AI summarization was unavailable, so these cards show short descriptions from the publisher feeds. No Gmail or private account was accessed.";
-    return res.status(200).json({ profile, newsletters: result.items, message });
+    // Only expose fields required by the public newsletter cards.
+    // Publisher sender, raw snippet, and subject are used server-side for filtering
+    // and summarization, but are not returned to unauthenticated visitors.
+    const publicNewsletters = result.items.map(({ id, date, link, summary }) => ({
+      id, date, link, summary
+    }));
+    return res.status(200).json({ profile, newsletters: publicNewsletters, message });
   } catch (error) {
     return res.status(502).json({ error: error.message || "Could not retrieve public updates." });
   }
