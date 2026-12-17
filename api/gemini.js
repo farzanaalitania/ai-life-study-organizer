@@ -131,7 +131,7 @@ export default async function handler(req, res) {
     parts: [{ text: item.text.slice(0, 4000) }]
   }));
 
-  const modelCandidates = ["gemini-3.8-flash", "gemini-3.6-flash"];
+  const modelCandidates = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 
   async function callGemini(selectedModel, requestContents, systemText, generationConfig = {}) {
     const response = await fetch(
@@ -142,6 +142,7 @@ export default async function handler(req, res) {
           "Content-Type": "application/json",
           "x-goog-api-key": apiKey
         },
+        signal: AbortSignal.timeout(25000),
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemText }] },
           contents: requestContents,
