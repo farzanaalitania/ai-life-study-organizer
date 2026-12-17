@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   LayoutDashboard, Inbox, ListTodo, CalendarDays, BookOpen,
   Sparkles, Settings, Bell, Plus, Check, GraduationCap,
@@ -289,6 +289,12 @@ export default function App() {
   const [page, setPage] = useState("Dashboard");
   const [mobile, setMobile] = useState(false);
   const [profileName, setProfileName] = useState("Ayesha");
+  const [gmailConnected, setGmailConnected] = useState(false);
+  const [newsletterLoading, setNewsletterLoading] = useState(false);
+  const [newsletterError, setNewsletterError] = useState("");
+  const [newsletterItems, setNewsletterItems] = useState([]);
+  const [newsletterMessage, setNewsletterMessage] = useState("");
+
 
   const currentProfile = profileData[profileName];
 
@@ -482,6 +488,38 @@ export default function App() {
         return `${item.color} ${start}% ${workloadOffset}%`;
       }).join(", ")
     : "#E9E7F2 0% 100%";
+
+  /* Gmail career newsletter actions */
+
+  useEffect(() => {
+    fetch("/api/auth/status")
+      .then(response => response.json())
+      .then(data => setGmailConnected(Boolean(data.connected)))
+      .catch(() => setGmailConnected(false));
+  }, []);
+
+  const loadCareerNewsletters = async () => {
+    setNewsletterLoading(true);
+    setNewsletterError("");
+    setNewsletterMessage("");
+    try {
+      const response = await fetch("/api/newsletters", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ profile: profileName })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not load newsletters.");
+      setNewsletterItems(data.newsletters || []);
+      setNewsletterMessage(data.message || "");
+      recordActivity("Career newsletters checked", `The read-only Gmail agent checked newsletter emails for ${profileName}.`, "API", "Success");
+    } catch (error) {
+      setNewsletterError(error.message || "Could not load newsletters.");
+      recordActivity("Career newsletter check failed", error.message || "Gmail request failed.", "API", "Error");
+    } finally {
+      setNewsletterLoading(false);
+    }
+  };
 
   /* Task actions */
 
@@ -1825,7 +1863,18 @@ export default function App() {
                 <div>
                   <h2>Your career reading assistant</h2>
                   <p>The agent will review career newsletters, explain the key points in simple English, and highlight opportunities and deadlines for each student.</p>
-                  <span className="newsletter-status">Gmail connection required for live newsletter summaries</span>
+                  <span className={gmailConnected ? "newsletter-status connected" : "newsletter-status"}>{gmailConnected ? "Gmail connected · read-only access" : "Gmail not connected yet"}</span>
+                  <div className="newsletter-actions">
+                    {!gmailConnected ? (
+                      <button className="primary-btn" onClick={() => { window.location.href = "/api/auth/google"; }}>Connect Gmail</button>
+                    ) : (
+                      <button className="primary-btn" onClick={loadCareerNewsletters} disabled={newsletterLoading}>
+                        {newsletterLoading ? "Checking newsletters..." : `Find ${profileName}'s newsletters`}
+                      </button>
+                    )}
+                  </div>
+                  {newsletterError && <p className="newsletter-error">{newsletterError}</p>}
+                  {newsletterMessage && <p className="newsletter-source-note">{newsletterMessage}</p>}
                 </div>
               </div>
 
@@ -1903,12 +1952,39 @@ export default function App() {
                 <p className="newsletter-source-note">The agent must summarize only content it can verify from the original publisher. A subscription page is a source directory, not proof that a newsletter issue has been received or read.</p>
               </div>
 
-              <div className="panel newsletter-empty">
-                <div className="newsletter-empty-icon"><Inbox /></div>
-                <h2>Newsletter summaries will appear here</h2>
-                <p>No real newsletters have been read yet. Connect Gmail to let the agent find relevant newsletters for {profileName} and summarize them. It will only read matching emails; it will not send, delete or modify messages.</p>
-                <span className="newsletter-status">Current mode: setup preview · No Gmail data accessed</span>
-              </div>
+              {newsletterItems.length > 0 ? (
+                <div className="newsletter-results">
+                  <div className="paneltitle">
+                    <div><small>REAL EMAILS FROM YOUR GMAIL</small><h2>Career newsletter results</h2><p>Summaries are generated from the original email content.</p></div>
+                    <span className="newsletter-verified">{newsletterItems.length} emails checked</span>
+                  </div>
+                  {newsletterItems.map(item => (
+                    <article className="panel newsletter-result" key={item.id}>
+                      <div className="newsletter-result-head">
+                        <div><h3>{item.subject}</h3><p>{item.sender} · {item.date}</p></div>
+                        <a href={item.link} target="_blank" rel="noreferrer">Open email <ArrowUpRight /></a>
+                      </div>
+                      {item.summary ? (
+                        <>
+                          <p>{item.summary.summary}</p>
+                          <div className="newsletter-result-columns">
+                            <div><b>Career opportunities</b><ul>{(item.summary.opportunities || []).map((v, i) => <li key={i}>{v}</li>)}</ul></div>
+                            <div><b>Deadlines</b><ul>{(item.summary.deadlines || []).map((v, i) => <li key={i}>{v}</li>)}</ul></div>
+                          </div>
+                          <small className="newsletter-result-reason">{item.summary.reason}</small>
+                        </>
+                      ) : <p>{item.snippet}</p>}
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <div className="panel newsletter-empty">
+                  <div className="newsletter-empty-icon"><Inbox /></div>
+                  <h2>Newsletter summaries will appear here</h2>
+                  <p>{gmailConnected ? `Gmail is connected. Select “Find ${profileName}'s newsletters” above to search real newsletter emails and create summaries.` : "Connect Gmail to let the agent search for authentic career newsletters in your inbox. It will only read matching emails; it will not send, delete or modify messages."}</p>
+                  <span className={gmailConnected ? "newsletter-status connected" : "newsletter-status"}>{gmailConnected ? "Ready to search your Gmail" : "Waiting for Gmail connection"}</span>
+                </div>
+              )}
             </>
           )}
 
