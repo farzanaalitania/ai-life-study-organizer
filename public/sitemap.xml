@@ -3,4 +3,46 @@
   <url>
     <loc>https://ai-life-study-organizer.vercel.app/</loc>
   </url>
+  <url>
+    <loc>https://ai-life-study-organizer.vercel.app/smart-inbox</loc>
+  </url>
+  <url>
+    <loc>https://ai-life-study-organizer.vercel.app/task-manager</loc>
+  </url>
+  <url>
+    <loc>https://ai-life-study-organizer.vercel.app/daily-planner</loc>
+  </url>
+  <url>
+    <loc>https://ai-life-study-organizer.vercel.app/study-resources</loc>
+  </url>
+  <url>
+    <loc>https://ai-life-study-organizer.vercel.app/ai-assistant</loc>
+  </url>
+  <url>
+    <loc>https://ai-life-study-organizer.vercel.app/demo-agent</loc>
+  </url>
+  <url>
+    <loc>https://ai-life-study-organizer.vercel.app/data-flow</loc>
+  </url>
+  <url>
+    <loc>https://ai-life-study-organizer.vercel.app/sick-child-scenario</loc>
+  </url>
+  <url>
+    <loc>https://ai-life-study-organizer.vercel.app/human-approval</loc>
+  </url>
+  <url>
+    <loc>https://ai-life-study-organizer.vercel.app/agent-activity-log</loc>
+  </url>
+  <url>
+    <loc>https://ai-life-study-organizer.vercel.app/smart-email-calendar-agent</loc>
+  </url>
+  <url>
+    <loc>https://ai-life-study-organizer.vercel.app/career-newsletter-agent</loc>
+  </url>
+  <url>
+    <loc>https://ai-life-study-organizer.vercel.app/edge-case-lab</loc>
+  </url>
+  <url>
+    <loc>https://ai-life-study-organizer.vercel.app/settings</loc>
+  </url>
 </urlset>
