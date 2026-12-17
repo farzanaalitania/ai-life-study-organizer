@@ -33,6 +33,7 @@ const profileData = {
         id: 2,
         from: "Green Valley Children's Clinic",
         type: "Hospital",
+        
         subject: "Appointment confirmation",
         body: "A routine pediatric appointment for your child is confirmed for tomorrow at 10:30 AM. Please bring the health card.",
         time: "8:42 AM",
@@ -249,24 +250,11 @@ const nav = [
 
 function MotherLogo() {
   return (
-    <svg viewBox="0 0 100 100" fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      role="img" aria-label="Mother holding a child beside books">
-      <path d="M17 78h66" stroke="white" strokeWidth="4" strokeLinecap="round"/>
-      <path d="M23 72V49c0-15 10-26 24-26s24 11 24 26v23" fill="#F5C9A9"/>
-      <path d="M28 46c0-17 9-28 23-28 12 0 21 10 21 25-8-1-15-6-19-12-5 8-14 13-25 15Z" fill="#49344F"/>
-      <circle cx="51" cy="43" r="15" fill="#E8AD8D"/>
-      <path d="M36 39c2-14 10-21 19-21 10 0 17 8 18 19-9-1-17-6-21-12-4 7-9 11-16 14Z" fill="#49344F"/>
-      <path d="M37 57c-8 5-12 13-12 21h48c0-12-7-22-19-25" fill="#8274D6"/>
-      <circle cx="68" cy="48" r="10" fill="#F1C6A5"/>
-      <path d="M59 45c1-9 7-13 13-11 5 2 8 7 7 12-5-1-10-4-12-8-2 4-4 6-8 7Z" fill="#49344F"/>
-      <path d="M60 59c5-5 13-5 18 1 4 5 5 11 4 17H58c-2-7-1-13 2-18Z" fill="#65B9AD"/>
-      <path d="M10 66h18v12H10z" fill="#E7B66B" stroke="white" strokeWidth="2"/>
-      <path d="M12 62h18v12H12z" fill="#F5D69E" stroke="white" strokeWidth="2"/>
-      <path d="M76 66h15v12H76z" fill="#65B9AD" stroke="white" strokeWidth="2"/>
-      <path d="M75 63h17v4H75z" fill="white"/>
-      <path d="M79 78v-8h9v8" stroke="white" strokeWidth="2"/>
-    </svg>
+    <img
+      src="/lifesync-mother-logo.png"
+      alt="LifeSync mother and baby with laptop and books"
+      className="logo-image"
+    />
   );
 }
 
