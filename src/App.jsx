@@ -284,6 +284,24 @@ function MotherLogo() {
   );
 }
 
+function CurrentDate() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 60000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <time dateTime={now.toISOString()}>
+      {new Intl.DateTimeFormat(undefined, {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+      }).format(now)}
+    </time>
+  );
+}
+
 function Head({ eyebrow, title, sub }) {
   return (
     <div className="pagehead">
@@ -456,6 +474,21 @@ function StudyStopwatch({ profileName }) {
    MAIN APP
 -------------------------------------------------- */
 
+function buildOfflineAssistantReply(message, taskList, profileName) {
+  const question = String(message || "").toLowerCase();
+  const openTasks = (Array.isArray(taskList) ? taskList : []).filter(task => !task.done);
+  if (/task|deadline|due|priority|study plan|workload/.test(question)) {
+    if (!openTasks.length) {
+      return "I'm in offline mode because the AI service is unavailable. I checked the tasks available in this demo, and there are no open tasks in the current list.";
+    }
+    const summary = openTasks.slice(0, 3).map(task =>
+      "• " + task.title + " (" + (task.due || "no deadline set") + ")"
+    ).join("\n");
+    return "I'm in offline mode because the AI service is unavailable, but I can still summarize " + profileName + "'s open tasks from the app:\n" + summary + "\nPlease check the task list for the full details. I have not changed your schedule.";
+  }
+  return "The AI service is temporarily unavailable, so I'm using a basic offline response. I can still help you review the tasks shown in LifeSync, organize one step at a time, and keep your schedule under your control. Please try the AI Assistant again in a little while.";
+}
+
 export default function App() {
   const [page, setPage] = useState(() => getPageFromPath());
   const [mobile, setMobile] = useState(false);
@@ -467,6 +500,8 @@ export default function App() {
   const [edgeCaseStage, setEdgeCaseStage] = useState("idle");
   const [edgeCaseApproved, setEdgeCaseApproved] = useState(false);
   const [sickScenarioStage, setSickScenarioStage] = useState("idle");
+  const [sickScenarioConflict, setSickScenarioConflict] = useState(false);
+  const [sickScenarioResolved, setSickScenarioResolved] = useState(false);
 
 
   const currentProfile = profileData[profileName];
@@ -867,20 +902,17 @@ export default function App() {
         "Success"
       );
     } catch (error) {
+      const fallbackReply = buildOfflineAssistantReply(message, tasks, profileName);
       setChatLog(current => [
         ...current,
-        {
-          role: "assistant",
-          text: "I couldn't complete the agent run. " +
-            (error.message || "Please check the API configuration and try again.")
-        }
+        { role: "assistant", text: fallbackReply }
       ]);
-      setApiStatus("Agent run failed");
+      setApiStatus("Offline fallback · AI service unavailable");
       recordActivity(
-        "Agent tool-use error",
-        error.message || "An unknown error occurred.",
+        "Gemini unavailable · offline fallback used",
+        (error.message || "Network or API error.") + " LifeSync returned a local task-aware response. No task or calendar changes were made.",
         "API",
-        "Error"
+        "Fallback"
       );
     } finally {
       setIsThinking(false);
@@ -1162,7 +1194,7 @@ export default function App() {
           </div>
 
           <div className="righthead">
-            Sunday, December 6, 2026
+            <CurrentDate />
             <Bell />
             <div className="avatar small">{profileInitials}</div>
           </div>
@@ -1989,34 +2021,73 @@ export default function App() {
               <Head
                 eyebrow="A REAL-LIFE CHANGE OF PLANS"
                 title="Sick Child Scenario"
-                sub="How the organizer can help when family needs come first."
+                sub="A real scheduling conflict inside this demo planner, followed by a human-approved resolution."
               />
 
               <div className="panel scenario">
                 <Baby />
                 <div>
                   <small>INTERACTIVE DEMO SCENARIO</small>
-                  <h2>{profileName}'s child is unwell</h2>
-                  <p>A sample clinic message reports that the child has a fever and an urgent appointment tomorrow at 10:30 AM. The CS101 assignment is due tonight at 11:59 PM.</p>
+                  <h2>{profileName}'s child needs an urgent clinic visit</h2>
+                  <p>
+                    The clinic requests a 60-minute appointment today at the same time as
+                    { " " }{profileName}'s first planned study block. This creates a direct
+                    conflict with the study schedule. The high-priority assignment remains due
+                    tonight, so the organizer must find another study time.
+                  </p>
                   <button className="primary" type="button" onClick={() => {
+                    const studyBlock = (plannerItems[profileName] || []).find(item => item.category === "Study");
+                    const conflictTime = studyBlock?.time || "7:30 PM";
+                    setPlannerItems(current => ({
+                      ...current,
+                      [profileName]: [
+                        ...(current[profileName] || []).filter(item => item.id !== "sick-child-clinic"),
+                        {
+                          id: "sick-child-clinic",
+                          time: conflictTime,
+                          title: "URGENT: Child clinic appointment (60 minutes)",
+                          category: "Family"
+                        }
+                      ]
+                    }));
                     setSickScenarioStage("complete");
+                    setSickScenarioConflict(true);
+                    setSickScenarioResolved(false);
                     setApproved(false);
-                    recordActivity("Sick child scenario started", "LifeSync reviewed the sample clinic message, identified the family health priority, checked the assignment deadline, and prepared a suggestion to keep tonight's study block. No external action was taken.", "Agent", "Scenario completed");
+                    recordActivity(
+                      "Sick child scenario created a real planner conflict",
+                      "LifeSync added a 60-minute clinic appointment at " + conflictTime + ", the same time as the first planned study block. The assignment deadline remains unchanged. A reschedule is awaiting human approval.",
+                      "Agent",
+                      "Conflict detected"
+                    );
                   }}>
-                    <PlayCircle /> Run sick child scenario
+                    <PlayCircle /> {sickScenarioStage === "complete" ? "Re-run conflict scenario" : "Run sick child scenario"}
                   </button>
-                  {sickScenarioStage === "complete" && <p className="success">Scenario completed. Review the agent's decision trace below and then open Human Approval.</p>}
+                  {sickScenarioConflict && (
+                    <div className={sickScenarioResolved ? "notice success" : "notice warning"}>
+                      <AlertCircle />
+                      <div>
+                        <b>{sickScenarioResolved ? "Conflict resolved in the demo planner" : "Schedule conflict detected"}</b>
+                        <p>
+                          The clinic appointment and the first study block now share the same time.
+                          {sickScenarioResolved
+                            ? " The study block has been moved to 5:30 PM in the planner."
+                            : " Open Human Approval to review the proposed change. The planner has not been rearranged without your approval."}
+                        </p>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
 
               <div className="panel flow">
                 <h2>Agent decision trace</h2>
                 {[
-                  ["1", "PLAN", "Review the sample clinic message and compare the appointment with the study deadline."],
-                  ["2", "ACT", "Read the demo inbox and assignment details. No email or calendar service is contacted."],
-                  ["3", "OBSERVE", "The clinic appointment is tomorrow at 10:30 AM; the CS101 assignment is due tonight at 11:59 PM."],
-                  ["4", "DECIDE", "Keep tonight's 7:30 PM study block. The appointment does not overlap with it."],
-                  ["5", "ASK", "Present the recommendation for human approval. Do not change an external calendar."]
+                  ["1", "PLAN", "Read the current planner and identify the first study block."],
+                  ["2", "ACT", "Add an urgent 60-minute clinic appointment at exactly the same time as that study block."],
+                  ["3", "OBSERVE", "Detect the overlap between the family appointment and study time. Keep the assignment deadline unchanged."],
+                  ["4", "DECIDE", "Propose moving the study block to 5:30 PM, before the clinic appointment."],
+                  ["5", "ASK", "Wait for the student to approve or decline the schedule change."]
                 ].map(([n, stage, detail]) => (
                   <div className="flowrow" key={n}>
                     <strong>{n}</strong>
@@ -2024,15 +2095,17 @@ export default function App() {
                   </div>
                 ))}
                 {sickScenarioStage === "complete" ? (
-                  <button className="primary" type="button" onClick={() => navigateTo("Human Approval")}>Review recommendation in Human Approval <ArrowUpRight /></button>
+                  <button className="primary" type="button" onClick={() => navigateTo("Human Approval")}>
+                    Review schedule change in Human Approval <ArrowUpRight />
+                  </button>
                 ) : (
-                  <p>Press “Run sick child scenario” to start the demo and record its steps in Agent Activity Log.</p>
+                  <p>Run the scenario to add the clinic appointment to the planner and create a real, visible time conflict.</p>
                 )}
               </div>
 
               <Notice
-                title="Support, not pressure."
-                text="This is a simulated planning example, not medical advice. No real email is read and no calendar is changed."
+                title="A simulated schedule change, controlled by the student."
+                text="The clinic appointment is fictional. LifeSync changes only the in-app demo planner after approval. It does not contact a clinic or modify an external calendar."
               />
             </>
           )}
@@ -2049,10 +2122,12 @@ export default function App() {
 
               <div className="panel approval">
                 <ShieldCheck />
-                <small>PENDING SUGGESTION</small>
-                <h2>Keep tonight's CS101 study block</h2>
+                <small>{sickScenarioConflict && !sickScenarioResolved ? "PENDING SCHEDULE CONFLICT" : "PENDING SUGGESTION"}</small>
+                <h2>{sickScenarioConflict ? "Move the study block to make room for the clinic visit" : "Keep tonight's study block"}</h2>
                 <p>
-                  Suggested action: keep the 7:30 PM study block tonight so the CS101 Unit 3 assignment can be submitted before its 11:59 PM deadline. The child's urgent clinic appointment is tomorrow at 10:30 AM, so it does not conflict with tonight's study time.
+                  {sickScenarioConflict
+                    ? "The urgent 60-minute clinic appointment was added at the same time as the first study block. Proposed change: move that study block to 5:30 PM, before the appointment. The assignment deadline stays unchanged. Approving this will update the in-app planner only."
+                    : "This demo approval card is ready. Run the Sick Child Scenario to create a real planner conflict and generate a specific rescheduling recommendation."}
                 </p>
 
                 <div className="detail">
@@ -2066,31 +2141,61 @@ export default function App() {
                   <b>None in this demo</b>
                 </div>
 
-                {!approved ? (
-                  <button
-                    className="primary"
-                    onClick={() => {
+                {sickScenarioConflict && !sickScenarioResolved ? (
+                  <div className="filters">
+                    <button className="selected" onClick={() => {
+                      setPlannerItems(current => {
+                        const items = current[profileName] || [];
+                        const study = items.find(item => item.category === "Study" && item.id !== "sick-child-clinic");
+                        if (!study) return current;
+                        return {
+                          ...current,
+                          [profileName]: items.map(item =>
+                            item.id === study.id ? { ...item, time: "5:30 PM" } : item
+                          )
+                        };
+                      });
+                      setSickScenarioResolved(true);
                       setApproved(true);
                       recordActivity(
-                        "Demo suggestion approved",
-                        `${profileName} approved the suggestion to keep tonight's CS101 study block. No external calendar was changed.`,
+                        "Student approved study reschedule",
+                        profileName + " approved moving the first study block to 5:30 PM. The clinic appointment remains at the original time. The in-app planner now shows both events without overlap.",
                         "Approval",
                         "Approved in demo"
                       );
-                    }}
-                  >
-                    <Check /> Approve demo suggestion
-                  </button>
+                    }}>
+                      <Check /> Approve and move study block
+                    </button>
+                    <button onClick={() => {
+                      setSickScenarioConflict(false);
+                      setSickScenarioResolved(false);
+                      setApproved(false);
+                      setPlannerItems(current => ({
+                        ...current,
+                        [profileName]: (current[profileName] || []).filter(item => item.id !== "sick-child-clinic")
+                      }));
+                      recordActivity(
+                        "Student declined schedule change",
+                        profileName + " declined the suggested reschedule. The temporary clinic event was removed from the demo planner.",
+                        "Approval",
+                        "Declined"
+                      );
+                    }}>
+                      Decline and remove demo appointment
+                    </button>
+                  </div>
+                ) : sickScenarioResolved ? (
+                  <p className="success">Approved. The study block is now at 5:30 PM and the clinic appointment remains at its original time in the demo planner.</p>
                 ) : (
-                  <p className="success">
-                    ✓ Approved by {profileName} in this demo. No real calendar was changed.
-                  </p>
+                  <button className="primary" type="button" onClick={() => navigateTo("Sick Child Scenario")}>
+                    Run Sick Child Scenario first <ArrowUpRight />
+                  </button>
                 )}
               </div>
 
               <Notice
-                title="Approval is not the same as execution."
-                text="Real external actions would require a connected integration and a separate confirmed action."
+                title="Approval is not the same as external execution."
+                text="This approval updates only the LifeSync demonstration planner. No real calendar, email, or clinic service is contacted."
               />
             </>
           )}
