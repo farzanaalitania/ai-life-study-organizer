@@ -2511,3 +2511,38 @@ footer {
   .planner-demo-callout { align-items: stretch; flex-direction: column; }
   .planner-demo-button { width: 100%; }
 }
+
+
+/* Colorful student-selected task priority dropdown */
+.add .task-priority-select {
+  min-width: 148px;
+  min-height: 44px;
+  padding: 0 34px 0 13px;
+  border: 1.5px solid #C9B8F4;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #F1ECFF 0%, #EAF3FF 55%, #FCEBFA 100%);
+  color: #514080;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(104, 78, 166, .09);
+  cursor: pointer;
+  outline: none;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.add .task-priority-select:hover {
+  border-color: #9878E8;
+  box-shadow: 0 5px 14px rgba(104, 78, 166, .16);
+  transform: translateY(-1px);
+}
+.add .task-priority-select:focus {
+  border-color: #7655D5;
+  box-shadow: 0 0 0 3px rgba(118, 85, 213, .17);
+}
+.add .task-priority-select option {
+  background: #FFFFFF;
+  color: #3E3655;
+  font-weight: 700;
+}
+.add .task-priority-select option[value="High"] { background: #FFF0F0; color: #B42335; }
+.add .task-priority-select option[value="Medium"] { background: #FFF7E6; color: #986000; }
+.add .task-priority-select option[value="Low"] { background: #EAF8F0; color: #187447; }
