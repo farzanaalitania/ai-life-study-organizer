@@ -603,6 +603,8 @@ export default function App() {
   const [edgeCaseStage, setEdgeCaseStage] = useState("idle");
   const [edgeCaseApproved, setEdgeCaseApproved] = useState(false);
   const [edgeCaseConflict, setEdgeCaseConflict] = useState(null);
+  const [agentToolTrace, setAgentToolTrace] = useState([]);
+  const [agentRunStatus, setAgentRunStatus] = useState("idle");
   const [sickScenarioStage, setSickScenarioStage] = useState("idle");
   const [sickScenarioConflict, setSickScenarioConflict] = useState(false);
   const [sickScenarioResolved, setSickScenarioResolved] = useState(false);
@@ -1185,50 +1187,75 @@ export default function App() {
     );
   };
 
+  // Project-local agent tools. The planner reader is read-only; the agent
+  // chooses tools from the observations it receives. Schedule writes still
+  // require the student's separate approval.
   const runScheduleConflictTest = () => {
-    const todayItems = (plannerItems[profileName] || []).filter(item => item.date === todayISO && item.time);
-    const timedItems = todayItems.map(item => ({
-      ...item,
-      start: clockToMinutes(item.time)
-    })).filter(item => item.start !== null);
+    setAgentRunStatus("running");
+    setAgentToolTrace([]);
+    const trace = [];
+    const recordStep = (phase, tool, reason, observation) => {
+      trace.push({ phase, tool, reason, observation });
+      setAgentToolTrace([...trace]);
+    };
 
-    let conflict = null;
-    for (let i = 0; i < timedItems.length && !conflict; i += 1) {
-      for (let j = i + 1; j < timedItems.length; j += 1) {
-        const first = timedItems[i];
-        const second = timedItems[j];
-        const firstEnd = first.start + 60;
-        const secondEnd = second.start + 60;
-        if (first.start < secondEnd && second.start < firstEnd) {
-          const study = first.category === "Study" ? first : second.category === "Study" ? second : null;
-          const other = study === first ? second : first;
-          if (study && other.category !== "Study") {
-            conflict = { date: todayISO, studyId: study.id, otherId: other.id, studyTime: study.time, otherTime: other.time, otherTitle: other.title };
-            break;
+    const request = {
+      intent: "resolve_schedule_conflict",
+      profile: profileName,
+      date: todayISO
+    };
+    recordStep("PLAN", "agent_router", "The request is to check today's schedule. I will choose a read-only planner tool first.", "Intent classified: resolve a schedule conflict.");
+
+    // Tool 1: read_planner_events (read-only)
+    const readPlannerEvents = ({ profile, date }) =>
+      (plannerItems[profile] || []).filter(item => item.date === date && item.time);
+    const events = readPlannerEvents({ profile: request.profile, date: request.date });
+    recordStep("ACT", "read_planner_events", "Selected because schedule information is needed before deciding what to do.", "Read " + events.length + " planner event(s) for " + request.date + ". No data was changed.");
+
+    // Tool 2 is selected only after observing the planner data.
+    const detectOverlaps = ({ items }) => {
+      const timed = items.map(item => ({ ...item, start: clockToMinutes(item.time) })).filter(item => item.start !== null);
+      for (let i = 0; i < timed.length; i += 1) {
+        for (let j = i + 1; j < timed.length; j += 1) {
+          const a = timed[i];
+          const b = timed[j];
+          if (a.start < b.start + 60 && b.start < a.start + 60) {
+            const study = a.category === "Study" ? a : b.category === "Study" ? b : null;
+            const other = study === a ? b : study === b ? a : null;
+            if (study && other && other.category !== "Study") {
+              return { date: request.date, studyId: study.id, otherId: other.id, studyTime: study.time, otherTime: other.time, otherTitle: other.title };
+            }
           }
         }
       }
-    }
+      return null;
+    };
+    recordStep("PLAN", "tool_selector", "The planner returned events, so I will select the overlap-checking tool next.", "Tool choice is based on the planner observation, not a fixed user-selected tool.");
+    const conflict = detectOverlaps({ items: events });
+    recordStep("ACT", "detect_schedule_overlap", "Selected to compare the event times and identify study-versus-family overlap.", conflict ? "Conflict found: " + conflict.studyTime + " study overlaps " + conflict.otherTitle + " at " + conflict.otherTime + "." : "No overlapping study and non-study commitments were found.");
 
     setEdgeCaseConflict(conflict);
     setEdgeCaseApproved(false);
     if (!conflict) {
       setEdgeCaseStage("clear");
-      recordActivity(
-        "Schedule conflict test completed",
-        "LifeSync checked " + todayItems.length + " actual planner event(s) for " + todayISO + ". No overlapping study and non-study commitments were found. AM/PM times were converted to 24-hour minutes before comparison.",
-        "AI Decision",
-        "No conflict"
-      );
+      recordStep("OBSERVE", "agent_observation", "No recovery tool is needed because no conflict was found.", "The planner remains unchanged.");
+      setAgentRunStatus("complete");
+      recordActivity("Autonomous schedule agent completed", "The agent selected read_planner_events and detect_schedule_overlap. It found no conflict and made no changes.", "AI Decision", "No conflict");
       return;
     }
 
-    const proposedTime = findAvailableStudySlot(todayItems, conflict.date, conflict.studyTime);
-    setEdgeCaseConflict({ ...conflict, proposedTime });
+    // Tool 3 is selected only when the overlap tool returns a conflict.
+    recordStep("PLAN", "tool_selector", "A conflict was observed, so I will select the free-slot search tool. The family commitment must stay fixed.", "Next tool selected: find_available_study_slot.");
+    const proposedTime = findAvailableStudySlot(events, conflict.date, conflict.studyTime);
+    const resolvedConflict = { ...conflict, proposedTime };
+    setEdgeCaseConflict(resolvedConflict);
     setEdgeCaseStage("recovered");
+    recordStep("ACT", "find_available_study_slot", "Selected because the observed conflict needs an alternative one-hour study time.", proposedTime ? "Available time found: " + proposedTime + ". No planner change has been made." : "No free one-hour slot was found. No planner change has been made.");
+    recordStep("OBSERVE", "agent_observation", "The agent checks the tool result and prepares a recommendation for human review.", proposedTime ? "Ready to request approval. The original planner is still unchanged." : "Ask the student to choose another time.");
+    setAgentRunStatus("complete");
     recordActivity(
-      "Schedule conflict detected in Daily Planner",
-      "LifeSync found " + conflict.studyTime + " study time overlapping with " + conflict.otherTitle + " at " + conflict.otherTime + ". " + (proposedTime ? "It proposed " + proposedTime + " for the study block." : "No free one-hour slot was found."),
+      "Autonomous schedule agent detected conflict",
+      "The agent selected read_planner_events, detect_schedule_overlap, and " + (proposedTime ? "find_available_study_slot. It proposed " + proposedTime + " and waited for approval." : "find_available_study_slot. No available slot was found.") + " No schedule was changed.",
       "AI Decision",
       "Conflict detected"
     );
@@ -2171,31 +2198,38 @@ export default function App() {
           {page === "Demo Agent" && (
             <>
               <Head
-                eyebrow="HOW THE AGENT WORKS"
+                eyebrow="AGENT TOOL SELECTION"
                 title="Demo Agent"
-                sub="A transparent six-step workflow with human approval."
+                sub="The agent chooses project-local tools based on its goal and the observations returned by each tool."
               />
-
-              <div className="four">
-                {[
-                  ["01", "Receive information", "A sample university, clinic, or bank message arrives."],
-                  ["02", "Understand the message", "Identify the source, topic, date, and possible urgency."],
-                  ["03", "Make a decision", `Consider ${profileName}'s tasks and ${currentProfile.field} study needs.`],
-                  ["04", "Prepare an action", "Suggest a task, reminder, or schedule adjustment."],
-                  ["05", "Request approval", `${profileName} reviews the suggestion before any external action.`],
-                  ["06", "Record the result", "The demo records whether the suggestion was approved or declined."]
-                ].map(s => (
-                  <div className="panel step" key={s[0]}>
-                    <small>{s[0]}</small>
-                    <h2>{s[1]}</h2>
-                    <p>{s[2]}</p>
+              <div className="panel scenario">
+                <Bot />
+                <div>
+                  <small>AUTONOMOUS SCHEDULE AGENT</small>
+                  <h2>Resolve a schedule conflict</h2>
+                  <p>The agent can choose from read_planner_events (read-only), detect_schedule_overlap, and find_available_study_slot. It selects the next tool after observing the previous tool's result. Any planner update still requires your approval.</p>
+                  <button className="primary" type="button" onClick={runScheduleConflictTest}>
+                    <PlayCircle /> Run agent and let it choose tools
+                  </button>
+                  {agentRunStatus === "complete" && <p className="success">Agent run completed. Review the selected tools and observations below.</p>}
+                </div>
+              </div>
+              <div className="panel flow">
+                <div className="paneltitle"><div><small>LIVE EXECUTION TRACE</small><h2>Plan · Act · Observe</h2><p>Each tool is selected by the agent's local decision policy.</p></div><span className="chart-total">{agentToolTrace.length} steps</span></div>
+                {agentToolTrace.length === 0 ? <p>Run the agent to see its tool choices and observations.</p> : agentToolTrace.map((step, index) => (
+                  <div className="flowrow" key={index}>
+                    <strong>{String(index + 1).padStart(2, "0")}</strong>
+                    <div><b>{step.phase} · {step.tool}</b><p>{step.reason}</p><p><b>Observation:</b> {step.observation}</p></div>
                   </div>
                 ))}
+                {edgeCaseStage === "recovered" && edgeCaseConflict?.proposedTime && !edgeCaseApproved && (
+                  <div className="notice warning"><ShieldCheck /><div><b>Human approval required</b><p>The agent recommends moving the study session to {edgeCaseConflict.proposedTime}. The planner has not been changed.</p><button className="primary" type="button" onClick={approveScheduleConflict}>Approve proposed time</button></div></div>
+                )}
+                {edgeCaseApproved && <p className="success">Approved. The in-app planner now reflects the new study time.</p>}
               </div>
-
               <Notice
-                title="Human oversight is always part of the flow."
-                text="This is a demonstration workflow. It shows how an AI agent could prepare actions, but it does not send messages, change real calendars, or contact institutions."
+                title="Clear roles and tool boundaries"
+                text="The schedule agent selects local tools using a transparent rule-based policy. The planner-reading tool is read-only. Conflict checking and slot search are project-local tools. The final planner update is a separate action that requires human approval. These are application tools, not independent external agents."
               />
             </>
           )}
