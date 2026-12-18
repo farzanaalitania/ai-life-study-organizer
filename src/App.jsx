@@ -1815,7 +1815,7 @@ export default function App() {
                     const dateKey=plannerMonth.getFullYear()+"-"+String(plannerMonth.getMonth()+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
                     const dayItems=(plannerItems[profileName]||[]).filter(item=>item.date===dateKey);
                     const chosen=plannerDate===dateKey;
-                    return <button key={dateKey} type="button" onClick={()=>setPlannerDate(dateKey)} aria-pressed={chosen} style={{minHeight:"66px",border:chosen?"2px solid var(--primary)":"1px solid var(--border)",borderRadius:"10px",background:chosen?"var(--surface-2)":"transparent",color:"inherit",padding:"5px 2px",display:"flex",flexDirection:"column",alignItems:"center",gap:"4px"}}>
+                    return <button key={dateKey} type="button" className="planner-calendar-day" onClick={()=>setPlannerDate(dateKey)} aria-pressed={chosen} aria-label={dateKey + (dayItems.length ? ", " + dayItems.length + " planned activities" : "")} style={{minHeight:"66px",border:chosen?"2px solid var(--primary)":"1px solid var(--border)",borderRadius:"10px",background:chosen?"var(--surface-2)":"transparent",color:"inherit",padding:"5px 2px",display:"flex",flexDirection:"column",alignItems:"center",gap:"4px"}}>
                       <b>{day}</b><small style={{fontSize:"10px",lineHeight:1.2}}>{dayItems.length?dayItems.length+" item"+(dayItems.length===1?"":"s"):""}</small>
                     </button>;
                   })}
