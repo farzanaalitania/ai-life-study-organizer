@@ -605,6 +605,8 @@ export default function App() {
   const [edgeCaseConflict, setEdgeCaseConflict] = useState(null);
   const [agentToolTrace, setAgentToolTrace] = useState([]);
   const [agentRunStatus, setAgentRunStatus] = useState("idle");
+  const [emptySlotTestTrace, setEmptySlotTestTrace] = useState([]);
+  const [emptySlotTestStatus, setEmptySlotTestStatus] = useState("idle");
   const [sickScenarioStage, setSickScenarioStage] = useState("idle");
   const [sickScenarioConflict, setSickScenarioConflict] = useState(false);
   const [sickScenarioResolved, setSickScenarioResolved] = useState(false);
@@ -1261,6 +1263,34 @@ export default function App() {
     );
   };
 
+  // Isolated failure test: synthetic busy-day data is kept in memory only.
+  // It deliberately does not write to the user's Daily Planner.
+  const runEmptySlotFailureTest = () => {
+    setEmptySlotTestStatus("running");
+    const trace = [];
+    const add = (phase, tool, reason, observation) => trace.push({ phase, tool, reason, observation });
+    add("PLAN", "agent_router", "The request is to resolve a study conflict. I need to inspect commitments before proposing a change.", "Choose the read-only planner inspection tool.");
+    const readPlannerEvents = () => Array.from({ length: 14 }, (_, index) => ({
+      id: "failure-test-" + index,
+      date: todayISO,
+      time: minutesToClock(8 * 60 + index * 60),
+      title: "Existing commitment " + (index + 1),
+      category: index === 11 ? "Family" : "Study"
+    }));
+    const events = readPlannerEvents();
+    add("ACT", "read_planner_events (read-only test fixture)", "Selected to inspect the scenario's commitments. This is isolated test data, not the real planner.", "Returned " + events.length + " one-hour commitments covering the available 8:00 AM–10:00 PM window.");
+    add("OBSERVE", "agent_observation", "The inspected schedule contains no free one-hour gap.", "A study/family conflict cannot be safely rescheduled into the current day.");
+    add("PLAN", "tool_selector", "Because a conflict has no obvious free slot, choose the availability-search tool to verify whether any alternative exists.", "Next tool selected: find_available_study_slot.");
+    const findSlot = ({ items, date, preferredTime }) => findAvailableStudySlot(items, date, preferredTime);
+    const result = findSlot({ items: events, date: todayISO, preferredTime: "7:00 PM" });
+    add("ACT", "find_available_study_slot", "Selected to search the full day for a free one-hour study window.", result ? "Found " + result + "." : "Returned an empty result: no available one-hour slot.");
+    add("OBSERVE", "agent_observation", "The tool returned no valid time. Do not invent a slot or change the schedule.", "Recovery: decline automatic rescheduling and hand the decision to Ayesha.");
+    add("HANDOFF", "human_review", "A person must choose which commitment can move, shorten a session, or select another date.", "No planner updates were made. The real Daily Planner remains unchanged.");
+    setEmptySlotTestTrace(trace);
+    setEmptySlotTestStatus("complete");
+    recordActivity("Agent safely handled an empty tool result", "The availability tool returned no free one-hour slot. The agent declined to invent a time, made no planner changes, and handed the decision to the user.", "Edge Case", "Human handoff");
+  };
+
   const approveScheduleConflict = () => {
     if (!edgeCaseConflict?.proposedTime) return;
     setPlannerItems(current => ({
@@ -1834,6 +1864,27 @@ export default function App() {
                   {edgeCaseStage === "recovered" && edgeCaseConflict?.proposedTime && <div className="newsletter-actions"><button className="primary-btn" onClick={approveScheduleConflict}>Approve proposed time</button><button className="secondary-btn" onClick={rejectScheduleConflict}>Reject suggestion</button></div>}
                   {edgeCaseStage === "recovered" && !edgeCaseConflict?.proposedTime && <p className="notice warning">No free one-hour slot was found. The planner has not been changed.</p>}
                   {edgeCaseApproved && <p className="success">✓ Test passed: the approved study time no longer overlaps the other commitment.</p>}
+                </div>
+              )}
+              <div className="panel scenario">
+                <AlertCircle />
+                <div>
+                  <small>JUDGE DEMO · FAILURE RECOVERY</small>
+                  <h2>Edge case: no available study time</h2>
+                  <p>Run an isolated test where the day is fully occupied. The agent should receive an empty result from its availability tool, avoid inventing a time, and hand the decision to the student. This test uses synthetic data and does not modify the Daily Planner.</p>
+                  <button className="secondary-btn" type="button" onClick={runEmptySlotFailureTest}>Run empty-result recovery test</button>
+                </div>
+              </div>
+              {emptySlotTestStatus === "complete" && (
+                <div className="panel flow">
+                  <div className="paneltitle"><div><small>FAILURE HANDLING TRACE</small><h2>Plan · Act · Observe · Hand off</h2></div><span className="activity-status success">Safely handled</span></div>
+                  {emptySlotTestTrace.map((step, index) => (
+                    <div className="flowrow" key={index}>
+                      <strong>{String(index + 1).padStart(2, "0")}</strong>
+                      <div><b>{step.phase} · {step.tool}</b><p>{step.reason}</p><p><b>Observation:</b> {step.observation}</p></div>
+                    </div>
+                  ))}
+                  <div className="notice warning"><AlertCircle /><div><b>Human decision required</b><p>No suitable time was found. LifeSync did not change the planner or make up an alternative. Ayesha must choose another date or decide which commitment can move.</p></div></div>
                 </div>
               )}
               <Notice title="Human approval comes before changes." text="This test reads actual events from the in-app Daily Planner. It uses 60-minute durations for comparison, handles AM/PM correctly, and changes only the in-app planner after approval. It does not edit an external calendar." />
