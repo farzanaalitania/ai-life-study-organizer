@@ -368,6 +368,39 @@ function AssistantEyes() {
   );
 }
 
+function clockToMinutes(value) {
+  const match = String(value || "").match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (!match) return null;
+  let hour = Number(match[1]) % 12;
+  if (match[3].toUpperCase() === "PM") hour += 12;
+  return hour * 60 + Number(match[2]);
+}
+
+function minutesToClock(totalMinutes) {
+  const hour24 = Math.floor(totalMinutes / 60);
+  const minute = totalMinutes % 60;
+  const suffix = hour24 >= 12 ? "PM" : "AM";
+  const hour12 = hour24 % 12 || 12;
+  return String(hour12) + ":" + String(minute).padStart(2, "0") + " " + suffix;
+}
+
+function findAvailableStudySlot(items, date, preferredBefore) {
+  const occupied = items.filter(item => item.date === date && item.time).map(item => {
+    const start = clockToMinutes(item.time);
+    return start === null ? null : { start, end: start + 60 };
+  }).filter(Boolean);
+  const preferred = clockToMinutes(preferredBefore) ?? 19 * 60;
+  const fits = start => start >= 8 * 60 && start + 60 <= 22 * 60 &&
+    occupied.every(block => start + 60 <= block.start || start >= block.end);
+  for (let start = Math.min(preferred - 60, 21 * 60); start >= 8 * 60; start -= 30) {
+    if (fits(start)) return minutesToClock(start);
+  }
+  for (let start = Math.max(preferred, 8 * 60); start <= 21 * 60; start += 30) {
+    if (fits(start)) return minutesToClock(start);
+  }
+  return null;
+}
+
 function parseTaskDeadline(due) {
   if (!due || due === "Not scheduled") return null;
   const now = new Date();
@@ -572,6 +605,7 @@ export default function App() {
   const [sickScenarioStage, setSickScenarioStage] = useState("idle");
   const [sickScenarioConflict, setSickScenarioConflict] = useState(false);
   const [sickScenarioResolved, setSickScenarioResolved] = useState(false);
+  const [sickScenarioSuggestion, setSickScenarioSuggestion] = useState(null);
 
 
   const currentProfile = profileData[profileName];
@@ -2128,27 +2162,28 @@ export default function App() {
                     tonight, so the organizer must find another study time.
                   </p>
                   <button className="primary" type="button" onClick={() => {
-                    const studyBlock = (plannerItems[profileName] || []).find(item => item.category === "Study");
+                    const currentItems = (plannerItems[profileName] || []).filter(item => item.id !== "sick-child-clinic");
+                    const studyBlock = currentItems.find(item => item.category === "Study");
                     const conflictTime = studyBlock?.time || "7:30 PM";
-                    setPlannerItems(current => ({
-                      ...current,
-                      [profileName]: [
-                        ...(current[profileName] || []).filter(item => item.id !== "sick-child-clinic"),
-                        {
-                          id: "sick-child-clinic",
-                          time: conflictTime,
-                          title: "URGENT: Child clinic appointment (60 minutes)",
-                          category: "Family"
-                        }
-                      ]
-                    }));
+                    const conflictDate = studyBlock?.date || todayISO;
+                    const clinicEvent = {
+                      id: "sick-child-clinic",
+                      date: conflictDate,
+                      time: conflictTime,
+                      title: "URGENT: Child clinic appointment (60 minutes)",
+                      category: "Family"
+                    };
+                    const scenarioItems = [...currentItems, clinicEvent];
+                    const suggestedTime = findAvailableStudySlot(scenarioItems, conflictDate, conflictTime);
+                    setSickScenarioSuggestion({ date: conflictDate, time: suggestedTime, originalTime: conflictTime, studyId: studyBlock?.id || null });
+                    setPlannerItems(current => ({ ...current, [profileName]: scenarioItems }));
                     setSickScenarioStage("complete");
                     setSickScenarioConflict(true);
                     setSickScenarioResolved(false);
                     setApproved(false);
                     recordActivity(
-                      "Sick child scenario created a real planner conflict",
-                      "LifeSync added a 60-minute clinic appointment at " + conflictTime + ", the same time as the first planned study block. The assignment deadline remains unchanged. A reschedule is awaiting human approval.",
+                      "Sick child scenario created a planner conflict",
+                      "LifeSync placed a 60-minute family appointment at " + conflictTime + " on " + conflictDate + ", overlapping the planned study block. It checked the other commitments and " + (suggestedTime ? "found a free one-hour study slot at " + suggestedTime + "." : "could not find a free one-hour slot in the available planning window.") + " The assignment deadline remains unchanged. Any schedule change requires approval.",
                       "Agent",
                       "Conflict detected"
                     );
@@ -2175,11 +2210,11 @@ export default function App() {
               <div className="panel flow">
                 <h2>Agent decision trace</h2>
                 {[
-                  ["1", "PLAN", "Read the current planner and identify the first study block."],
-                  ["2", "ACT", "Add an urgent 60-minute clinic appointment at exactly the same time as that study block."],
-                  ["3", "OBSERVE", "Detect the overlap between the family appointment and study time. Keep the assignment deadline unchanged."],
-                  ["4", "DECIDE", "Propose moving the study block to 5:30 PM, before the clinic appointment."],
-                  ["5", "ASK", "Wait for the student to approve or decline the schedule change."]
+                  ["1", "PLAN", "Read the study plan, family commitments, and assignment deadline."],
+                  ["2", "ACT", "Add a 60-minute urgent family appointment at the same time as the planned study block."],
+                  ["3", "OBSERVE", "Detect the overlap and check other commitments on that date. Keep the assignment deadline unchanged."],
+                  ["4", "DECIDE", sickScenarioSuggestion?.time ? "Find a free 60-minute study slot at " + sickScenarioSuggestion.time + " without moving the family commitment." : "No free one-hour slot was found in the planning window; ask the student to choose another time."],
+                  ["5", "ASK", "Show the proposed time and wait for the student to approve or decline."]
                 ].map(([n, stage, detail]) => (
                   <div className="flowrow" key={n}>
                     <strong>{n}</strong>
@@ -2218,7 +2253,7 @@ export default function App() {
                 <h2>{sickScenarioConflict ? "Move the study block to make room for the clinic visit" : "Keep tonight's study block"}</h2>
                 <p>
                   {sickScenarioConflict
-                    ? "The urgent 60-minute clinic appointment was added at the same time as the first study block. Proposed change: move that study block to 5:30 PM, before the appointment. The assignment deadline stays unchanged. Approving this will update the in-app planner only."
+                    ? "The urgent 60-minute clinic appointment was added at the same time as the first study block. LifeSync checked the other commitments on that date and ${sickScenarioSuggestion?.time ? "proposed moving the study block to " + sickScenarioSuggestion.time : "could not find an available one-hour slot"}. The family appointment and assignment deadline stay fixed. Approving a suggested time updates the in-app planner only."
                     : "This demo approval card is ready. Run the Sick Child Scenario to create a real planner conflict and generate a specific rescheduling recommendation."}
                 </p>
 
@@ -2239,11 +2274,11 @@ export default function App() {
                       setPlannerItems(current => {
                         const items = current[profileName] || [];
                         const study = items.find(item => item.category === "Study" && item.id !== "sick-child-clinic");
-                        if (!study) return current;
+                        if (!study || !sickScenarioSuggestion?.time) return current;
                         return {
                           ...current,
                           [profileName]: items.map(item =>
-                            item.id === study.id ? { ...item, time: "5:30 PM" } : item
+                            item.id === study.id ? { ...item, date: sickScenarioSuggestion.date, time: sickScenarioSuggestion.time } : item
                           )
                         };
                       });
@@ -2251,12 +2286,12 @@ export default function App() {
                       setApproved(true);
                       recordActivity(
                         "Student approved study reschedule",
-                        profileName + " approved moving the first study block to 5:30 PM. The clinic appointment remains at the original time. The in-app planner now shows both events without overlap.",
+                        profileName + " approved moving the study block to " + sickScenarioSuggestion?.time + " on " + sickScenarioSuggestion?.date + ". The family appointment remains fixed. LifeSync checked the other commitments and the in-app planner now shows both events without overlap.",
                         "Approval",
                         "Approved in demo"
                       );
                     }}>
-                      <Check /> Approve and move study block
+                      <Check /> Approve and move study block to {sickScenarioSuggestion?.time || "suggested time"}
                     </button>
                     <button onClick={() => {
                       setSickScenarioConflict(false);
@@ -2277,7 +2312,7 @@ export default function App() {
                     </button>
                   </div>
                 ) : sickScenarioResolved ? (
-                  <p className="success">Approved. The study block is now at 5:30 PM and the clinic appointment remains at its original time in the demo planner.</p>
+                  <p className="success">Approved. The study block is now at {sickScenarioSuggestion?.time || "the approved time"} and the family appointment remains fixed in the demo planner.</p>
                 ) : (
                   <button className="primary" type="button" onClick={() => navigateTo("Sick Child Scenario")}>
                     Run Sick Child Scenario first <ArrowUpRight />
