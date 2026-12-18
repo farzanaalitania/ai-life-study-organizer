@@ -1315,7 +1315,19 @@ export default function App() {
                         <b>{t.title}</b>
                         <small>{t.course} · {t.due}</small>{!t.done && <DeadlineTimer due={t.due} compact />}
                       </div>
-                      <label>{t.priority}</label>
+                      <label
+                        style={{
+                          display: "inline-block",
+                          padding: "4px 10px",
+                          borderRadius: "999px",
+                          fontSize: "12px",
+                          fontWeight: 700,
+                          backgroundColor: t.priority === "High" ? "#FEE2E2" : t.priority === "Medium" ? "#FEF3C7" : "#DCFCE7",
+                          color: t.priority === "High" ? "#991B1B" : t.priority === "Medium" ? "#92400E" : "#166534",
+                          border: "1px solid",
+                          borderColor: t.priority === "High" ? "#FCA5A5" : t.priority === "Medium" ? "#FCD34D" : "#86EFAC"
+                        }}
+                      >{t.priority}</label>
                     </div>
                   ))}
                   {openTasks === 0 && <p>No open tasks. Great work!</p>}
@@ -1550,7 +1562,19 @@ export default function App() {
                       <b className={t.done ? "strike" : ""}>{t.title}</b>
                       <small>{t.course} · {t.due}</small>{!t.done && <DeadlineTimer due={t.due} />}
                     </div>
-                    <label>{t.priority}</label>
+                    <label
+                        style={{
+                          display: "inline-block",
+                          padding: "4px 10px",
+                          borderRadius: "999px",
+                          fontSize: "12px",
+                          fontWeight: 700,
+                          backgroundColor: t.priority === "High" ? "#FEE2E2" : t.priority === "Medium" ? "#FEF3C7" : "#DCFCE7",
+                          color: t.priority === "High" ? "#991B1B" : t.priority === "Medium" ? "#92400E" : "#166534",
+                          border: "1px solid",
+                          borderColor: t.priority === "High" ? "#FCA5A5" : t.priority === "Medium" ? "#FCD34D" : "#86EFAC"
+                        }}
+                      >{t.priority}</label>
                   </div>
                 ))}
               </div>
