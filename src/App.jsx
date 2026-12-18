@@ -1158,6 +1158,33 @@ export default function App() {
     setInvitationPreview(null);
   };
 
+  const loadJudgeConflictDemo = () => {
+    const studyId = "judge-demo-study-" + profileName;
+    const familyId = "judge-demo-family-" + profileName;
+    const demoEvents = [
+      { id: studyId, date: todayISO, time: "7:00 PM", title: "Computer Science study session", category: "Study" },
+      { id: familyId, date: todayISO, time: "7:00 PM", title: "Family responsibility", category: "Family" }
+    ];
+    setPlannerItems(current => ({
+      ...current,
+      [profileName]: [
+        ...(current[profileName] || []).filter(item => item.id !== studyId && item.id !== familyId),
+        ...demoEvents
+      ]
+    }));
+    setPlannerDate(todayISO);
+    setPlannerMonth(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+    setEdgeCaseStage("idle");
+    setEdgeCaseApproved(false);
+    setEdgeCaseConflict(null);
+    recordActivity(
+      "Judge demo conflict loaded",
+      "Added a same-time Computer Science study session and family responsibility at 7:00 PM on " + todayISO + " to " + profileName + "'s in-app Daily Planner. Run the conflict check to see the agent detect and resolve it.",
+      "Demo Setup",
+      "Ready to test"
+    );
+  };
+
   const runScheduleConflictTest = () => {
     const todayItems = (plannerItems[profileName] || []).filter(item => item.date === todayISO && item.time);
     const timedItems = todayItems.map(item => ({
@@ -1752,17 +1779,17 @@ export default function App() {
 
           {page === "Edge Case Lab" && (
             <>
-              <Head eyebrow="TEST HOW LIFESYNC RECOVERS" title="Edge Case Lab" sub="Check today's real in-app planner events for overlapping commitments. AM/PM times are compared correctly." />
+              <Head eyebrow="TEST HOW LIFESYNC RECOVERS" title="Edge Case Lab" sub="Demonstrate how LifeSync detects a schedule conflict, proposes a new study time, and updates the Daily Planner only after your approval." />
               <div className="panel scenario">
                 <AlertCircle />
-                <div><small>LIVE PLANNER CHECK · DAILY PLANNER</small><h2>Check actual scheduled commitments</h2><p>LifeSync will inspect {profileName}'s events for {new Date(todayISO + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}. It will not add sample events or change your schedule unless you approve a suggested time.</p></div>
+                <div><small>JUDGE DEMO · CONFLICT RECOVERY</small><h2>Show a real scheduling conflict</h2><p>Load a clearly labeled demo conflict for {profileName}: a Computer Science study session and a family responsibility both at 7:00 PM today. These entries are added to the in-app Daily Planner so judges can see the original conflict and the approved resolution.</p></div>
               </div>
               <div className="panel">
-                <div className="paneltitle"><div><small>TODAY'S PLANNER EVENTS</small><h2>Actual schedule</h2><p>Each event is treated as a 60-minute block for this conflict test.</p></div><span className="chart-total">{(plannerItems[profileName] || []).filter(item => item.date === todayISO).length} events</span></div>
+                <div className="paneltitle"><div><small>TODAY'S PLANNER EVENTS</small><h2>Actual in-app schedule</h2><p>Each event is treated as a 60-minute block for this conflict test.</p></div><span className="chart-total">{(plannerItems[profileName] || []).filter(item => item.date === todayISO).length} events</span></div>
                 {(plannerItems[profileName] || []).filter(item => item.date === todayISO).length === 0 ? <p>No events are scheduled for today.</p> : (plannerItems[profileName] || []).filter(item => item.date === todayISO).map(item => <div className="task" key={item.id}><div><b>{item.title}</b><small>{item.date} · {item.time} · {item.category}</small></div><label>{item.category}</label></div>)}
-                <div className="newsletter-actions"><button className="primary-btn" onClick={runScheduleConflictTest}>Check today's schedule</button><button className="secondary-btn" onClick={resetScheduleConflictTest}>Reset test</button></div>
+                <div className="newsletter-actions"><button className="secondary-btn" onClick={loadJudgeConflictDemo}>Load judge demo conflict</button><button className="primary-btn" onClick={runScheduleConflictTest}>Detect conflict & suggest a time</button><button className="secondary-btn" onClick={resetScheduleConflictTest}>Reset test</button></div>
               </div>
-              {edgeCaseStage === "clear" && <div className="panel"><p className="success">✓ No overlapping study and non-study events were found in today's planner. Your morning and evening events are separate: 7:30 AM is not the same as 7:30 PM.</p></div>}
+              {edgeCaseStage === "clear" && <div className="panel"><p className="success">✓ No overlapping study and non-study events were found. Load the judge demo conflict above to demonstrate the recovery workflow.</p></div>}
               {edgeCaseStage !== "idle" && edgeCaseStage !== "clear" && (
                 <div className="panel flow">
                   <div className="paneltitle"><div><small>AGENT RECOVERY TRACE</small><h2>What the agent did</h2></div><span className="activity-status success">{edgeCaseStage === "rejected" ? "Suggestion declined" : edgeCaseApproved ? "Verified" : "Recovery prepared"}</span></div>
