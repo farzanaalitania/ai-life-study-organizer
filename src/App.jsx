@@ -419,10 +419,34 @@ function DeadlineTimer({ due, compact = false }) {
 
 
 function StudyStopwatch({ profileName }) {
-  const [elapsed, setElapsed] = useState(0);
-  const [running, setRunning] = useState(false);
-  const [startedAt, setStartedAt] = useState(null);
+  const storageKey = "lifesync-focus-" + profileName.toLowerCase();
+  const readSaved = () => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(storageKey) || "{}");
+      return {
+        elapsed: Number(saved.elapsed) || 0,
+        running: Boolean(saved.running),
+        startedAt: saved.startedAt ? Number(saved.startedAt) : null,
+        sessions: Array.isArray(saved.sessions) ? saved.sessions : []
+      };
+    } catch {
+      return { elapsed: 0, running: false, startedAt: null, sessions: [] };
+    }
+  };
+  const [initial] = useState(readSaved);
+  const [elapsed, setElapsed] = useState(initial.elapsed);
+  const [running, setRunning] = useState(initial.running && Boolean(initial.startedAt));
+  const [startedAt, setStartedAt] = useState(initial.running ? initial.startedAt : null);
+  const [sessions, setSessions] = useState(initial.sessions);
   const [tick, setTick] = useState(Date.now());
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify({ elapsed, running, startedAt, sessions }));
+    } catch (error) {
+      console.warn("Could not save focus session locally", error);
+    }
+  }, [storageKey, elapsed, running, startedAt, sessions]);
 
   useEffect(() => {
     if (!running) return;
@@ -435,14 +459,37 @@ function StudyStopwatch({ profileName }) {
   const hh = String(Math.floor(seconds / 3600)).padStart(2, "0");
   const mm = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
   const ss = String(seconds % 60).padStart(2, "0");
+  const today = new Date().toLocaleDateString();
+  const todayTotal = sessions
+    .filter(session => session.date === today)
+    .reduce((sum, session) => sum + session.durationMs, 0);
+  const todaySeconds = Math.floor(todayTotal / 1000);
+  const todayLabel = String(Math.floor(todaySeconds / 3600)).padStart(2, "0") + ":" +
+    String(Math.floor((todaySeconds % 3600) / 60)).padStart(2, "0") + ":" +
+    String(todaySeconds % 60).padStart(2, "0");
 
   const start = () => {
-    setStartedAt(Date.now());
-    setTick(Date.now());
+    const now = Date.now();
+    setStartedAt(now);
+    setTick(now);
     setRunning(true);
   };
   const pause = () => {
-    if (startedAt) setElapsed(value => value + Date.now() - startedAt);
+    if (startedAt) setElapsed(value => value + Math.max(0, Date.now() - startedAt));
+    setStartedAt(null);
+    setRunning(false);
+  };
+  const saveSession = () => {
+    if (total < 1000) return;
+    const now = new Date();
+    const record = {
+      id: now.getTime(),
+      date: now.toLocaleDateString(),
+      savedAt: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      durationMs: total
+    };
+    setSessions(current => [record, ...current].slice(0, 100));
+    setElapsed(0);
     setStartedAt(null);
     setRunning(false);
   };
@@ -451,6 +498,12 @@ function StudyStopwatch({ profileName }) {
     setStartedAt(null);
     setElapsed(0);
     setTick(Date.now());
+  };
+  const formatDuration = duration => {
+    const value = Math.floor(duration / 1000);
+    return String(Math.floor(value / 3600)).padStart(2, "0") + ":" +
+      String(Math.floor((value % 3600) / 60)).padStart(2, "0") + ":" +
+      String(value % 60).padStart(2, "0");
   };
 
   return (
@@ -466,9 +519,27 @@ function StudyStopwatch({ profileName }) {
         ) : (
           <button className="primary" type="button" onClick={pause}>Pause</button>
         )}
+        {!running && total >= 1000 && (
+          <button className="primary" type="button" onClick={saveSession}>Save session</button>
+        )}
         <button className="link" type="button" onClick={reset}>Reset</button>
       </div>
-      <small className="stopwatch-hint">{running ? "Stopwatch is running. Keep going!" : total > 0 ? "Paused. Resume when you are ready." : "Press Start when you begin a focus session."}</small>
+      <div className="focus-summary">
+        <p><b>Today's saved study time:</b> {todayLabel}</p>
+        <p><b>Saved sessions:</b> {sessions.length}</p>
+        {sessions.length > 0 && (
+          <div className="focus-history">
+            <b>Recent sessions</b>
+            {sessions.slice(0, 3).map(session => (
+              <div className="focus-history-row" key={session.id}>
+                <span>{session.date} · {session.savedAt}</span>
+                <strong>{formatDuration(session.durationMs)}</strong>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      <small className="stopwatch-hint">{running ? "Stopwatch is running. Your progress is saved in this browser." : total > 0 ? "Paused. Save this session to add it to your study history, or resume." : "Press Start when you begin a focus session."}</small>
     </div>
   );
 }
