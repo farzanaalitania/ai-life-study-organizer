@@ -1783,23 +1783,48 @@ export default function App() {
                 Adjust it whenever life needs change.
               </div>
 
-              <div className="panel planner-add">
-                <h2><Plus /> Add an activity</h2>
-                <div className="planner-form">
-                  <input aria-label="Activity name" value={plannerTitle} onChange={event => setPlannerTitle(event.target.value)} placeholder="What do you need to do?" />
-                  <input aria-label="Activity date" type="date" value={plannerDate} onChange={event => setPlannerDate(event.target.value)} />
-                  <input aria-label="Activity time" type="time" value={plannerTime} onChange={event => setPlannerTime(event.target.value)} />
-                  <select aria-label="Activity category" value={plannerCategory} onChange={event => setPlannerCategory(event.target.value)}>
-                    <option>Study</option><option>Family</option><option>Personal</option><option>Work</option><option>Break</option>
-                  </select>
-                  <button className="primary" type="button" onClick={addPlannerItem} disabled={!plannerTitle.trim()}><Plus /> Add activity</button>
+              <section className="panel planner-add planner-add-attractive">
+                <div className="planner-add-heading">
+                  <div className="planner-add-icon"><Plus /></div>
+                  <div>
+                    <span className="planner-kicker">PLAN YOUR DAY</span>
+                    <h2>Add an activity</h2>
+                    <p>Make room for what matters. Add a study session, family commitment, or personal task.</p>
+                  </div>
                 </div>
-                <small className="planner-hint">Choose a date to place an activity in your monthly plan. Changes stay in this demo profile.</small>
-                <div className="newsletter-actions" style={{marginTop:"14px"}}>
-                  <button className="secondary-btn" type="button" onClick={loadJudgeConflictDemo}>Load judge demo conflict for today</button>
+                <div className="planner-form planner-form-attractive">
+                  <label className="planner-field planner-field-wide">
+                    <span>Activity name</span>
+                    <input aria-label="Activity name" value={plannerTitle} onChange={event => setPlannerTitle(event.target.value)} placeholder="What do you need to do?" />
+                  </label>
+                  <label className="planner-field">
+                    <span>Date</span>
+                    <input aria-label="Activity date" type="date" value={plannerDate} onChange={event => setPlannerDate(event.target.value)} />
+                  </label>
+                  <label className="planner-field">
+                    <span>Start time</span>
+                    <input aria-label="Activity time" type="time" value={plannerTime} onChange={event => setPlannerTime(event.target.value)} />
+                  </label>
+                  <label className="planner-field">
+                    <span>Category</span>
+                    <select aria-label="Activity category" value={plannerCategory} onChange={event => setPlannerCategory(event.target.value)}>
+                      <option>Study</option><option>Family</option><option>Personal</option><option>Work</option><option>Break</option>
+                    </select>
+                  </label>
+                  <button className="primary planner-add-submit" type="button" onClick={addPlannerItem} disabled={!plannerTitle.trim()}><Plus /> Add activity</button>
                 </div>
-                <p className="planner-hint">Demo setup: adds a study session and a family responsibility at the same time. Then open Edge Case Lab to let the agent detect and resolve the overlap.</p>
-              </div>
+                <div className="planner-add-footer">
+                  <span className="planner-hint">Your activities stay within the selected demo profile.</span>
+                </div>
+                <div className="planner-demo-callout">
+                  <div className="planner-demo-copy">
+                    <span className="planner-demo-label"> <span className="planner-demo-dot" /> JUDGE DEMO</span>
+                    <strong>Show how LifeSync resolves a schedule conflict</strong>
+                    <p>Adds a study session and a family responsibility at the same time today. Then open Edge Case Lab to see the agent detect the overlap and suggest another time.</p>
+                  </div>
+                  <button className="planner-demo-button" type="button" onClick={loadJudgeConflictDemo}>Load demo conflict <span aria-hidden="true">→</span></button>
+                </div>
+              </section>
 
               <div className="panel" style={{padding:"20px",marginTop:"18px"}}>
                 <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px",marginBottom:"16px"}}>
