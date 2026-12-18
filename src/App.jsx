@@ -1738,6 +1738,10 @@ export default function App() {
                   <button className="primary" type="button" onClick={addPlannerItem} disabled={!plannerTitle.trim()}><Plus /> Add activity</button>
                 </div>
                 <small className="planner-hint">Choose a date to place an activity in your monthly plan. Changes stay in this demo profile.</small>
+                <div className="newsletter-actions" style={{marginTop:"14px"}}>
+                  <button className="secondary-btn" type="button" onClick={loadJudgeConflictDemo}>Load judge demo conflict for today</button>
+                </div>
+                <p className="planner-hint">Demo setup: adds a study session and a family responsibility at the same time. Then open Edge Case Lab to let the agent detect and resolve the overlap.</p>
               </div>
 
               <div className="panel" style={{padding:"20px",marginTop:"18px"}}>
@@ -1787,7 +1791,7 @@ export default function App() {
               <div className="panel">
                 <div className="paneltitle"><div><small>TODAY'S PLANNER EVENTS</small><h2>Actual in-app schedule</h2><p>Each event is treated as a 60-minute block for this conflict test.</p></div><span className="chart-total">{(plannerItems[profileName] || []).filter(item => item.date === todayISO).length} events</span></div>
                 {(plannerItems[profileName] || []).filter(item => item.date === todayISO).length === 0 ? <p>No events are scheduled for today.</p> : (plannerItems[profileName] || []).filter(item => item.date === todayISO).map(item => <div className="task" key={item.id}><div><b>{item.title}</b><small>{item.date} · {item.time} · {item.category}</small></div><label>{item.category}</label></div>)}
-                <div className="newsletter-actions"><button className="secondary-btn" onClick={loadJudgeConflictDemo}>Load judge demo conflict</button><button className="primary-btn" onClick={runScheduleConflictTest}>Detect conflict & suggest a time</button><button className="secondary-btn" onClick={resetScheduleConflictTest}>Reset test</button></div>
+                <div className="newsletter-actions"><button className="primary-btn" onClick={runScheduleConflictTest}>Detect conflict & suggest a time</button><button className="secondary-btn" onClick={resetScheduleConflictTest}>Reset test</button></div>
               </div>
               {edgeCaseStage === "clear" && <div className="panel"><p className="success">✓ No overlapping study and non-study events were found. Load the judge demo conflict above to demonstrate the recovery workflow.</p></div>}
               {edgeCaseStage !== "idle" && edgeCaseStage !== "clear" && (
