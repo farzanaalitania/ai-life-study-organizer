@@ -602,6 +602,7 @@ export default function App() {
   const [profileName, setProfileName] = useState("Ayesha");
   const [edgeCaseStage, setEdgeCaseStage] = useState("idle");
   const [edgeCaseApproved, setEdgeCaseApproved] = useState(false);
+  const [edgeCaseConflict, setEdgeCaseConflict] = useState(null);
   const [sickScenarioStage, setSickScenarioStage] = useState("idle");
   const [sickScenarioConflict, setSickScenarioConflict] = useState(false);
   const [sickScenarioResolved, setSickScenarioResolved] = useState(false);
@@ -1158,49 +1159,83 @@ export default function App() {
   };
 
   const runScheduleConflictTest = () => {
-    const testDate = todayISO;
-    const studyId = "edge-case-study-" + profileName.toLowerCase().replace(/\\s+/g, "-");
-    const familyId = "edge-case-family-" + profileName.toLowerCase().replace(/\\s+/g, "-");
-    setPlannerItems(current => {
-      const existing = (current[profileName] || []).filter(item => item.id !== studyId && item.id !== familyId);
-      return {
-        ...current,
-        [profileName]: [
-          ...existing,
-          { id: studyId, date: testDate, time: "7:00 PM", title: currentProfile.field + " study session", category: "Study" },
-          { id: familyId, date: testDate, time: "7:00 PM", title: "Family responsibility", category: "Family" }
-        ]
-      };
-    });
-    setPlannerDate(testDate);
-    setPlannerMonth(new Date(testDate + "T12:00:00"));
-    setEdgeCaseStage("recovered");
+    const todayItems = (plannerItems[profileName] || []).filter(item => item.date === todayISO && item.time);
+    const timedItems = todayItems.map(item => ({
+      ...item,
+      start: clockToMinutes(item.time)
+    })).filter(item => item.start !== null);
+
+    let conflict = null;
+    for (let i = 0; i < timedItems.length && !conflict; i += 1) {
+      for (let j = i + 1; j < timedItems.length; j += 1) {
+        const first = timedItems[i];
+        const second = timedItems[j];
+        const firstEnd = first.start + 60;
+        const secondEnd = second.start + 60;
+        if (first.start < secondEnd && second.start < firstEnd) {
+          const study = first.category === "Study" ? first : second.category === "Study" ? second : null;
+          const other = study === first ? second : first;
+          if (study && other.category !== "Study") {
+            conflict = { date: todayISO, studyId: study.id, otherId: other.id, studyTime: study.time, otherTime: other.time, otherTitle: other.title };
+            break;
+          }
+        }
+      }
+    }
+
+    setEdgeCaseConflict(conflict);
     setEdgeCaseApproved(false);
-    recordActivity("Schedule conflict added to Daily Planner", profileName + "'s study session and family responsibility were added to " + new Date(testDate + "T12:00:00").toLocaleDateString() + " at 7:00 PM. Both events are visible in the in-app Daily Planner.", "AI Decision", "Conflict added");
-    recordActivity("Safe schedule alternative prepared", "The agent recommends moving the study session to 6:00 PM–7:00 PM. The family commitment remains at 7:00 PM.", "AI Decision", "Suggestion ready");
+    if (!conflict) {
+      setEdgeCaseStage("clear");
+      recordActivity(
+        "Schedule conflict test completed",
+        "LifeSync checked " + todayItems.length + " actual planner event(s) for " + todayISO + ". No overlapping study and non-study commitments were found. AM/PM times were converted to 24-hour minutes before comparison.",
+        "AI Decision",
+        "No conflict"
+      );
+      return;
+    }
+
+    const proposedTime = findAvailableStudySlot(todayItems, conflict.date, conflict.studyTime);
+    setEdgeCaseConflict({ ...conflict, proposedTime });
+    setEdgeCaseStage("recovered");
+    recordActivity(
+      "Schedule conflict detected in Daily Planner",
+      "LifeSync found " + conflict.studyTime + " study time overlapping with " + conflict.otherTitle + " at " + conflict.otherTime + ". " + (proposedTime ? "It proposed " + proposedTime + " for the study block." : "No free one-hour slot was found."),
+      "AI Decision",
+      "Conflict detected"
+    );
   };
 
   const approveScheduleConflict = () => {
-    const studyId = "edge-case-study-" + profileName.toLowerCase().replace(/\\s+/g, "-");
+    if (!edgeCaseConflict?.proposedTime) return;
     setPlannerItems(current => ({
       ...current,
       [profileName]: (current[profileName] || []).map(item =>
-        item.id === studyId ? { ...item, time: "6:00 PM" } : item
+        item.id === edgeCaseConflict.studyId
+          ? { ...item, time: edgeCaseConflict.proposedTime }
+          : item
       )
     }));
     setEdgeCaseApproved(true);
     setEdgeCaseStage("verified");
-    recordActivity("Schedule suggestion approved", profileName + " approved moving the study session to 6:00 PM–7:00 PM in the in-app Daily Planner. The family responsibility stays at 7:00 PM. No external calendar was edited.", "Approval", "Approved in demo");
+    recordActivity(
+      "Schedule suggestion approved",
+      profileName + " approved moving the study session to " + edgeCaseConflict.proposedTime + " on " + edgeCaseConflict.date + " in the in-app Daily Planner. No external calendar was edited.",
+      "Approval",
+      "Approved in demo"
+    );
   };
 
   const rejectScheduleConflict = () => {
     setEdgeCaseStage("rejected");
-    recordActivity("Schedule suggestion declined", profileName + " declined the proposed schedule change. The original commitments were left unchanged.", "Approval", "Rejected");
+    recordActivity("Schedule suggestion declined", profileName + " declined the proposed schedule change. The original planner commitments were left unchanged.", "Approval", "Rejected");
   };
 
   const resetScheduleConflictTest = () => {
     setEdgeCaseStage("idle");
     setEdgeCaseApproved(false);
+    setEdgeCaseConflict(null);
   };
 
   return (
@@ -1717,32 +1752,33 @@ export default function App() {
 
           {page === "Edge Case Lab" && (
             <>
-              <Head eyebrow="TEST HOW LIFESYNC RECOVERS" title="Edge Case Lab" sub="A schedule-conflict test showing how the Planner Agent detects a problem and asks for human approval." />
+              <Head eyebrow="TEST HOW LIFESYNC RECOVERS" title="Edge Case Lab" sub="Check today's real in-app planner events for overlapping commitments. AM/PM times are compared correctly." />
               <div className="panel scenario">
                 <AlertCircle />
-                <div><small>SIMULATED EDGE CASE · DAILY PLANNER</small><h2>Two commitments at the same time</h2><p>{profileName} has a study session and a family responsibility scheduled for {new Date(todayISO + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}, 7:00 PM–8:00 PM. The planner must not silently discard either commitment.</p></div>
+                <div><small>LIVE PLANNER CHECK · DAILY PLANNER</small><h2>Check actual scheduled commitments</h2><p>LifeSync will inspect {profileName}'s events for {new Date(todayISO + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}. It will not add sample events or change your schedule unless you approve a suggested time.</p></div>
               </div>
               <div className="panel">
-                <div className="paneltitle"><div><small>CONFLICT DETAILS</small><h2>Overlapping schedule</h2><p>Both commitments are important and need to be considered.</p></div><span className="activity-status error">Conflict found</span></div>
-                <div className="task"><div><b>{currentProfile.field} study session</b><small>{new Date(todayISO + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} · 7:00 PM–8:00 PM · University</small></div><label>Study</label></div>
-                <div className="task"><div><b>Family responsibility</b><small>{new Date(todayISO + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} · 7:00 PM–8:00 PM · Family</small></div><label>Family</label></div>
-                <div className="newsletter-actions"><button className="primary-btn" onClick={runScheduleConflictTest}>Run edge case test</button><button className="secondary-btn" onClick={resetScheduleConflictTest}>Reset test</button></div>
+                <div className="paneltitle"><div><small>TODAY'S PLANNER EVENTS</small><h2>Actual schedule</h2><p>Each event is treated as a 60-minute block for this conflict test.</p></div><span className="chart-total">{(plannerItems[profileName] || []).filter(item => item.date === todayISO).length} events</span></div>
+                {(plannerItems[profileName] || []).filter(item => item.date === todayISO).length === 0 ? <p>No events are scheduled for today.</p> : (plannerItems[profileName] || []).filter(item => item.date === todayISO).map(item => <div className="task" key={item.id}><div><b>{item.title}</b><small>{item.date} · {item.time} · {item.category}</small></div><label>{item.category}</label></div>)}
+                <div className="newsletter-actions"><button className="primary-btn" onClick={runScheduleConflictTest}>Check today's schedule</button><button className="secondary-btn" onClick={resetScheduleConflictTest}>Reset test</button></div>
               </div>
-              {edgeCaseStage !== "idle" && (
+              {edgeCaseStage === "clear" && <div className="panel"><p className="success">✓ No overlapping study and non-study events were found in today's planner. Your morning and evening events are separate: 7:30 AM is not the same as 7:30 PM.</p></div>}
+              {edgeCaseStage !== "idle" && edgeCaseStage !== "clear" && (
                 <div className="panel flow">
                   <div className="paneltitle"><div><small>AGENT RECOVERY TRACE</small><h2>What the agent did</h2></div><span className="activity-status success">{edgeCaseStage === "rejected" ? "Suggestion declined" : edgeCaseApproved ? "Verified" : "Recovery prepared"}</span></div>
                   {[
-                    ["01", "Detect", "Found two commitments occupying the same time slot."],
-                    ["02", "Analyze", "Kept both commitments and treated the family responsibility as fixed for this scenario."],
-                    ["03", "Recover", "Prepared an alternative study time: 6:00 PM–7:00 PM."],
+                    ["01", "Detect", "Found overlapping events: " + (edgeCaseConflict?.studyTime || "") + " study and " + (edgeCaseConflict?.otherTime || "") + " " + (edgeCaseConflict?.otherTitle || "commitment") + "."],
+                    ["02", "Analyze", "Kept the other commitment fixed and checked the remaining events on the same date."],
+                    ["03", "Recover", edgeCaseConflict?.proposedTime ? "Prepared an alternative study time: " + edgeCaseConflict.proposedTime + "–" + minutesToClock((clockToMinutes(edgeCaseConflict.proposedTime) || 0) + 60) + "." : "No free one-hour study slot was found. No change can be approved."],
                     ["04", "Request approval", "Waits for the student to approve or reject the proposed change."],
-                    ["05", "Verify", edgeCaseApproved ? "Approval recorded. The proposed time does not overlap the family commitment." : edgeCaseStage === "rejected" ? "The suggestion was rejected. The original schedule remains unchanged." : "Waiting for the student decision. No schedule has been changed."]
+                    ["05", "Verify", edgeCaseApproved ? "Approval recorded. The study block was moved in the in-app planner." : edgeCaseStage === "rejected" ? "The suggestion was rejected. The original schedule remains unchanged." : "Waiting for the student decision. No schedule has been changed."]
                   ].map(step => <div className="flowrow" key={step[0]}><strong>{step[0]}</strong><div><b>{step[1]}</b><p>{step[2]}</p></div></div>)}
-                  {edgeCaseStage === "recovered" && <div className="newsletter-actions"><button className="primary-btn" onClick={approveScheduleConflict}>Approve proposed time</button><button className="secondary-btn" onClick={rejectScheduleConflict}>Reject suggestion</button></div>}
-                  {edgeCaseApproved && <p className="success">✓ Test passed: the suggestion was approved and the time conflict is resolved in this simulation.</p>}
+                  {edgeCaseStage === "recovered" && edgeCaseConflict?.proposedTime && <div className="newsletter-actions"><button className="primary-btn" onClick={approveScheduleConflict}>Approve proposed time</button><button className="secondary-btn" onClick={rejectScheduleConflict}>Reject suggestion</button></div>}
+                  {edgeCaseStage === "recovered" && !edgeCaseConflict?.proposedTime && <p className="notice warning">No free one-hour slot was found. The planner has not been changed.</p>}
+                  {edgeCaseApproved && <p className="success">✓ Test passed: the approved study time no longer overlaps the other commitment.</p>}
                 </div>
               )}
-              <Notice title="Human approval comes before changes." text="This local simulation adds both sample commitments to the in-app Daily Planner. If approved, it moves the study session to 6:00 PM and keeps the family responsibility at 7:00 PM. It does not edit a real external calendar." />
+              <Notice title="Human approval comes before changes." text="This test reads actual events from the in-app Daily Planner. It uses 60-minute durations for comparison, handles AM/PM correctly, and changes only the in-app planner after approval. It does not edit an external calendar." />
             </>
           )}
 
