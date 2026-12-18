@@ -1789,7 +1789,7 @@ export default function App() {
                   <div>
                     <span className="planner-kicker">PLAN YOUR DAY</span>
                     <h2>Add an activity</h2>
-                    <p>Make room for what matters. Add a study session, family commitment, or personal task.</p>
+                    <p>Choose a date and time, then add it to your monthly plan.</p>
                   </div>
                 </div>
                 <div className="planner-form planner-form-attractive">
@@ -1814,13 +1814,13 @@ export default function App() {
                   <button className="primary planner-add-submit" type="button" onClick={addPlannerItem} disabled={!plannerTitle.trim()}><Plus /> Add activity</button>
                 </div>
                 <div className="planner-add-footer">
-                  <span className="planner-hint">Your activities stay within the selected demo profile.</span>
+                  <span className="planner-hint">Changes are saved to this demo profile only. No external calendar is changed.</span>
                 </div>
                 <div className="planner-demo-callout">
                   <div className="planner-demo-copy">
-                    <span className="planner-demo-label"> <span className="planner-demo-dot" /> JUDGE DEMO</span>
-                    <strong>Show how LifeSync resolves a schedule conflict</strong>
-                    <p>Adds a study session and a family responsibility at the same time today. Then open Edge Case Lab to see the agent detect the overlap and suggest another time.</p>
+                    <span className="planner-demo-label"><span className="planner-demo-dot" /> INTERACTIVE DEMO</span>
+                    <strong>See LifeSync resolve a schedule conflict</strong>
+                    <p>Load two activities at the same time today. Then open Edge Case Lab to watch the agent detect the overlap and suggest another study time.</p>
                   </div>
                   <button className="planner-demo-button" type="button" onClick={loadJudgeConflictDemo}>Load demo conflict <span aria-hidden="true">→</span></button>
                 </div>
