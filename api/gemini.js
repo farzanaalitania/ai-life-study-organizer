@@ -133,7 +133,7 @@ export default async function handler(req, res) {
     parts: [{ text: item.text.slice(0, 4000) }]
   }));
 
-  const modelCandidates = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-4-hydrogen"];
+  const modelCandidates = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 
   async function callGemini(selectedModel, requestContents, systemText, generationConfig = {}) {
     const response = await fetch(
@@ -167,13 +167,23 @@ export default async function handler(req, res) {
   async function withModelFallback(work) {
     let lastError;
     for (let i = 0; i < modelCandidates.length; i += 1) {
-      try {
-        return await work(modelCandidates[i]);
-      } catch (error) {
-        lastError = error;
-        const retryable = error.status === 429 || error.status === 503 ||
-          error.status === 502 || error.status === 404;
-        if (!retryable || i === modelCandidates.length - 1) throw error;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          return await work(modelCandidates[i]);
+        } catch (error) {
+          lastError = error;
+          const retryable = [408, 429, 500, 502, 503, 504].includes(error.status) ||
+            !Number.isInteger(error.status);
+          if (!retryable) {
+            if (error.status === 404 && i < modelCandidates.length - 1) break;
+            throw error;
+          }
+          if (attempt === 0) {
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            continue;
+          }
+          if (i === modelCandidates.length - 1) throw error;
+        }
       }
     }
     throw lastError || new Error("Gemini is unavailable.");
