@@ -2253,7 +2253,7 @@ export default function App() {
                 <h2>{sickScenarioConflict ? "Move the study block to make room for the clinic visit" : "Keep tonight's study block"}</h2>
                 <p>
                   {sickScenarioConflict
-                    ? "The urgent 60-minute clinic appointment was added at the same time as the first study block. LifeSync checked the other commitments on that date and ${sickScenarioSuggestion?.time ? "proposed moving the study block to " + sickScenarioSuggestion.time : "could not find an available one-hour slot"}. The family appointment and assignment deadline stay fixed. Approving a suggested time updates the in-app planner only."
+                    ? "The urgent 60-minute clinic appointment was added at the same time as the first study block. LifeSync checked the other commitments on that date and " + (sickScenarioSuggestion?.time ? "proposed moving the study block to " + sickScenarioSuggestion.time : "could not find an available one-hour slot") + ". The family appointment and assignment deadline stay fixed. Approving a suggested time updates the in-app planner only."
                     : "This demo approval card is ready. Run the Sick Child Scenario to create a real planner conflict and generate a specific rescheduling recommendation."}
                 </p>
 
@@ -2269,6 +2269,7 @@ export default function App() {
                 </div>
 
                 {sickScenarioConflict && !sickScenarioResolved ? (
+                  sickScenarioSuggestion?.time ? (
                   <div className="filters">
                     <button className="selected" onClick={() => {
                       setPlannerItems(current => {
@@ -2311,6 +2312,9 @@ export default function App() {
                       Decline and remove demo appointment
                     </button>
                   </div>
+                  ) : (
+                    <p className="notice warning">No free one-hour slot was found between 8:00 AM and 10:00 PM. The family commitment and study block have not been changed. Please add or choose another available time before approving.</p>
+                  )
                 ) : sickScenarioResolved ? (
                   <p className="success">Approved. The study block is now at {sickScenarioSuggestion?.time || "the approved time"} and the family appointment remains fixed in the demo planner.</p>
                 ) : (
