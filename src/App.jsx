@@ -1697,12 +1697,12 @@ export default function App() {
               <Head eyebrow="TEST HOW LIFESYNC RECOVERS" title="Edge Case Lab" sub="A schedule-conflict test showing how the Planner Agent detects a problem and asks for human approval." />
               <div className="panel scenario">
                 <AlertCircle />
-                <div><small>SIMULATED EDGE CASE · DAILY PLANNER</small><h2>Two commitments at the same time</h2><p>{profileName} has a study session and a family responsibility scheduled for 7:00 PM–8:00 PM. The planner must not silently discard either commitment.</p></div>
+                <div><small>SIMULATED EDGE CASE · DAILY PLANNER</small><h2>Two commitments at the same time</h2><p>{profileName} has a study session and a family responsibility scheduled for {new Date(todayISO + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}, 7:00 PM–8:00 PM. The planner must not silently discard either commitment.</p></div>
               </div>
               <div className="panel">
                 <div className="paneltitle"><div><small>CONFLICT DETAILS</small><h2>Overlapping schedule</h2><p>Both commitments are important and need to be considered.</p></div><span className="activity-status error">Conflict found</span></div>
-                <div className="task"><div><b>{currentProfile.field} study session</b><small>7:00 PM–8:00 PM · University</small></div><label>Study</label></div>
-                <div className="task"><div><b>Family responsibility</b><small>7:00 PM–8:00 PM · Family</small></div><label>Family</label></div>
+                <div className="task"><div><b>{currentProfile.field} study session</b><small>{new Date(todayISO + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} · 7:00 PM–8:00 PM · University</small></div><label>Study</label></div>
+                <div className="task"><div><b>Family responsibility</b><small>{new Date(todayISO + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} · 7:00 PM–8:00 PM · Family</small></div><label>Family</label></div>
                 <div className="newsletter-actions"><button className="primary-btn" onClick={runScheduleConflictTest}>Run edge case test</button><button className="secondary-btn" onClick={resetScheduleConflictTest}>Reset test</button></div>
               </div>
               {edgeCaseStage !== "idle" && (
