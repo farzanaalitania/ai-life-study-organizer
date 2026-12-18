@@ -1158,16 +1158,39 @@ export default function App() {
   };
 
   const runScheduleConflictTest = () => {
+    const testDate = todayISO;
+    const studyId = "edge-case-study-" + profileName.toLowerCase().replace(/\\s+/g, "-");
+    const familyId = "edge-case-family-" + profileName.toLowerCase().replace(/\\s+/g, "-");
+    setPlannerItems(current => {
+      const existing = (current[profileName] || []).filter(item => item.id !== studyId && item.id !== familyId);
+      return {
+        ...current,
+        [profileName]: [
+          ...existing,
+          { id: studyId, date: testDate, time: "7:00 PM", title: currentProfile.field + " study session", category: "Study" },
+          { id: familyId, date: testDate, time: "7:00 PM", title: "Family responsibility", category: "Family" }
+        ]
+      };
+    });
+    setPlannerDate(testDate);
+    setPlannerMonth(new Date(testDate + "T12:00:00"));
     setEdgeCaseStage("recovered");
     setEdgeCaseApproved(false);
-    recordActivity("Schedule conflict detected", profileName + "'s study session and family responsibility overlap from 7:00 PM to 8:00 PM.", "AI Decision", "Detected");
-    recordActivity("Safe schedule alternative prepared", "The agent recommends moving the study session to 6:00 PM–7:00 PM. No schedule was changed automatically.", "AI Decision", "Suggestion ready");
+    recordActivity("Schedule conflict added to Daily Planner", profileName + "'s study session and family responsibility were added to " + new Date(testDate + "T12:00:00").toLocaleDateString() + " at 7:00 PM. Both events are visible in the in-app Daily Planner.", "AI Decision", "Conflict added");
+    recordActivity("Safe schedule alternative prepared", "The agent recommends moving the study session to 6:00 PM–7:00 PM. The family commitment remains at 7:00 PM.", "AI Decision", "Suggestion ready");
   };
 
   const approveScheduleConflict = () => {
+    const studyId = "edge-case-study-" + profileName.toLowerCase().replace(/\\s+/g, "-");
+    setPlannerItems(current => ({
+      ...current,
+      [profileName]: (current[profileName] || []).map(item =>
+        item.id === studyId ? { ...item, time: "6:00 PM" } : item
+      )
+    }));
     setEdgeCaseApproved(true);
     setEdgeCaseStage("verified");
-    recordActivity("Schedule suggestion approved", profileName + " approved the proposed 6:00 PM–7:00 PM study time in this simulation. No real calendar was edited.", "Approval", "Approved in demo");
+    recordActivity("Schedule suggestion approved", profileName + " approved moving the study session to 6:00 PM–7:00 PM in the in-app Daily Planner. The family responsibility stays at 7:00 PM. No external calendar was edited.", "Approval", "Approved in demo");
   };
 
   const rejectScheduleConflict = () => {
@@ -1719,7 +1742,7 @@ export default function App() {
                   {edgeCaseApproved && <p className="success">✓ Test passed: the suggestion was approved and the time conflict is resolved in this simulation.</p>}
                 </div>
               )}
-              <Notice title="Human approval comes before changes." text="This is a local simulation using sample commitments. It records the decision in Agent Activity Log but does not edit a real calendar or change the Daily Planner data." />
+              <Notice title="Human approval comes before changes." text="This local simulation adds both sample commitments to the in-app Daily Planner. If approved, it moves the study session to 6:00 PM and keeps the family responsibility at 7:00 PM. It does not edit a real external calendar." />
             </>
           )}
 
