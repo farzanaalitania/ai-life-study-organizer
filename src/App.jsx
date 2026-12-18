@@ -1319,7 +1319,7 @@ export default function App() {
               <div className="stats">
                 {[
                   [ListTodo, "Open tasks", openTasks, "Across study & home"],
-                  [CalendarDays, "Study blocks", currentProfile.studyBlocks, "Planned for today"],
+                  [CalendarDays, "Study blocks", (plannerItems[profileName] || []).filter(item => item.category === "Study" && item.date === todayISO).length, "Planned for today"],
                   [Inbox, "Unread messages", unread, "From your inbox"],
                   [ShieldCheck, "Pending approval", approved ? "0" : "1", "You stay in control"]
                 ].map(([I, label, value, note]) => (
@@ -1382,18 +1382,23 @@ export default function App() {
                     <CalendarDays />
                   </div>
 
-                  {currentProfile.events.map(e => (
-                    <div className="event" key={e[0] + e[2]}>
-                      <strong>
-                        {e[0]}
-                        <small>{e[1]}</small>
-                      </strong>
-                      <div>
-                        <b>{e[2]}</b>
-                        <small>{e[3]}</small>
+                  {(plannerItems[profileName] || [])
+                    .slice()
+                    .sort((a, b) => (a.date || "").localeCompare(b.date || "") || (clockToMinutes(a.time) ?? 0) - (clockToMinutes(b.time) ?? 0))
+                    .slice(0, 5)
+                    .map(item => (
+                      <div className="event" key={item.id}>
+                        <strong>
+                          {item.time || "Time not set"}
+                          <small>{item.date ? new Date(item.date + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "Date not set"}</small>
+                        </strong>
+                        <div>
+                          <b>{item.title}</b>
+                          <small>{item.category}</small>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  {(plannerItems[profileName] || []).length === 0 && <p>No planned events yet. Add a study or family commitment in Daily Planner.</p>}
                 </div>
               </div>
 
