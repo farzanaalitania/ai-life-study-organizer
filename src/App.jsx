@@ -656,6 +656,7 @@ export default function App() {
   const [filter, setFilter] = useState("All");
   const [query, setQuery] = useState("");
   const [newTask, setNewTask] = useState("");
+  const [newTaskPriority, setNewTaskPriority] = useState("Medium");
   const [selectedResource, setSelectedResource] = useState(null);
   const resourceReaderRef = useRef(null);
 
@@ -857,6 +858,7 @@ export default function App() {
     if (!newTask.trim()) return;
 
     const title = newTask.trim();
+    const priority = newTaskPriority;
 
     setTasks(current => [
       {
@@ -864,7 +866,7 @@ export default function App() {
         title,
         course: "Personal",
         due: "Not scheduled",
-        priority: "Medium",
+        priority,
         done: false
       },
       ...current
@@ -872,12 +874,13 @@ export default function App() {
 
     recordActivity(
       "New task added",
-      `The task "${title}" was added to ${profileName}'s Task Manager.`,
+      `The task "${title}" was added to ${profileName}'s Task Manager with ${priority} priority.`,
       "Task",
       "Created"
     );
 
     setNewTask("");
+    setNewTaskPriority("Medium");
   };
 
   const toggleTask = id => {
@@ -1725,6 +1728,16 @@ export default function App() {
                   onKeyDown={e => e.key === "Enter" && addTask()}
                   placeholder="Add a task you want to remember..."
                 />
+                <select
+                  value={newTaskPriority}
+                  onChange={e => setNewTaskPriority(e.target.value)}
+                  aria-label="Choose task priority"
+                  className="task-priority-select"
+                >
+                  <option value="High">High priority</option>
+                  <option value="Medium">Medium priority</option>
+                  <option value="Low">Low priority</option>
+                </select>
                 <button className="primary" onClick={addTask}>
                   <Plus /> Add task
                 </button>
