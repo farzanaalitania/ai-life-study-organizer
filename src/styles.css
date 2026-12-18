@@ -2261,3 +2261,37 @@ footer {
   border-color: #E7C98A;
   background: #FFF9EA;
 }
+
+
+/* Colorful hover highlight for Daily Planner calendar dates */
+.planner-calendar-day {
+  position: relative;
+  isolation: isolate;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+.planner-calendar-day:hover {
+  background: linear-gradient(135deg, #fff0f7 0%, #f1eaff 48%, #e5f5ff 100%) !important;
+  border-color: #9b7bea !important;
+  color: #49358b !important;
+  box-shadow: 0 5px 16px rgba(117, 91, 194, 0.2), inset 0 0 0 1px rgba(255,255,255,.8);
+  transform: translateY(-2px);
+}
+.planner-calendar-day[aria-pressed="true"] {
+  background: linear-gradient(135deg, #eee7ff 0%, #e4f3ff 100%) !important;
+  border-color: #765bc2 !important;
+  color: #49358b !important;
+  box-shadow: 0 2px 9px rgba(117, 91, 194, 0.14);
+}
+.planner-calendar-day:focus-visible {
+  outline: 3px solid #9b7bea;
+  outline-offset: 3px;
+}
+.planner-calendar-day:hover b,
+.planner-calendar-day[aria-pressed="true"] b {
+  color: #49358b;
+}
+@media (prefers-reduced-motion: reduce) {
+  .planner-calendar-day { transition: none; }
+  .planner-calendar-day:hover { transform: none; }
+}
