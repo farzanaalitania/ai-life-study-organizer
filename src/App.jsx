@@ -618,6 +618,12 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [newTask, setNewTask] = useState("");
   const [selectedResource, setSelectedResource] = useState(null);
+  const resourceReaderRef = useRef(null);
+
+  useEffect(() => {
+    if (!selectedResource || !resourceReaderRef.current) return;
+    resourceReaderRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [selectedResource]);
   const [chat, setChat] = useState("");
   const [approved, setApproved] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
@@ -1702,7 +1708,7 @@ export default function App() {
               </div>
 
               {selectedResource && (
-                <div className="panel resource-reader">
+                <div className="panel resource-reader" ref={resourceReaderRef} tabIndex={-1}>
                   <div className="resource-reader-head">
                     <div><small>LEARNING MATERIAL</small><h2>{selectedResource[0]}</h2><label>{selectedResource[1]}</label></div>
                     <button className="secondary" type="button" onClick={() => setSelectedResource(null)}>Close</button>
