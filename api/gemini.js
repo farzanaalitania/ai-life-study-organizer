@@ -205,29 +205,42 @@ export default async function handler(req, res) {
     return text;
   }
 
-  async function withModelFallback(work) {
+  let lastSuccessfulProvider = "Gemini";
+  async function withModelFallback(work, requestContents, systemText, generationConfig = {}) {
     let lastError;
     for (let i = 0; i < modelCandidates.length; i += 1) {
       for (let attempt = 0; attempt < 2; attempt += 1) {
         try {
-          return await work(modelCandidates[i]);
+          const result = await work(modelCandidates[i]);
+          lastSuccessfulProvider = "Gemini";
+          return result;
         } catch (error) {
           lastError = error;
           const retryable = [408, 429, 500, 502, 503, 504].includes(error.status) ||
             !Number.isInteger(error.status);
           if (!retryable) {
             if (error.status === 404 && i < modelCandidates.length - 1) break;
-            throw error;
+            break;
           }
           if (attempt === 0) {
             await new Promise(resolve => setTimeout(resolve, 1000));
             continue;
           }
-          if (i === modelCandidates.length - 1) throw error;
+          break;
         }
       }
     }
-    throw lastError || new Error("Gemini is unavailable.");
+    if (openAiKey) {
+      try {
+        const jsonMode = /Return ONLY valid JSON/i.test(systemText);
+        const result = await callOpenAI(requestContents, systemText, jsonMode);
+        lastSuccessfulProvider = "OpenAI backup";
+        return result;
+      } catch (backupError) {
+        lastError = backupError || lastError;
+      }
+    }
+    throw lastError || new Error("Gemini and OpenAI backup are unavailable.");
   }
 
   function parsePlan(raw) {
@@ -260,8 +273,7 @@ export default async function handler(req, res) {
       callGemini(model, contents, planningInstructions, {
         responseMimeType: "application/json",
         maxOutputTokens: 350
-      })
-    );
+      }), contents, planningInstructions);
     const plan = parsePlan(rawPlan);
     const trace = [{
       step: "Plan",
@@ -275,7 +287,7 @@ export default async function handler(req, res) {
       });
       return res.status(200).json({
         reply: String(plan.response || "I can help with that. Could you share a little more detail?"),
-        provider: "Gemini",
+        provider: lastSuccessfulProvider,
         agentLoop: trace
       });
     }
@@ -319,13 +331,17 @@ export default async function handler(req, res) {
           "Be clear about overdue, due-today and upcoming tasks when exact dates are available. " +
           "Do not invent information or claim to have changed tasks, calendars or emails.",
         { maxOutputTokens: 700 }
-      )
+      ), observedContents,
+      "You are LifeSync, a supportive study and life-planning assistant. Today is " +
+        currentDate + ". Use the tool observation to answer accurately in simple English. " +
+        "Be clear about overdue, due-today and upcoming tasks when exact dates are available. " +
+        "Do not invent information or claim to have changed tasks, calendars or emails."
     );
 
     trace.push({ step: "Respond", detail: "Generated the answer using the read_tasks observation." });
     return res.status(200).json({
       reply,
-      provider: "Gemini",
+      provider: lastSuccessfulProvider,
       agentLoop: trace
     });
   } catch (error) {
