@@ -671,6 +671,82 @@ export default function App() {
 
   const [messages, setMessages] = useState(profileData.Ayesha.messages);
   const [tasks, setTasks] = useState(profileData.Ayesha.tasks);
+  const [deadlineSoundEnabled, setDeadlineSoundEnabled] = useState(() => {
+    try { return window.localStorage.getItem("lifesync-deadline-sound") === "true"; } catch { return false; }
+  });
+  const [deadlineSoundVolume, setDeadlineSoundVolume] = useState(() => {
+    try { return Number(window.localStorage.getItem("lifesync-deadline-volume") || 0.35); } catch { return 0.35; }
+  });
+  const audioContextRef = useRef(null);
+  const playDeadlineTone = (volume = deadlineSoundVolume, count = 1) => {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioContextRef.current) audioContextRef.current = new AudioContextClass();
+      const context = audioContextRef.current;
+      if (context.state === "suspended") context.resume();
+      for (let index = 0; index < count; index += 1) {
+        const startAt = context.currentTime + index * 0.24;
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(740, startAt);
+        gain.gain.setValueAtTime(0, startAt);
+        gain.gain.linearRampToValueAtTime(Math.max(0.01, volume) * 0.22, startAt + 0.025);
+        gain.gain.setValueAtTime(Math.max(0.01, volume) * 0.22, startAt + 0.11);
+        gain.gain.linearRampToValueAtTime(0, startAt + 0.18);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(startAt);
+        oscillator.stop(startAt + 0.19);
+      }
+    } catch (error) {
+      console.warn("Deadline sound could not play in this browser.", error);
+    }
+  };
+
+  useEffect(() => {
+    if (!deadlineSoundEnabled) return undefined;
+    const checkDeadlines = () => {
+      const now = Date.now();
+      tasks.filter(task => !task.done && task.scheduleDate && task.scheduleTime).forEach(task => {
+        const match = String(task.scheduleTime).match(/^(\\d{1,2}):(\\d{2})\\s*(AM|PM)$/i);
+        if (!match) return;
+        let hour = Number(match[1]) % 12;
+        if (match[3].toUpperCase() === "PM") hour += 12;
+        const dueAt = new Date(task.scheduleDate + "T00:00:00");
+        dueAt.setHours(hour, Number(match[2]), 0, 0);
+        const remaining = dueAt.getTime() - now;
+        const reminder = remaining < 0
+          ? "overdue"
+          : remaining <= 60 * 1000
+            ? "due"
+            : remaining <= 60 * 60 * 1000 && remaining > 59 * 60 * 1000
+              ? "one-hour"
+              : remaining <= 24 * 60 * 60 * 1000 && remaining > 24 * 60 * 60 * 1000 - 60 * 1000
+                ? "one-day"
+                : null;
+        if (!reminder) return;
+        const reminderKey = "lifesync-alert-" + profileName + "-" + task.id + "-" + reminder;
+        try {
+          if (window.localStorage.getItem(reminderKey)) return;
+          window.localStorage.setItem(reminderKey, "sent");
+        } catch {}
+        const beeps = reminder === "due" ? 3 : reminder === "one-hour" || reminder === "overdue" ? 2 : 1;
+        playDeadlineTone(deadlineSoundVolume, beeps);
+        recordActivity(
+          reminder === "overdue" ? "Task deadline passed" : reminder === "due" ? "Task deadline reached" : "Upcoming task reminder",
+          '"' + task.title + '" ' + (reminder === "one-day" ? "is due in about 24 hours." : reminder === "one-hour" ? "is due in about one hour." : reminder === "due" ? "is due now." : "is overdue."),
+          "Deadline Alert",
+          reminder
+        );
+      });
+    };
+    checkDeadlines();
+    const interval = window.setInterval(checkDeadlines, 60000);
+    return () => window.clearInterval(interval);
+  }, [deadlineSoundEnabled, deadlineSoundVolume, tasks, profileName]);
+
   const [plannerItems, setPlannerItems] = useState(() =>
     Object.fromEntries(Object.entries(profileData).map(([name, data]) => [name, data.planner.map((item, index) => ({ id: name + "-" + index, date: item[0], time: item[1], title: item[2], category: item[3] }))]))
   );
@@ -3228,6 +3304,51 @@ export default function App() {
                 title="Settings"
                 sub="Choose who is using the LifeSync demonstration."
               />
+
+              <div className="panel">
+                <div className="paneltitle">
+                  <div>
+                    <h2><Bell /> Deadline sound alerts</h2>
+                    <p>Gentle reminders for upcoming and overdue tasks while LifeSync is open.</p>
+                  </div>
+                  <span className="chart-total">{deadlineSoundEnabled ? "Sound on" : "Sound off"}</span>
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
+                  <button
+                    className={deadlineSoundEnabled ? "secondary" : "primary"}
+                    type="button"
+                    onClick={() => {
+                      const next = !deadlineSoundEnabled;
+                      setDeadlineSoundEnabled(next);
+                      try { window.localStorage.setItem("lifesync-deadline-sound", String(next)); } catch {}
+                      if (next) playDeadlineTone(deadlineSoundVolume, 1);
+                    }}
+                  >
+                    {deadlineSoundEnabled ? "Turn sound alerts off" : "Enable sound alerts"}
+                  </button>
+                  <button className="secondary" type="button" onClick={() => playDeadlineTone(deadlineSoundVolume, 2)}>
+                    <PlayCircle /> Test sound
+                  </button>
+                </div>
+                <div style={{ maxWidth: 360, marginTop: 16 }}>
+                  <label htmlFor="deadline-volume" style={{ display: "block", marginBottom: 8, fontWeight: 700 }}>Alert volume</label>
+                  <input
+                    id="deadline-volume"
+                    type="range"
+                    min="0.1"
+                    max="1"
+                    step="0.1"
+                    value={deadlineSoundVolume}
+                    onChange={event => {
+                      const next = Number(event.target.value);
+                      setDeadlineSoundVolume(next);
+                      try { window.localStorage.setItem("lifesync-deadline-volume", String(next)); } catch {}
+                    }}
+                    style={{ width: "100%" }}
+                  />
+                </div>
+                <p className="disclaimer">One beep about 24 hours before, two beeps about one hour before, three beeps at the deadline, and two beeps for overdue tasks. Your browser may require you to enable sound with a click. Alerts work while this app is open; they do not run when the browser is closed.</p>
+              </div>
 
               <div className="panel settings">
                 <div className="profile-setting">
