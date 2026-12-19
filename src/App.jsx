@@ -310,6 +310,21 @@ function MotherLogo() {
   );
 }
 
+function CurrentClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <div aria-label="Current local time" style={{ margin: "0 14px 18px", padding: "12px 13px", border: "1px solid var(--border)", borderRadius: 12, background: "var(--surface-2, var(--surface))" }}>
+      <small style={{ display: "block", color: "var(--muted)", fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", marginBottom: 4 }}>LOCAL TIME</small>
+      <div style={{ fontSize: 25, lineHeight: 1.2, fontWeight: 750, fontVariantNumeric: "tabular-nums" }}>{new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).format(now)}</div>
+      <small style={{ display: "block", color: "var(--muted)", marginTop: 4 }}>{new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(now)}</small>
+    </div>
+  );
+}
+
 function CurrentDate() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -1663,6 +1678,8 @@ export default function App() {
             <X />
           </button>
         </div>
+
+        <CurrentClock />
 
         <div className="profile">
           <div className="avatar">{profileInitials}</div>
