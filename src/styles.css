@@ -2610,3 +2610,14 @@ footer {
 .registration-check input { margin-top:2px; accent-color:#7862c7; }
 .registration-completion { margin:15px 0; padding:12px; border-radius:9px; background:#f5f3fb; color:#625783; font-size:10px; line-height:1.6; }
 @media(max-width:760px) { .registration-grid,.registration-course-list { grid-template-columns:1fr; } .registration-alert,.registration-course-heading { flex-direction:column; } .registration-date-row { align-items:flex-start; } }
+
+
+/* UoPeople registration windows marked in the Daily Planner calendar */
+.planner-calendar-day.registration-calendar-date {
+  font-weight: 700;
+}
+.planner-calendar-day.registration-calendar-date small {
+  font-size: 9px !important;
+  font-weight: 700;
+  color: #3F4C68;
+}
