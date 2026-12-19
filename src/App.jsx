@@ -268,7 +268,8 @@ const nav = [
 ];
 
 const pageRoutes = {
-  "Dashboard": "/",\n  "Judge Login": "/judge-login",
+  "Dashboard": "/",
+  "Judge Login": "/judge-login",
   "Smart Inbox": "/smart-inbox",
   "Task Manager": "/task-manager",
   "Daily Planner": "/daily-planner",
