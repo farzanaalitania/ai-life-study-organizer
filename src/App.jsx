@@ -676,6 +676,8 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [newTask, setNewTask] = useState("");
   const [newTaskPriority, setNewTaskPriority] = useState("Medium");
+  const [newTaskDate, setNewTaskDate] = useState(todayISO);
+  const [newTaskTime, setNewTaskTime] = useState("18:00");
   const [selectedResource, setSelectedResource] = useState(null);
   const resourceReaderRef = useRef(null);
   const [readingTitle, setReadingTitle] = useState("");
@@ -883,30 +885,17 @@ export default function App() {
   /* Task actions */
 
   const addTask = () => {
-    if (!newTask.trim()) return;
-
+    if (!newTask.trim() || !newTaskDate || !newTaskTime) return;
     const title = newTask.trim();
     const priority = newTaskPriority;
-
-    setTasks(current => [
-      {
-        id: Date.now(),
-        title,
-        course: "Personal",
-        due: "Not scheduled",
-        priority,
-        done: false
-      },
-      ...current
-    ]);
-
-    recordActivity(
-      "New task added",
-      `The task "${title}" was added to ${profileName}'s Task Manager with ${priority} priority.`,
-      "Task",
-      "Created"
-    );
-
+    const parts = newTaskTime.split(":");
+    const displayTime = new Date(2000, 0, 1, Number(parts[0]), Number(parts[1])).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const displayDate = new Date(newTaskDate + "T12:00:00").toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
+    const due = displayDate + " · " + displayTime;
+    const taskId = Date.now();
+    setTasks(current => [{ id: taskId, title, course: "Personal", due, scheduleDate: newTaskDate, scheduleTime: displayTime, priority, done: false }, ...current]);
+    setPlannerItems(current => ({ ...current, [profileName]: [...(current[profileName] || []), { id: "task-" + taskId, date: newTaskDate, time: displayTime, title, category: "Personal" }] }));
+    recordActivity("New task scheduled", "The task " + title + " was scheduled for " + displayDate + " at " + displayTime + " with " + priority + " priority and added to the Daily Planner.", "Task", "Created");
     setNewTask("");
     setNewTaskPriority("Medium");
   };
@@ -1802,6 +1791,8 @@ export default function App() {
                   onKeyDown={e => e.key === "Enter" && addTask()}
                   placeholder="Add a task you want to remember..."
                 />
+                <input type="date" value={newTaskDate} onChange={e => setNewTaskDate(e.target.value)} aria-label="Task date" />
+                <input type="time" value={newTaskTime} onChange={e => setNewTaskTime(e.target.value)} aria-label="Task time" />
                 <select
                   value={newTaskPriority}
                   onChange={e => setNewTaskPriority(e.target.value)}
