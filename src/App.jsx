@@ -2123,20 +2123,24 @@ export default function App() {
                 <div className="registration-course-heading"><div><small className="registration-kicker">UOPEOPLE BS COMPUTER SCIENCE CATALOG</small><h2>Explore courses and build a shortlist</h2><p>These are catalog examples, not confirmation that a course is offered in a particular term.</p></div><span>{selectedRegistrationCourses.length} selected</span></div>
                 <div className="registration-course-list">
                   {[
-                    {code:"CS 2203",name:"Databases 1",pre:"No prerequisite listed in the course listing",desc:"Database modeling, relational theory, and SQL.",url:"https://catalog.uopeople.edu/ug_term1_item/computer-science/courses-in-computer-science"},
-                    {code:"CS 2204",name:"Communications and Networking",pre:"No prerequisite listed in the course listing",desc:"OSI and TCP/IP models, protocols, and Internet structure.",url:"https://catalog.uopeople.edu/ug_term1_item/computer-science/courses-in-computer-science"},
-                    {code:"CS 2205",name:"Web Programming 1",pre:"Proctored course; confirm eligibility in the portal",desc:"Web development, dynamic content, development processes, and security.",url:"https://catalog.uopeople.edu/ug_term1_item/computer-science/courses-in-computer-science"},
-                    {code:"CS 3307",name:"Operating Systems 2",pre:"Verify prerequisites and degree-path eligibility in the catalog",desc:"Advanced operating systems course.",url:"https://catalog.uopeople.edu/ug_term1_item/computer-science/bachelor-of-science-in-computer-science-bs-cs"},
-                    {code:"CS 4402",name:"Comparative Programming Languages",pre:"Proctored course; verify eligibility in the portal",desc:"Compare programming language concepts and paradigms.",url:"https://catalog.uopeople.edu/ug_term1_item/computer-science/courses-in-computer-science"},
-                    {code:"CS 4407",name:"Data Mining and Machine Learning",pre:"CS 3303 listed as prerequisite; proctored course",desc:"Machine learning, knowledge discovery, data mining, and evaluation.",url:"https://catalog.uopeople.edu/ug_term1_item/computer-science/courses-in-computer-science"}
+                    {code:"CS 2203",name:"Databases 1",prerequisites:[],pre:"No course prerequisite listed",desc:"Database modeling, relational theory, and SQL.",url:"https://catalog.uopeople.edu/ug_term1_item/computer-science/courses-in-computer-science"},
+                    {code:"CS 2204",name:"Communications and Networking",prerequisites:[],pre:"No course prerequisite listed",desc:"OSI and TCP/IP models, protocols, and Internet structure.",url:"https://catalog.uopeople.edu/ug_term1_item/computer-science/courses-in-computer-science"},
+                    {code:"CS 2205",name:"Web Programming 1",prerequisites:[],pre:"No course prerequisite listed · Proctored course",desc:"Web development, dynamic content, development processes, and security.",url:"https://catalog.uopeople.edu/ug_term1_item/computer-science/courses-in-computer-science"},
+                    {code:"CS 3307",name:"Operating Systems 2",prerequisites:["CS 2301"],pre:"Prerequisite: CS 2301 · Proctored course",desc:"Advanced operating systems topics including concurrency, transactions, and security.",url:"https://catalog.uopeople.edu/ug_term1_item/computer-science/courses-in-computer-science"},
+                    {code:"CS 4402",name:"Comparative Programming Languages",prerequisites:["CS 1103"],pre:"Prerequisite: CS 1103 · Proctored course",desc:"Programming-language design, semantics, and programming paradigms.",url:"https://catalog.uopeople.edu/ug_term1_item/computer-science/courses-in-computer-science"},
+                    {code:"CS 4407",name:"Data Mining and Machine Learning",prerequisites:["CS 3303"],pre:"Prerequisite: CS 3303 · Proctored course",desc:"Machine learning, knowledge discovery, data mining, and evaluation.",url:"https://catalog.uopeople.edu/ug_term1_item/computer-science/courses-in-computer-science"}
                   ].map(course => {
-                    const completed = completedCoursesText.toUpperCase().split(/[,\\s]+/).includes(course.code);
+                    const completedCodes = completedCoursesText.toUpperCase().split(/[ ,\\n\\r\\t]+/).filter(Boolean);
+                    const completed = completedCodes.includes(course.code);
+                    const missingPrerequisites = course.prerequisites.filter(code => !completedCodes.includes(code));
+                    const canAdd = !completed && missingPrerequisites.length === 0;
                     const chosen = selectedRegistrationCourses.includes(course.code);
                     return <div className="registration-course" key={course.code}>
-                      <div className="registration-course-top"><div><b>{course.code} · {course.name}</b><p>{course.desc}</p><small>{course.pre}</small></div><label className={completed ? "course-completed" : "course-unchecked"}>{completed ? "Marked completed" : "Check transcript"}</label></div>
-                      <div className="registration-course-actions"><a href={course.url} target="_blank" rel="noreferrer">Catalog details <ArrowUpRight /></a><button type="button" className="secondary" onClick={() => setSelectedRegistrationCourses(current => chosen ? current.filter(code => code !== course.code) : [...current, course.code])}>{chosen ? "Remove from shortlist" : "Add to shortlist"}</button></div>
+                      <div className="registration-course-top"><div><b>{course.code} · {course.name}</b><p>{course.desc}</p><small>{course.pre}</small></div><label className={completed ? "course-completed" : "course-unchecked"}>{completed ? "Marked completed" : canAdd ? "Prerequisite check passed" : "Prerequisite not confirmed"}</label></div>
+                      {!completed && !canAdd && <p className="registration-footnote">Add the passed prerequisite code{missingPrerequisites.length > 1 ? "s" : ""} to your completed-course list: {missingPrerequisites.join(", ")}. Confirm eligibility with your official degree audit.</p>}
+                      <div className="registration-course-actions"><a href={course.url} target="_blank" rel="noreferrer">Catalog details <ArrowUpRight /></a><button type="button" className="secondary" disabled={!canAdd && !chosen} onClick={() => setSelectedRegistrationCourses(current => chosen ? current.filter(code => code !== course.code) : canAdd ? [...current, course.code] : current)}>{chosen ? "Remove from shortlist" : completed ? "Already completed" : canAdd ? "Add to shortlist" : "Check prerequisite first"}</button></div>
                     </div>;
-                  })}
+                  })
                 </div>
                 <div className="registration-shortlist"><b>Your course shortlist</b><p>{selectedRegistrationCourses.length ? selectedRegistrationCourses.join(" · ") : "No courses selected yet."}</p></div>
               </div>
