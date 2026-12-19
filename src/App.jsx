@@ -3289,7 +3289,6 @@ export default function App() {
 
         <footer style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <span>LifeSync · AI Life & Study Organizer · Fictional demo data</span>
-          {judgeAuthenticated && <button type="button" onClick={logoutJudge} style={{ border: "1px solid var(--border)", background: "var(--surface)", borderRadius: 8, padding: "7px 11px", cursor: "pointer" }}>Sign out {judgeSignedInEmail}</button>}
         </footer>
       </main>
     </div>
