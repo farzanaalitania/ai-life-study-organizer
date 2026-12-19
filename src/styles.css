@@ -2573,3 +2573,40 @@ footer {
 .reading-result-content { margin-top:18px; color:#465065; font-size:12px; line-height:1.85; white-space:pre-wrap; overflow-wrap:anywhere; }
 .reading-source-note { margin:18px 0 12px; color:var(--muted); font-size:10px; line-height:1.6; }
 @media(max-width:650px) { .reading-assistant-panel,.reading-result { padding:17px; } .reading-result-head { align-items:flex-start; flex-direction:column; } }
+
+
+/* UNIVERSITY REGISTRATION AGENT */
+.registration-alert { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; padding:22px 24px; margin-bottom:18px; border:1px solid #ded7fa; border-radius:16px; background:linear-gradient(120deg,#f5f1ff,#eef7ff 65%,#f2fbf7); }
+.registration-alert small,.registration-kicker { color:#7562b8; font-size:9px; font-weight:800; letter-spacing:1px; }
+.registration-alert h2,.registration-card h2 { margin:8px 0; color:var(--ink); font-size:18px; }
+.registration-alert p,.registration-card p { color:var(--muted); font-size:11px; line-height:1.65; margin:5px 0; }
+.registration-status { padding:7px 11px; border-radius:20px; background:#e1f5e9; color:#23734c; font-size:10px; font-weight:800; white-space:nowrap; }
+.registration-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px; }
+.registration-card { padding:22px; }
+.registration-date-row { display:flex; justify-content:space-between; gap:12px; padding:11px 0; border-bottom:1px solid #efedf5; color:#606a7b; font-size:11px; }
+.registration-date-row b { color:var(--ink); text-align:right; }
+.registration-footnote { margin-top:13px !important; font-size:10px !important; }
+.registration-link,.registration-course-actions a { display:inline-flex; align-items:center; gap:6px; margin-top:10px; color:#6754ae; font-size:11px; font-weight:700; text-decoration:none; }
+.registration-link svg,.registration-course-actions a svg { width:14px; height:14px; }
+.registration-course-input { width:100%; padding:11px; border:1px solid #e5e2ef; border-radius:9px; font:inherit; font-size:11px; resize:vertical; }
+.registration-course-heading { display:flex; justify-content:space-between; gap:14px; align-items:flex-start; margin-bottom:15px; }
+.registration-course-heading h2 { margin:7px 0 4px; }
+.registration-course-heading>span { padding:7px 10px; border-radius:20px; background:#f1edff; color:#6854ad; font-size:10px; font-weight:800; white-space:nowrap; }
+.registration-course-list { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.registration-course { padding:14px; border:1px solid #ece9f3; border-radius:12px; background:#fff; }
+.registration-course-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.registration-course-top b { color:var(--ink); font-size:11px; }
+.registration-course-top p { margin:7px 0; }
+.registration-course-top small { color:#7a718f; font-size:9px; line-height:1.5; }
+.course-completed,.course-unchecked { font-size:8px; font-weight:800; white-space:nowrap; }
+.course-completed { color:#25805b; }
+.course-unchecked { color:#9a7830; }
+.registration-course-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; }
+.registration-course-actions .secondary { padding:7px 9px; font-size:9px; }
+.registration-shortlist { margin-top:16px; padding:13px; border-radius:10px; background:#f7f5fc; color:var(--ink); font-size:11px; }
+.registration-shortlist p { margin-bottom:0; }
+.registration-checklist { margin-top:18px; }
+.registration-check { display:flex; align-items:flex-start; gap:10px; padding:11px 0; border-bottom:1px solid #efedf5; color:#525c70; font-size:11px; line-height:1.5; cursor:pointer; }
+.registration-check input { margin-top:2px; accent-color:#7862c7; }
+.registration-completion { margin:15px 0; padding:12px; border-radius:9px; background:#f5f3fb; color:#625783; font-size:10px; line-height:1.6; }
+@media(max-width:760px) { .registration-grid,.registration-course-list { grid-template-columns:1fr; } .registration-alert,.registration-course-heading { flex-direction:column; } .registration-date-row { align-items:flex-start; } }
