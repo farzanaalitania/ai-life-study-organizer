@@ -1785,6 +1785,23 @@ export default function App() {
                 </button>
               </div>
 
+              <div className="panel" style={{ marginBottom: 18, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
+                <div>
+                  <h2 style={{ margin: "0 0 5px" }}><Bell /> Deadline sound alerts</h2>
+                  <p style={{ margin: 0, color: "var(--muted)" }}>Get a beep for upcoming deadlines. Turn it on once in this browser.</p>
+                  <small style={{ display: "block", marginTop: 6, color: "var(--muted)" }}>{deadlineSoundEnabled ? "Sound alerts are enabled on this device." : "Sound alerts are currently off."}</small>
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 9 }}>
+                  <button className={deadlineSoundEnabled ? "secondary" : "primary"} type="button" onClick={() => {
+                    const next = !deadlineSoundEnabled;
+                    setDeadlineSoundEnabled(next);
+                    try { window.localStorage.setItem("lifesync-deadline-sound", String(next)); } catch {}
+                    if (next) playDeadlineTone(Math.max(deadlineSoundVolume, 0.7), 2);
+                  }}>{deadlineSoundEnabled ? "Turn sound off" : "Enable sound"}</button>
+                  <button className="secondary" type="button" onClick={() => playDeadlineTone(Math.max(deadlineSoundVolume, 0.7), 3)}><PlayCircle /> Test beep</button>
+                </div>
+              </div>
+
               <div className="quote">
                 <small className="quote-label">✦ DAILY MOTIVATION</small>
                 <p className="quote-message">
