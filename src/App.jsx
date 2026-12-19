@@ -1575,21 +1575,6 @@ export default function App() {
           </div>
         </div>
 
-        <div style={{ margin: "14px 10px 20px", padding: "14px", border: "1px solid var(--border)", borderRadius: "14px", background: "linear-gradient(145deg, var(--surface), var(--surface-2, var(--surface)))", boxShadow: "0 4px 14px rgba(15, 23, 42, 0.05)" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", marginBottom: "9px" }}>
-            <span style={{ fontSize: "10px", fontWeight: 800, letterSpacing: ".1em", color: "var(--muted)" }}>JUDGE PREVIEW</span>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: "5px", padding: "4px 8px", borderRadius: "999px", background: "rgba(34, 197, 94, .10)", color: "var(--success, #16a34a)", fontSize: "10px", fontWeight: 700, whiteSpace: "nowrap" }}>
-              <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "currentColor" }} /> OPEN ACCESS
-            </span>
-          </div>
-          <div style={{ fontSize: "14px", fontWeight: 750, lineHeight: 1.3, marginBottom: "5px" }}>Explore the demo</div>
-          <p style={{ fontSize: "11px", lineHeight: 1.55, margin: "0 0 12px", color: "var(--muted)" }}>No login needed. Explore using sample student data.</p>
-          <button type="button" className="secondary-btn" style={{ width: "100%", justifyContent: "center", gap: "7px", fontSize: "11px", borderRadius: "9px" }} onClick={resetJudgeDemo}>
-            ↻ &nbsp; Restore demo profile
-          </button>
-          {demoResetMessage && <p role="status" aria-live="polite" style={{ margin: "8px 2px 0", fontSize: "11px", lineHeight: 1.45, color: "var(--success, #16845b)" }}>{demoResetMessage}</p>}
-        </div>
-
         <small className="navlabel">WORKSPACE</small>
 
         {nav.slice(0, 8).map(([n, I]) => (
