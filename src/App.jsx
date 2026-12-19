@@ -666,6 +666,7 @@ export default function App() {
   };
   const [page, setPage] = useState(() => getPageFromPath());
   const [mobile, setMobile] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileName, setProfileName] = useState("Ayesha");
   const [demoResetMessage, setDemoResetMessage] = useState("");
   const [edgeCaseStage, setEdgeCaseStage] = useState("idle");
@@ -1647,10 +1648,44 @@ export default function App() {
             Workspace <span>/</span> <b>{page}</b>
           </div>
 
-          <div className="righthead">
+          <div className="righthead" style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <CurrentDate />
-            <Bell />
-            <div className="avatar small">{profileInitials}</div>
+            <div style={{ position: "relative" }}>
+              <button
+                type="button"
+                aria-label={notificationsOpen ? "Close notifications" : "Open notifications"}
+                aria-expanded={notificationsOpen}
+                onClick={() => setNotificationsOpen(open => !open)}
+                style={{ position: "relative", display: "inline-flex", alignItems: "center", justifyContent: "center", width: 38, height: 38, border: "1px solid var(--border)", borderRadius: 11, background: "var(--surface)", color: "var(--text)", cursor: "pointer" }}
+              >
+                <Bell size={18} />
+                {unread > 0 && <span style={{ position: "absolute", top: -4, right: -4, minWidth: 17, height: 17, padding: "0 4px", borderRadius: 99, background: "#E05B67", color: "#fff", fontSize: 10, fontWeight: 800, display: "grid", placeItems: "center" }}>{unread}</span>}
+              </button>
+              {notificationsOpen && (
+                <div role="dialog" aria-label="Notifications" style={{ position: "absolute", zIndex: 30, top: 46, right: 0, width: 310, maxWidth: "calc(100vw - 32px)", padding: 14, border: "1px solid var(--border)", borderRadius: 14, background: "var(--surface)", boxShadow: "0 12px 35px rgba(15,23,42,.16)" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 10 }}>
+                    <strong style={{ fontSize: 14 }}>Notifications</strong>
+                    <span style={{ fontSize: 11, color: "var(--muted)" }}>{unread} unread</span>
+                  </div>
+                  {messages.filter(message => message.unread).length > 0 ? (
+                    <div style={{ display: "grid", gap: 8 }}>
+                      {messages.filter(message => message.unread).slice(0, 4).map(message => (
+                        <button key={message.id} type="button" onClick={() => { setNotificationsOpen(false); navigateTo("Smart Inbox"); }} style={{ textAlign: "left", padding: "9px 10px", border: "1px solid var(--border)", borderRadius: 10, background: "var(--surface-2, var(--surface))", color: "var(--text)", cursor: "pointer" }}>
+                          <span style={{ display: "block", fontSize: 11, color: "var(--muted)", marginBottom: 3 }}>{message.from}</span>
+                          <strong style={{ display: "block", fontSize: 12, lineHeight: 1.4 }}>{message.subject}</strong>
+                        </button>
+                      ))}
+                    </div>
+                  ) : <p style={{ margin: "8px 0", fontSize: 12, color: "var(--muted)" }}>You're all caught up. No unread inbox updates.</p>}
+                  <div style={{ borderTop: "1px solid var(--border)", marginTop: 10, paddingTop: 10, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                    <span style={{ fontSize: 11, color: "var(--muted)" }}>{openTasks} open tasks</span>
+                    <button type="button" className="secondary-btn" onClick={() => { setNotificationsOpen(false); navigateTo("Smart Inbox"); }} style={{ fontSize: 11 }}>Open inbox</button>
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="avatar small" title={profileName}>{profileInitials}</div>
+            <button type="button" onClick={logoutJudge} title="Clear judge sign-in and return to the public demo" style={{ border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)", borderRadius: 9, padding: "8px 11px", fontSize: 12, fontWeight: 650, cursor: "pointer", whiteSpace: "nowrap" }}>Sign out</button>
           </div>
         </header>
 
