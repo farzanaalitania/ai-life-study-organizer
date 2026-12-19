@@ -667,6 +667,7 @@ export default function App() {
   const [page, setPage] = useState(() => getPageFromPath());
   const [mobile, setMobile] = useState(false);
   const [profileName, setProfileName] = useState("Ayesha");
+  const [demoResetMessage, setDemoResetMessage] = useState("");
   const [edgeCaseStage, setEdgeCaseStage] = useState("idle");
   const [edgeCaseApproved, setEdgeCaseApproved] = useState(false);
   const [edgeCaseConflict, setEdgeCaseConflict] = useState(null);
@@ -879,31 +880,43 @@ export default function App() {
   };
 
   const resetJudgeDemo = () => {
-    const baselinePlanner = profileData[profileName].planner.map((item, index) => ({
-      id: profileName + "-" + index,
-      date: item[0],
-      time: item[1],
-      title: item[2],
-      category: item[3]
-    }));
-    changeProfile(profileName);
-    setPlannerItems(current => ({ ...current, [profileName]: baselinePlanner }));
-    setPlannerTitle("");
-    setPlannerDate(todayISO);
-    setPlannerTime("18:00");
-    setEdgeCaseStage("idle");
-    setEdgeCaseApproved(false);
-    setEdgeCaseConflict(null);
-    setSickScenarioStage("idle");
-    setSickScenarioConflict(false);
-    setSickScenarioResolved(false);
-    setSickScenarioSuggestion(null);
-    recordActivity(
-      "Judge demo profile reset",
-      profileName + "'s sample inbox, tasks, planner, and demo scenarios were restored to their original state.",
-      "System",
-      "Reset"
-    );
+    try {
+      const selectedProfile = profileData[profileName];
+      if (!selectedProfile) throw new Error("The selected demo profile could not be found.");
+      const baselinePlanner = (selectedProfile.planner || []).map((item, index) => ({
+        id: profileName + "-baseline-" + index,
+        date: item[0],
+        time: item[1],
+        title: item[2],
+        category: item[3]
+      }));
+
+      changeProfile(profileName);
+      setPlannerItems(current => ({ ...current, [profileName]: baselinePlanner }));
+      setPlannerTitle("");
+      setPlannerDate(todayISO);
+      setPlannerTime("18:00");
+      setEdgeCaseStage("idle");
+      setEdgeCaseApproved(false);
+      setEdgeCaseConflict(null);
+      setSickScenarioStage("idle");
+      setSickScenarioConflict(false);
+      setSickScenarioResolved(false);
+      setSickScenarioSuggestion(null);
+      setJudgeTestResults([]);
+      setJudgeTestsRunAt("");
+      setEmptySlotTestTrace([]);
+      setEmptySlotTestStatus("idle");
+      setDemoResetMessage("Demo profile restored. Sample inbox, tasks, planner, and test scenarios are back to their starting state.");
+      recordActivity(
+        "Judge demo profile reset",
+        profileName + "'s sample inbox, tasks, planner, and demo scenarios were restored to their original state.",
+        "System",
+        "Reset"
+      );
+    } catch (error) {
+      setDemoResetMessage(error.message || "Could not restore the demo profile. Please refresh and try again.");
+    }
   };
 
   /* Workload chart */
@@ -1557,6 +1570,7 @@ export default function App() {
           <button type="button" className="secondary-btn" style={{ width: "100%", justifyContent: "center", gap: "7px", fontSize: "11px", borderRadius: "9px" }} onClick={resetJudgeDemo}>
             ↻ &nbsp; Restore demo profile
           </button>
+          {demoResetMessage && <p role="status" aria-live="polite" style={{ margin: "8px 2px 0", fontSize: "11px", lineHeight: 1.45, color: "var(--success, #16845b)" }}>{demoResetMessage}</p>}
           <button type="button" className="secondary-btn" style={{ width: "100%", justifyContent: "center", gap: "7px", fontSize: "11px", borderRadius: "9px", marginTop: 8 }} onClick={() => navigateTo("Judge Login")}>
             <ShieldCheck size={14} /> Judge sign-in
           </button>
