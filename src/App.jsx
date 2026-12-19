@@ -860,6 +860,21 @@ export default function App() {
   const done = tasks.filter(t => t.done).length;
   const unread = messages.filter(m => m.unread).length;
   const openTasks = tasks.filter(t => !t.done).length;
+  const upcomingDeadlineTasks = tasks
+    .filter(task => !task.done && task.scheduleDate && task.scheduleTime)
+    .map(task => {
+      const dueAt = new Date(task.scheduleDate + "T" + (() => {
+        const match = String(task.scheduleTime).match(/^(\\d{1,2}):(\\d{2})\\s*(AM|PM)$/i);
+        if (!match) return "00:00";
+        let hour = Number(match[1]) % 12;
+        if (match[3].toUpperCase() === "PM") hour += 12;
+        return String(hour).padStart(2, "0") + ":" + match[2];
+      })() + ":00");
+      const remaining = dueAt.getTime() - Date.now();
+      const nextAlert = remaining <= 0 ? "Overdue reminder" : remaining <= 60 * 60 * 1000 ? "At deadline (3 beeps)" : remaining <= 24 * 60 * 60 * 1000 ? "1 hour before (2 beeps)" : "24 hours before (1 beep)";
+      return { ...task, dueAt, remaining, nextAlert };
+    })
+    .sort((a, b) => a.dueAt - b.dueAt);
 
   /* Activity logging */
 
@@ -1808,6 +1823,16 @@ export default function App() {
                     recordActivity("Tested task due alert", "Played the same three-beep sound used when a task deadline is reached. This was a sound test only; no task was changed.", "Deadline Alert", "test");
                   }}><Bell /> Test task-due alert</button>
                 </div>
+              </div>
+
+              <div className="panel" style={{ marginBottom: 18 }}>
+                <div className="paneltitle"><div><h2><CalendarDays /> Which task will beep?</h2><p>Upcoming task deadlines and the next sound reminder for each one.</p></div><span className="chart-total">{upcomingDeadlineTasks.length} scheduled</span></div>
+                {upcomingDeadlineTasks.length === 0 ? <p className="disclaimer">No unfinished tasks with a date and time yet. Add a task in Task Manager and it will appear here.</p> : <div style={{ display: "grid", gap: 10 }}>
+                  {upcomingDeadlineTasks.slice(0, 5).map(task => <div key={task.id} style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "12px 0", borderBottom: "1px solid var(--border)" }}>
+                    <div><strong>{task.title}</strong><div style={{ color: "var(--muted)", fontSize: 13, marginTop: 4 }}>Due: {task.due || task.dueAt.toLocaleString()}</div></div>
+                    <span className="chart-total">{task.nextAlert}</span>
+                  </div>)}
+                </div>}
               </div>
 
               <div className="quote">
