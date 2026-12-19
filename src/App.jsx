@@ -678,15 +678,15 @@ export default function App() {
     try { return Number(window.localStorage.getItem("lifesync-deadline-volume") || 0.35); } catch { return 0.35; }
   });
   const audioContextRef = useRef(null);
-  const playDeadlineTone = (volume = deadlineSoundVolume, count = 1) => {
+  const playDeadlineTone = async (volume = deadlineSoundVolume, count = 1) => {
     try {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
       if (!audioContextRef.current) audioContextRef.current = new AudioContextClass();
       const context = audioContextRef.current;
-      if (context.state === "suspended") context.resume();
+      if (context.state === "suspended") await context.resume();
       for (let index = 0; index < count; index += 1) {
-        const startAt = context.currentTime + index * 0.24;
+        const startAt = context.currentTime + index * 0.32;
         const oscillator = context.createOscillator();
         const gain = context.createGain();
         oscillator.type = "sine";
