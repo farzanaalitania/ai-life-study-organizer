@@ -270,7 +270,6 @@ const nav = [
 
 const pageRoutes = {
   "Dashboard": "/",
-  "Judge Login": "/judge-login",
   "Smart Inbox": "/smart-inbox",
   "Task Manager": "/task-manager",
   "Daily Planner": "/daily-planner",
@@ -622,51 +621,6 @@ function buildOfflineAssistantReply(message, taskList, profileName) {
 
 export default function App() {
 
-  const [judgeEmail, setJudgeEmail] = useState("");
-  const [judgeCode, setJudgeCode] = useState("");
-  const [judgeCodeSent, setJudgeCodeSent] = useState(false);
-  const [judgeLoginError, setJudgeLoginError] = useState("");
-  const [judgeLoginBusy, setJudgeLoginBusy] = useState(false);
-  const [judgeAuthenticated, setJudgeAuthenticated] = useState(false);
-  const [judgeSignedInEmail, setJudgeSignedInEmail] = useState("");
-
-  useEffect(() => {
-    fetch("/api/judge-auth", { credentials: "same-origin", cache: "no-store" })
-      .then(response => response.json())
-      .then(data => { setJudgeAuthenticated(Boolean(data.authenticated)); setJudgeSignedInEmail(data.email || ""); })
-      .catch(() => {});
-  }, []);
-
-  const submitJudgeLogin = async event => {
-    event.preventDefault();
-    setJudgeLoginBusy(true);
-    setJudgeLoginError("");
-    try {
-      const action = judgeCodeSent ? "verify-code" : "send-code";
-      const response = await fetch("/api/judge-auth", {
-        method: "POST", credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, email: judgeEmail, code: judgeCode })
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || "Judge sign-in failed.");
-      if (action === "send-code") setJudgeCodeSent(true);
-      else {
-        setJudgeAuthenticated(true);
-        setJudgeSignedInEmail(data.email || judgeEmail);
-        setJudgeCode("");
-        navigateTo("Dashboard");
-      }
-    } catch (error) { setJudgeLoginError(error.message || "Please try again."); }
-    finally { setJudgeLoginBusy(false); }
-  };
-
-  const logoutJudge = async () => {
-    await fetch("/api/judge-auth", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "logout" }) }).catch(() => {});
-    setJudgeAuthenticated(false);
-    setJudgeSignedInEmail("");
-    navigateTo("Dashboard");
-  };
   const [page, setPage] = useState(() => getPageFromPath());
   const [mobile, setMobile] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -1634,9 +1588,6 @@ export default function App() {
             ↻ &nbsp; Restore demo profile
           </button>
           {demoResetMessage && <p role="status" aria-live="polite" style={{ margin: "8px 2px 0", fontSize: "11px", lineHeight: 1.45, color: "var(--success, #16845b)" }}>{demoResetMessage}</p>}
-          <button type="button" className="secondary-btn" style={{ width: "100%", justifyContent: "center", gap: "7px", fontSize: "11px", borderRadius: "9px", marginTop: 8 }} onClick={() => navigateTo("Judge Login")}>
-            <ShieldCheck size={14} /> Judge sign-in
-          </button>
         </div>
 
         <small className="navlabel">WORKSPACE</small>
@@ -1747,33 +1698,10 @@ export default function App() {
               )}
             </div>
             <div className="avatar small" title={profileName}>{profileInitials}</div>
-            <button type="button" onClick={logoutJudge} title="Clear judge sign-in and return to the public demo" style={{ border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)", borderRadius: 9, padding: "8px 11px", fontSize: 12, fontWeight: 650, cursor: "pointer", whiteSpace: "nowrap" }}>Sign out</button>
           </div>
         </header>
 
         <section className="content">
-
-          {page === "Judge Login" && (
-            <>
-              <Head eyebrow="OPTIONAL JUDGE ACCESS" title="Judge sign-in" sub="The public demo is open to everyone. Judges can optionally verify their own email address." />
-              <div className="panel" style={{ maxWidth: 560 }}>
-                <div className="paneltitle"><div><small>EMAIL VERIFICATION</small><h2>Sign in with your email</h2><p>No shared password is needed.</p></div></div>
-                <form onSubmit={submitJudgeLogin} style={{ display: "grid", gap: 14, maxWidth: 440 }}>
-                  <label style={{ display: "grid", gap: 6 }}>Judge email address
-                    <input type="email" value={judgeEmail} onChange={event => setJudgeEmail(event.target.value)} placeholder="name@example.com" required disabled={judgeCodeSent} />
-                  </label>
-                  {judgeCodeSent && <label style={{ display: "grid", gap: 6 }}>6-digit verification code
-                    <input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={judgeCode} onChange={event => setJudgeCode(event.target.value.replace(/\\D/g, "").slice(0, 6))} placeholder="Enter the code sent to your email" required />
-                  </label>}
-                  {judgeLoginError && <p role="alert" style={{ color: "#b91c1c", margin: 0 }}>{judgeLoginError}</p>}
-                  <button className="primary" type="submit" disabled={judgeLoginBusy}>{judgeLoginBusy ? "Please wait…" : judgeCodeSent ? "Verify email and sign in" : "Send verification code"}</button>
-                  {judgeCodeSent && <button className="secondary-btn" type="button" onClick={() => { setJudgeCodeSent(false); setJudgeCode(""); setJudgeLoginError(""); }}>Use a different email</button>}
-                </form>
-                {judgeAuthenticated && <p className="success">Signed in as {judgeSignedInEmail}.</p>}
-                <p className="disclaimer">Optional sign-in only. It does not connect Gmail, university, or calendar accounts.</p>
-              </div>
-            </>
-          )}
 
           {/* DASHBOARD */}
 
