@@ -1910,8 +1910,12 @@ export default function App() {
                     const dateKey=plannerMonth.getFullYear()+"-"+String(plannerMonth.getMonth()+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
                     const dayItems=(plannerItems[profileName]||[]).filter(item=>item.date===dateKey);
                     const chosen=plannerDate===dateKey;
-                    return <button key={dateKey} type="button" className="planner-calendar-day" onClick={()=>setPlannerDate(dateKey)} aria-pressed={chosen} aria-label={dateKey + (dayItems.length ? ", " + dayItems.length + " planned activities" : "")} style={{minHeight:"66px",border:chosen?"2px solid var(--primary)":"1px solid var(--border)",borderRadius:"10px",background:chosen?"var(--surface-2)":"transparent",color:"inherit",padding:"5px 2px",display:"flex",flexDirection:"column",alignItems:"center",gap:"4px"}}>
-                      <b>{day}</b><small style={{fontSize:"10px",lineHeight:1.2}}>{dayItems.length?dayItems.length+" item"+(dayItems.length===1?"":"s"):""}</small>
+                    const registrationType = dateKey >= "2026-12-10" && dateKey <= "2026-12-30" ? "standard" : dateKey >= "2027-01-15" && dateKey <= "2027-01-17" ? "late" : dateKey >= "2027-02-25" && dateKey <= "2027-03-17" ? "next" : "";
+                    const registrationLabel = registrationType === "standard" ? "Registration" : registrationType === "late" ? "Late reg." : registrationType === "next" ? "Next term" : "";
+                    const registrationColor = registrationType === "standard" ? "#E8F0FF" : registrationType === "late" ? "#FFF0D9" : "#EDE7FF";
+                    const registrationBorder = registrationType === "standard" ? "#4779C8" : registrationType === "late" ? "#C78324" : "#8061C8";
+                    return <button key={dateKey} type="button" className={"planner-calendar-day" + (registrationType ? " registration-calendar-date" : "")} onClick={()=>setPlannerDate(dateKey)} aria-pressed={chosen} aria-label={dateKey + (registrationLabel ? ", " + registrationLabel + " period" : "") + (dayItems.length ? ", " + dayItems.length + " planned activities" : "")} title={registrationLabel ? registrationLabel + " period" : undefined} style={{minHeight:"66px",border:chosen?"2px solid var(--primary)":registrationType?"1px solid "+registrationBorder:"1px solid var(--border)",borderRadius:"10px",background:chosen?"var(--surface-2)":registrationType?registrationColor:"transparent",color:"inherit",padding:"5px 2px",display:"flex",flexDirection:"column",alignItems:"center",gap:"4px"}}>
+                      <b>{day}</b><small style={{fontSize:"10px",lineHeight:1.2}}>{registrationLabel || (dayItems.length?dayItems.length+" item"+(dayItems.length===1?"":"s"):"")}</small>
                     </button>;
                   })}
                 </div>
