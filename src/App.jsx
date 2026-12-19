@@ -2144,7 +2144,7 @@ export default function App() {
                       {!completed && !canAdd && <p className="registration-footnote">Add the passed prerequisite code{missingPrerequisites.length > 1 ? "s" : ""} to your completed-course list: {missingPrerequisites.join(", ")}. Confirm eligibility with your official degree audit.</p>}
                       <div className="registration-course-actions"><a href={course.url} target="_blank" rel="noreferrer">Catalog details <ArrowUpRight /></a><button type="button" className="secondary" disabled={!canAdd && !chosen} onClick={() => setSelectedRegistrationCourses(current => chosen ? current.filter(code => code !== course.code) : canAdd ? [...current, course.code] : current)}>{chosen ? "Remove from shortlist" : completed ? "Already completed" : canAdd ? "Add to shortlist" : "Check prerequisite first"}</button></div>
                     </div>;
-                  })
+                  })}
                 </div>
                 <div className="registration-shortlist"><b>Your course shortlist</b><p>{selectedRegistrationCourses.length ? selectedRegistrationCourses.join(" · ") : "No courses selected yet."}</p></div>
               </div>
