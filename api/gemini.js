@@ -134,6 +134,47 @@ export default async function handler(req, res) {
   }));
 
   const modelCandidates = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+  const openAiKey = String(process.env.OPENAI_API_KEY || "").trim();
+  let activeProvider = "Gemini";
+
+  async function callOpenAI(requestContents, systemText, jsonMode = false) {
+    if (!openAiKey) throw new Error("OPENAI_API_KEY is not configured.");
+    const transcript = requestContents.map(item => {
+      const role = item.role === "model" ? "assistant" : "user";
+      const content = (item.parts || []).map(part => part.text || "").join("\n");
+      return role.toUpperCase() + ":\n" + content;
+    }).join("\n\n");
+    const response = await fetch("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + openAiKey },
+      signal: AbortSignal.timeout(45000),
+      body: JSON.stringify({
+        model: "gpt-6.3-astra",
+        instructions: systemText,
+        input: transcript,
+        tools: [{ type: "web_search" }],
+        store: false,
+        max_output_tokens: 900,
+        ...(jsonMode ? { text: { format: { type: "json_object" } } } : {})
+      })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(data?.error?.message || "OpenAI backup request failed.");
+      error.status = response.status;
+      throw error;
+    }
+    const outputItems = Array.isArray(data.output) ? data.output : [];
+    const answer = outputItems.filter(item => item.type === "message").flatMap(item => item.content || []).filter(part => part.type === "output_text" && typeof part.text === "string").map(part => part.text).join("\n").trim();
+    if (!answer) throw new Error("OpenAI returned an empty response.");
+    const citations = [];
+    for (const item of outputItems) for (const part of item.content || []) for (const annotation of part.annotations || []) {
+      const citation = annotation.url_citation || annotation;
+      if (citation.url && !citations.some(source => source.url === citation.url)) citations.push({ title: citation.title || citation.url, url: citation.url });
+    }
+    const sourceText = citations.length ? "\n\nSources:\n" + citations.slice(0, 5).map(source => "- " + source.title + ": " + source.url).join("\n") : "";
+    return answer + sourceText;
+  }
 
   async function callGemini(selectedModel, requestContents, systemText, generationConfig = {}) {
     const response = await fetch(
