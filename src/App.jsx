@@ -675,7 +675,7 @@ export default function App() {
     try { return window.localStorage.getItem("lifesync-deadline-sound") === "true"; } catch { return false; }
   });
   const [deadlineSoundVolume, setDeadlineSoundVolume] = useState(() => {
-    try { return Number(window.localStorage.getItem("lifesync-deadline-volume") || 0.35); } catch { return 0.35; }
+    try { return Number(window.localStorage.getItem("lifesync-deadline-volume") || 0.7); } catch { return 0.35; }
   });
   const audioContextRef = useRef(null);
   const playDeadlineTone = async (volume = deadlineSoundVolume, count = 1) => {
@@ -692,7 +692,7 @@ export default function App() {
         oscillator.type = "sine";
         oscillator.frequency.setValueAtTime(740, startAt);
         gain.gain.setValueAtTime(0, startAt);
-        gain.gain.linearRampToValueAtTime(Math.max(0.01, volume) * 0.22, startAt + 0.025);
+        gain.gain.linearRampToValueAtTime(Math.max(0.01, volume) * 0.65, startAt + 0.025);
         gain.gain.setValueAtTime(Math.max(0.01, volume) * 0.22, startAt + 0.11);
         gain.gain.linearRampToValueAtTime(0, startAt + 0.18);
         oscillator.connect(gain);
@@ -710,7 +710,7 @@ export default function App() {
     const checkDeadlines = () => {
       const now = Date.now();
       tasks.filter(task => !task.done && task.scheduleDate && task.scheduleTime).forEach(task => {
-        const match = String(task.scheduleTime).match(/^(\\d{1,2}):(\\d{2})\\s*(AM|PM)$/i);
+        const match = String(task.scheduleTime).match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
         if (!match) return;
         let hour = Number(match[1]) % 12;
         if (match[3].toUpperCase() === "PM") hour += 12;
@@ -3326,7 +3326,7 @@ export default function App() {
                   >
                     {deadlineSoundEnabled ? "Turn sound alerts off" : "Enable sound alerts"}
                   </button>
-                  <button className="secondary" type="button" onClick={() => playDeadlineTone(deadlineSoundVolume, 2)}>
+                  <button className="secondary" type="button" onClick={() => playDeadlineTone(Math.max(deadlineSoundVolume, 0.7), 3)}>
                     <PlayCircle /> Test sound
                   </button>
                 </div>
