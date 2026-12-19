@@ -1799,6 +1799,14 @@ export default function App() {
                     if (next) playDeadlineTone(Math.max(deadlineSoundVolume, 0.7), 2);
                   }}>{deadlineSoundEnabled ? "Turn sound off" : "Enable sound"}</button>
                   <button className="secondary" type="button" onClick={() => playDeadlineTone(Math.max(deadlineSoundVolume, 0.7), 3)}><PlayCircle /> Test beep</button>
+                  <button className="secondary" type="button" onClick={() => {
+                    if (!deadlineSoundEnabled) {
+                      setDeadlineSoundEnabled(true);
+                      try { window.localStorage.setItem("lifesync-deadline-sound", "true"); } catch {}
+                    }
+                    playDeadlineTone(Math.max(deadlineSoundVolume, 0.7), 3);
+                    recordActivity("Tested task due alert", "Played the same three-beep sound used when a task deadline is reached. This was a sound test only; no task was changed.", "Deadline Alert", "test");
+                  }}><Bell /> Test task-due alert</button>
                 </div>
               </div>
 
