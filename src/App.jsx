@@ -5,7 +5,7 @@ import {
   Sparkles, Settings, Bell, Plus, Check, GraduationCap,
   HeartPulse, Landmark, ShieldCheck, Bot, GitBranch, Baby,
   Send, Menu, X, ArrowUpRight, Search, Activity, Clock, PlayCircle,
-  CheckCircle2, AlertCircle, CalendarPlus, Newspaper, Brain, FileText, Upload
+  CheckCircle2, AlertCircle, CalendarPlus, Newspaper, Brain, FileText, Upload, GraduationCap
 } from "lucide-react";
 
 /* --------------------------------------------------
@@ -239,6 +239,7 @@ const nav = [
   ["Daily Planner", CalendarDays],
   ["Study Resources", BookOpen],
   ["Reading Assistant", Brain],
+  ["University Registration", GraduationCap],
   ["AI Assistant", Sparkles],
   ["Demo Agent", Bot],
   ["Data Flow", GitBranch],
@@ -257,6 +258,7 @@ const pageRoutes = {
   "Daily Planner": "/daily-planner",
   "Study Resources": "/study-resources",
   "Reading Assistant": "/reading-assistant",
+  "University Registration": "/university-registration",
   "AI Assistant": "/ai-assistant",
   "Demo Agent": "/demo-agent",
   "Data Flow": "/data-flow",
@@ -666,6 +668,9 @@ export default function App() {
   const [readingResult, setReadingResult] = useState("");
   const [readingLoading, setReadingLoading] = useState(false);
   const [readingError, setReadingError] = useState("");
+  const [completedCoursesText, setCompletedCoursesText] = useState("");
+  const [selectedRegistrationCourses, setSelectedRegistrationCourses] = useState([]);
+  const [registrationChecklist, setRegistrationChecklist] = useState({ portalChecked: false, prerequisitesChecked: false, studentApproved: false, submitted: false });
 
   useEffect(() => {
     if (!selectedResource || !resourceReaderRef.current) return;
@@ -2087,6 +2092,66 @@ export default function App() {
                 </div>
               )}
               <Notice title="Student-provided resources and privacy" text="This demo does not sign in to or automatically access a university portal. Paste the assigned reading or upload a text file. The supplied text is sent to the configured AI service to generate notes. Do not submit private or sensitive information." />
+            </>
+          )}
+
+          {/* UNIVERSITY REGISTRATION AGENT */}
+          {page === "University Registration" && (
+            <>
+              <Head eyebrow="PLAN YOUR NEXT UNIVERSITY TERM" title="University Registration Agent" sub="Track UoPeople registration dates, explore Computer Science catalog courses, check prerequisites, and prepare your course choices." />
+              <div className="registration-alert">
+                <div><small>UOPEOPLE · 2026/27 ACADEMIC CALENDAR</small><h2>Term 3 registration window</h2><p>Standard course registration: <b>December 10–30, 2026</b></p><p>Late registration: January 15–17, 2027</p></div>
+                <span className="registration-status">Window open</span>
+              </div>
+              <div className="registration-grid">
+                <div className="panel registration-card">
+                  <small className="registration-kicker">NEXT TERM AFTER TERM 3</small><h2>Term 4 · April 2027</h2>
+                  <div className="registration-date-row"><span>Registration opens</span><b>February 25, 2027</b></div>
+                  <div className="registration-date-row"><span>Registration closes</span><b>March 17, 2027</b></div>
+                  <div className="registration-date-row"><span>Term begins</span><b>April 8, 2027</b></div>
+                  <p className="registration-footnote">Dates are from the published 2026/27 calendar. UoPeople may change dates, and registration timing can depend on class standing and program. Confirm your personal dates in the Student Portal.</p>
+                  <a className="registration-link" href="https://my.uopeople.edu/" target="_blank" rel="noreferrer">Open UoPeople Student Portal <ArrowUpRight /></a>
+                </div>
+                <div className="panel registration-card">
+                  <small className="registration-kicker">COURSE PLANNING</small><h2>Your completed courses</h2>
+                  <p>Enter course codes you have already passed, separated by commas. The checker uses this list to flag catalog prerequisites. Verify it against your official transcript.</p>
+                  <textarea className="registration-course-input" value={completedCoursesText} onChange={event => setCompletedCoursesText(event.target.value)} placeholder="Example: CS 1101, CS 1102, MATH 1280" rows={4} />
+                  <p className="registration-footnote">Do not include student ID numbers or passwords.</p>
+                </div>
+              </div>
+              <div className="panel registration-card registration-course-panel">
+                <div className="registration-course-heading"><div><small className="registration-kicker">UOPEOPLE BS COMPUTER SCIENCE CATALOG</small><h2>Explore courses and build a shortlist</h2><p>These are catalog examples, not confirmation that a course is offered in a particular term.</p></div><span>{selectedRegistrationCourses.length} selected</span></div>
+                <div className="registration-course-list">
+                  {[
+                    {code:"CS 2203",name:"Databases 1",pre:"No prerequisite listed in the course listing",desc:"Database modeling, relational theory, and SQL.",url:"https://catalog.uopeople.edu/ug_term1_item/computer-science/courses-in-computer-science"},
+                    {code:"CS 2204",name:"Communications and Networking",pre:"No prerequisite listed in the course listing",desc:"OSI and TCP/IP models, protocols, and Internet structure.",url:"https://catalog.uopeople.edu/ug_term1_item/computer-science/courses-in-computer-science"},
+                    {code:"CS 2205",name:"Web Programming 1",pre:"Proctored course; confirm eligibility in the portal",desc:"Web development, dynamic content, development processes, and security.",url:"https://catalog.uopeople.edu/ug_term1_item/computer-science/courses-in-computer-science"},
+                    {code:"CS 3307",name:"Operating Systems 2",pre:"Verify prerequisites and degree-path eligibility in the catalog",desc:"Advanced operating systems course.",url:"https://catalog.uopeople.edu/ug_term1_item/computer-science/bachelor-of-science-in-computer-science-bs-cs"},
+                    {code:"CS 4402",name:"Comparative Programming Languages",pre:"Proctored course; verify eligibility in the portal",desc:"Compare programming language concepts and paradigms.",url:"https://catalog.uopeople.edu/ug_term1_item/computer-science/courses-in-computer-science"},
+                    {code:"CS 4407",name:"Data Mining and Machine Learning",pre:"CS 3303 listed as prerequisite; proctored course",desc:"Machine learning, knowledge discovery, data mining, and evaluation.",url:"https://catalog.uopeople.edu/ug_term1_item/computer-science/courses-in-computer-science"}
+                  ].map(course => {
+                    const completed = completedCoursesText.toUpperCase().split(/[,\\s]+/).includes(course.code);
+                    const chosen = selectedRegistrationCourses.includes(course.code);
+                    return <div className="registration-course" key={course.code}>
+                      <div className="registration-course-top"><div><b>{course.code} · {course.name}</b><p>{course.desc}</p><small>{course.pre}</small></div><label className={completed ? "course-completed" : "course-unchecked"}>{completed ? "Marked completed" : "Check transcript"}</label></div>
+                      <div className="registration-course-actions"><a href={course.url} target="_blank" rel="noreferrer">Catalog details <ArrowUpRight /></a><button type="button" className="secondary" onClick={() => setSelectedRegistrationCourses(current => chosen ? current.filter(code => code !== course.code) : [...current, course.code])}>{chosen ? "Remove from shortlist" : "Add to shortlist"}</button></div>
+                    </div>;
+                  })}
+                </div>
+                <div className="registration-shortlist"><b>Your course shortlist</b><p>{selectedRegistrationCourses.length ? selectedRegistrationCourses.join(" · ") : "No courses selected yet."}</p></div>
+              </div>
+              <div className="panel registration-card registration-checklist">
+                <small className="registration-kicker">HUMAN-APPROVED REGISTRATION</small><h2>Before you register</h2>
+                {[
+                  ["portalChecked","I checked my personal registration dates in the Student Portal."],
+                  ["prerequisitesChecked","I verified course availability, prerequisites, and proctor requirements."],
+                  ["studentApproved","I reviewed and approve my selected courses."],
+                  ["submitted","I completed registration in the official Student Portal and received confirmation."]
+                ].map(([key,label]) => <label className="registration-check" key={key}><input type="checkbox" checked={registrationChecklist[key]} onChange={event => setRegistrationChecklist(current => ({...current,[key]:event.target.checked}))} />{label}</label>)}
+                <div className="registration-completion">{registrationChecklist.submitted && registrationChecklist.studentApproved && registrationChecklist.portalChecked && registrationChecklist.prerequisitesChecked ? "You marked the registration checklist complete. Keep your university confirmation for your records." : "LifeSync can prepare your shortlist and checklist, but it cannot submit enrollment or verify university registration automatically."}</div>
+                <button className="primary" type="button" onClick={() => recordActivity("Registration checklist updated","The student updated their UoPeople course planning checklist. LifeSync did not access the portal or submit registration.","University Registration",registrationChecklist.submitted ? "Student marked submitted" : "Planning")}>Save checklist to activity log</button>
+              </div>
+              <Notice title="No automatic enrollment or portal access" text="This version uses UoPeople's public academic calendar and catalog. It does not sign in to your account, see personalized course availability, or enroll you. You must verify eligibility and complete registration yourself in the official Student Portal. Never share your password with LifeSync." />
             </>
           )}
 
