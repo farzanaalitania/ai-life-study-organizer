@@ -5,7 +5,7 @@ import {
   Sparkles, Settings, Bell, Plus, Check, GraduationCap,
   HeartPulse, Landmark, ShieldCheck, Bot, GitBranch, Baby,
   Send, Menu, X, ArrowUpRight, Search, Activity, Clock, PlayCircle,
-  CheckCircle2, AlertCircle, CalendarPlus, Newspaper, Brain, FileText, Upload, GraduationCap
+  CheckCircle2, AlertCircle, CalendarPlus, Newspaper, Brain, FileText, Upload
 } from "lucide-react";
 
 /* --------------------------------------------------
