@@ -828,6 +828,34 @@ export default function App() {
     );
   };
 
+  const resetJudgeDemo = () => {
+    const baselinePlanner = profileData[profileName].planner.map((item, index) => ({
+      id: profileName + "-" + index,
+      date: item[0],
+      time: item[1],
+      title: item[2],
+      category: item[3]
+    }));
+    changeProfile(profileName);
+    setPlannerItems(current => ({ ...current, [profileName]: baselinePlanner }));
+    setPlannerTitle("");
+    setPlannerDate(todayISO);
+    setPlannerTime("18:00");
+    setEdgeCaseStage("idle");
+    setEdgeCaseApproved(false);
+    setEdgeCaseConflict(null);
+    setSickScenarioStage("idle");
+    setSickScenarioConflict(false);
+    setSickScenarioResolved(false);
+    setSickScenarioSuggestion(null);
+    recordActivity(
+      "Judge demo profile reset",
+      profileName + "'s sample inbox, tasks, planner, and demo scenarios were restored to their original state.",
+      "System",
+      "Reset"
+    );
+  };
+
   /* Workload chart */
 
   const workloadCategories = [
@@ -1417,6 +1445,14 @@ export default function App() {
             <b>{profileName}</b>
             <small>{currentProfile.field} student</small>
           </div>
+        </div>
+
+        <div style={{ margin: "12px 10px 18px", padding: "12px", border: "1px solid var(--border)", borderRadius: "12px", background: "var(--surface)" }}>
+          <small style={{ display: "block", fontWeight: 800, letterSpacing: ".06em", marginBottom: "5px" }}>JUDGE DEMO ACCESS</small>
+          <p style={{ fontSize: "12px", lineHeight: 1.5, margin: "0 0 10px", color: "var(--muted)" }}>Public demo · No login required · Sample data only</p>
+          <button type="button" className="secondary-btn" style={{ width: "100%", justifyContent: "center", fontSize: "12px" }} onClick={resetJudgeDemo}>
+            Reset current demo profile
+          </button>
         </div>
 
         <small className="navlabel">WORKSPACE</small>
