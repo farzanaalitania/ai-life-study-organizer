@@ -1,3 +1,4 @@
+import { verifyJudgeSession } from "./_judgeAuth.js";
 // LifeSync Gemini endpoint with a project-local, read-only tool-use loop.
 
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
@@ -50,6 +51,8 @@ function hasAllowedOrigin(req) {
 }
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  if (!verifyJudgeSession(req)) return res.status(401).json({ error: "Please sign in with Judge Demo access first." });
+
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed." });
