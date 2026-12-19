@@ -1902,6 +1902,11 @@ export default function App() {
                   <h2 style={{margin:0}}>{plannerMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h2>
                   <button className="secondary" type="button" aria-label="Next month" onClick={() => setPlannerMonth(new Date(plannerMonth.getFullYear(),plannerMonth.getMonth()+1,1))}>›</button>
                 </div>
+                <div style={{display:"flex",flexWrap:"wrap",gap:"12px",marginBottom:"14px",fontSize:"12px",color:"var(--muted)"}}>
+                  <span style={{display:"inline-flex",alignItems:"center",gap:"6px"}}><i style={{width:"10px",height:"10px",borderRadius:"3px",background:"#4779C8",display:"inline-block"}}/> Standard registration</span>
+                  <span style={{display:"inline-flex",alignItems:"center",gap:"6px"}}><i style={{width:"10px",height:"10px",borderRadius:"3px",background:"#C78324",display:"inline-block"}}/> Late registration</span>
+                  <span style={{display:"inline-flex",alignItems:"center",gap:"6px"}}><i style={{width:"10px",height:"10px",borderRadius:"3px",background:"#8061C8",display:"inline-block"}}/> Next-term registration</span>
+                </div>
                 <div style={{display:"grid",gridTemplateColumns:"repeat(7,minmax(0,1fr))",gap:"6px",textAlign:"center"}}>
                   {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(day=><b key={day} style={{fontSize:"12px",padding:"7px 0"}}>{day}</b>)}
                   {Array.from({length:new Date(plannerMonth.getFullYear(),plannerMonth.getMonth(),1).getDay()},(_,i)=><span key={"blank-"+i}/>)}
@@ -1911,11 +1916,11 @@ export default function App() {
                     const dayItems=(plannerItems[profileName]||[]).filter(item=>item.date===dateKey);
                     const chosen=plannerDate===dateKey;
                     const registrationType = dateKey >= "2026-12-10" && dateKey <= "2026-12-30" ? "standard" : dateKey >= "2027-01-15" && dateKey <= "2027-01-17" ? "late" : dateKey >= "2027-02-25" && dateKey <= "2027-03-17" ? "next" : "";
-                    const registrationLabel = registrationType === "standard" ? "Registration" : registrationType === "late" ? "Late reg." : registrationType === "next" ? "Next term" : "";
-                    const registrationColor = registrationType === "standard" ? "#E8F0FF" : registrationType === "late" ? "#FFF0D9" : "#EDE7FF";
+                    const registrationLabel = registrationType === "standard" ? "Standard registration" : registrationType === "late" ? "Late registration" : registrationType === "next" ? "Next-term registration" : "";
+                    const registrationColor = registrationType === "standard" ? "#DCE9FF" : registrationType === "late" ? "#FFE8C2" : "#E8DEFF";
                     const registrationBorder = registrationType === "standard" ? "#4779C8" : registrationType === "late" ? "#C78324" : "#8061C8";
-                    return <button key={dateKey} type="button" className={"planner-calendar-day" + (registrationType ? " registration-calendar-date" : "")} onClick={()=>setPlannerDate(dateKey)} aria-pressed={chosen} aria-label={dateKey + (registrationLabel ? ", " + registrationLabel + " period" : "") + (dayItems.length ? ", " + dayItems.length + " planned activities" : "")} title={registrationLabel ? registrationLabel + " period" : undefined} style={{minHeight:"66px",border:chosen?"2px solid var(--primary)":registrationType?"1px solid "+registrationBorder:"1px solid var(--border)",borderRadius:"10px",background:chosen?"var(--surface-2)":registrationType?registrationColor:"transparent",color:"inherit",padding:"5px 2px",display:"flex",flexDirection:"column",alignItems:"center",gap:"4px"}}>
-                      <b>{day}</b><small style={{fontSize:"10px",lineHeight:1.2}}>{registrationLabel || (dayItems.length?dayItems.length+" item"+(dayItems.length===1?"":"s"):"")}</small>
+                    return <button key={dateKey} type="button" className={"planner-calendar-day" + (registrationType ? " registration-calendar-date" : "")} onClick={()=>setPlannerDate(dateKey)} aria-pressed={chosen} aria-label={dateKey + (registrationLabel ? ", " + registrationLabel : "") + (dayItems.length ? ", " + dayItems.length + " planned activities" : "")} title={registrationLabel || undefined} style={{minHeight:"66px",border:chosen?"2px solid var(--primary)":registrationType?"1px solid "+registrationBorder:"1px solid var(--border)",borderRadius:"10px",background:chosen?"var(--surface-2)":registrationType?registrationColor:"transparent",color:"inherit",padding:"5px 2px",display:"flex",flexDirection:"column",alignItems:"center",gap:"4px"}}>
+                      <b>{day}</b>{dayItems.length>0 && <small style={{fontSize:"10px",lineHeight:1.2}}>{dayItems.length} item{dayItems.length===1?"":"s"}</small>}
                     </button>;
                   })}
                 </div>
