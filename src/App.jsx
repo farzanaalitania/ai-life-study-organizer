@@ -618,6 +618,69 @@ function buildOfflineAssistantReply(message, taskList, profileName) {
 }
 
 export default function App() {
+
+  const [judgeAuthChecked, setJudgeAuthChecked] = useState(false);
+  const [judgeConfigured, setJudgeConfigured] = useState(false);
+  const [judgeAuthenticated, setJudgeAuthenticated] = useState(false);
+  const [judgeUsername, setJudgeUsername] = useState("");
+  const [judgePassword, setJudgePassword] = useState("");
+  const [judgeLoginError, setJudgeLoginError] = useState("");
+  const [judgeLoginBusy, setJudgeLoginBusy] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/judge-auth", { credentials: "same-origin", cache: "no-store" })
+      .then(response => response.json())
+      .then(data => {
+        if (!active) return;
+        setJudgeConfigured(Boolean(data.configured));
+        setJudgeAuthenticated(Boolean(data.authenticated));
+        setJudgeAuthChecked(true);
+      })
+      .catch(() => {
+        if (!active) return;
+        setJudgeAuthChecked(true);
+        setJudgeLoginError("Could not check the judge login service. Please refresh.");
+      });
+    return () => { active = false; };
+  }, []);
+
+  const submitJudgeLogin = async event => {
+    event.preventDefault();
+    setJudgeLoginBusy(true);
+    setJudgeLoginError("");
+    try {
+      const response = await fetch("/api/judge-auth", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: judgeUsername, password: judgePassword })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Login failed.");
+      setJudgeAuthenticated(true);
+      setJudgePassword("");
+    } catch (error) {
+      setJudgeLoginError(error.message || "Login failed. Please try again.");
+    } finally {
+      setJudgeLoginBusy(false);
+    }
+  };
+
+  const logoutJudge = async () => {
+    try {
+      await fetch("/api/judge-auth", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "logout" })
+      });
+    } finally {
+      setJudgeAuthenticated(false);
+      setPage("Dashboard");
+      window.history.replaceState({}, "", "/");
+    }
+  };
   const [page, setPage] = useState(() => getPageFromPath());
   const [mobile, setMobile] = useState(false);
   const [profileName, setProfileName] = useState("Ayesha");
@@ -1467,6 +1530,41 @@ export default function App() {
     setJudgeTestsRunAt("");
     recordActivity("Judge test data reset", "Temporary Judge Testing Center messages and tasks were removed from the current profile.", "System", "Reset");
   };
+
+  if (!judgeAuthChecked) {
+    return <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24, background: "#f5f7fb" }}>
+      <section style={{ width: "min(440px, 100%)", background: "#fff", padding: 32, borderRadius: 20, boxShadow: "0 12px 40px rgba(20,35,60,.10)", textAlign: "center" }}>
+        <h1 style={{ margin: 0 }}>LifeSync</h1><p>Checking judge access…</p>
+      </section>
+    </main>;
+  }
+
+  if (!judgeConfigured || !judgeAuthenticated) {
+    return <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24, background: "#f5f7fb" }}>
+      <section style={{ width: "min(440px, 100%)", background: "#fff", padding: 32, borderRadius: 20, boxShadow: "0 12px 40px rgba(20,35,60,.10)" }}>
+        <div style={{ textAlign: "center", marginBottom: 24 }}>
+          <h1 style={{ margin: "0 0 8px" }}>LifeSync</h1>
+          <p style={{ margin: 0, color: "#64748b" }}>Judge Demo Access</p>
+        </div>
+        {!judgeConfigured ? <div role="alert" style={{ padding: 16, background: "#fff7ed", borderRadius: 12, color: "#9a3412", lineHeight: 1.5 }}>
+          <b>Judge login is not configured yet.</b><br />
+          The project owner must add JUDGE_DEMO_USERNAME, JUDGE_DEMO_PASSWORD, and JUDGE_SESSION_SECRET in Vercel Environment Variables, then redeploy.
+        </div> : <form onSubmit={submitJudgeLogin} style={{ display: "grid", gap: 14 }}>
+          <label style={{ display: "grid", gap: 6 }}>Username
+            <input autoComplete="username" value={judgeUsername} onChange={event => setJudgeUsername(event.target.value)} required style={{ padding: 12, border: "1px solid #cbd5e1", borderRadius: 10 }} />
+          </label>
+          <label style={{ display: "grid", gap: 6 }}>Password
+            <input type="password" autoComplete="current-password" value={judgePassword} onChange={event => setJudgePassword(event.target.value)} required style={{ padding: 12, border: "1px solid #cbd5e1", borderRadius: 10 }} />
+          </label>
+          {judgeLoginError && <p role="alert" style={{ color: "#b91c1c", margin: 0 }}>{judgeLoginError}</p>}
+          <button type="submit" disabled={judgeLoginBusy} style={{ padding: 13, border: 0, borderRadius: 10, background: "#2457c5", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
+            {judgeLoginBusy ? "Signing in…" : "Enter Judge Demo"}
+          </button>
+        </form>}
+        <p style={{ color: "#64748b", fontSize: 13, lineHeight: 1.5, marginBottom: 0 }}>Use the demo-only credentials shared by the project owner. Do not use personal university or email passwords.</p>
+      </section>
+    </main>;
+  }
 
   return (
     <div className="shell">
@@ -3129,8 +3227,9 @@ export default function App() {
 
         </section>
 
-        <footer>
-          LifeSync · AI Life & Study Organizer · Fictional demo data
+        <footer style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+          <span>LifeSync · AI Life & Study Organizer · Fictional demo data</span>
+          <button type="button" onClick={logoutJudge} style={{ border: "1px solid var(--border)", background: "var(--surface)", borderRadius: 8, padding: "7px 11px", cursor: "pointer" }}>Judge logout</button>
         </footer>
       </main>
     </div>
