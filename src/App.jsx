@@ -254,6 +254,7 @@ const nav = [
   ["Daily Planner", CalendarDays],
   ["Study Resources", BookOpen],
   ["Reading Assistant", Brain],
+  ["Assignment Review", FileText],
   ["University Registration", GraduationCap],
   ["AI Assistant", Sparkles],
   ["Demo Agent", Bot],
@@ -275,6 +276,7 @@ const pageRoutes = {
   "Daily Planner": "/daily-planner",
   "Study Resources": "/study-resources",
   "Reading Assistant": "/reading-assistant",
+  "Assignment Review": "/assignment-review",
   "University Registration": "/university-registration",
   "AI Assistant": "/ai-assistant",
   "Demo Agent": "/demo-agent",
@@ -738,6 +740,12 @@ export default function App() {
   const [readingResult, setReadingResult] = useState("");
   const [readingLoading, setReadingLoading] = useState(false);
   const [readingError, setReadingError] = useState("");
+  const [rubricText, setRubricText] = useState("");
+  const [assignmentText, setAssignmentText] = useState("");
+  const [assignmentTitle, setAssignmentTitle] = useState("");
+  const [rubricResult, setRubricResult] = useState("");
+  const [rubricLoading, setRubricLoading] = useState(false);
+  const [rubricError, setRubricError] = useState("");
   const [completedCoursesText, setCompletedCoursesText] = useState("");
   const [selectedRegistrationCourses, setSelectedRegistrationCourses] = useState([]);
   const [registrationChecklist, setRegistrationChecklist] = useState({ portalChecked: false, prerequisitesChecked: false, studentApproved: false, submitted: false });
@@ -1151,6 +1159,59 @@ export default function App() {
     } finally {
       setReadingLoading(false);
     }
+  };
+
+  const evaluateAssignment = async () => {
+    const rubric = rubricText.trim();
+    const answer = assignmentText.trim();
+    if (!rubric || !answer || rubricLoading) return;
+    setRubricLoading(true);
+    setRubricError("");
+    setRubricResult("");
+    recordActivity("Rubric evaluation started", "The student submitted a rubric and assignment answer for feedback. The student remains responsible for the final submission.", "Study", "Processing");
+    try {
+      const response = await fetch("/api/rubric-evaluator", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: assignmentTitle.trim() || "Untitled assignment", rubric, answer, profile: currentProfile.program })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "The assignment could not be evaluated.");
+      if (!data.feedback) throw new Error("The AI returned empty feedback. Please try again.");
+      setRubricResult(data.feedback);
+      recordActivity("Rubric feedback created", "LifeSync compared the supplied assignment answer with the student's rubric and generated estimated feedback. It did not submit or edit the assignment.", "Study", "Success");
+    } catch (error) {
+      setRubricError(error.message || "The rubric evaluator is temporarily unavailable.");
+      recordActivity("Rubric evaluation failed", error.message || "The rubric evaluation service was unavailable.", "Study", "Failed");
+    } finally {
+      setRubricLoading(false);
+    }
+  };
+
+  const loadRubricFile = (event, target) => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (!/\\.(txt|md)$/i.test(file.name)) {
+      setRubricError("For this version, upload a .txt or .md file, or paste the text from your PDF or document.");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 40000) {
+      setRubricError("Each file must be 40,000 characters or less. Please use a shorter extract.");
+      event.target.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const content = String(reader.result || "");
+      if (target === "rubric") setRubricText(content);
+      else setAssignmentText(content);
+      setRubricError("");
+      setRubricResult("");
+    };
+    reader.onerror = () => setRubricError("The selected file could not be read.");
+    reader.readAsText(file);
+    event.target.value = "";
   };
 
   const loadReadingFile = event => {
@@ -1580,7 +1641,7 @@ export default function App() {
 
         <small className="navlabel">WORKSPACE</small>
 
-        {nav.slice(0, 7).map(([n, I]) => (
+        {nav.slice(0, 8).map(([n, I]) => (
           <button
             key={n}
             className={page === n ? "nav active" : "nav"}
@@ -1597,7 +1658,7 @@ export default function App() {
 
         <small className="navlabel">DEMO & TRUST</small>
 
-        {nav.slice(7).map(([n, I]) => (
+        {nav.slice(8).map(([n, I]) => (
           <button
             key={n}
             className={page === n ? "nav active" : "nav"}
@@ -2378,6 +2439,48 @@ export default function App() {
                 </div>
               )}
               <Notice title="Student-provided resources and privacy" text="This demo does not sign in to or automatically access a university portal. Paste the assigned reading or upload a text file. The supplied text is sent to the configured AI service to generate notes. Do not submit private or sensitive information." />
+            </>
+          )}
+
+          {/* ASSIGNMENT & RUBRIC EVALUATION AGENT */}
+          {page === "Assignment Review" && (
+            <>
+              <Head eyebrow="CHECK YOUR WORK BEFORE SUBMISSION" title="Assignment & Rubric Evaluation Agent" sub="Upload or paste your grading rubric and assignment answer. LifeSync compares them criterion by criterion and gives improvement feedback." />
+              <div className="panel reading-assistant-panel">
+                <div className="reading-assistant-intro">
+                  <div className="reading-assistant-icon"><FileText /></div>
+                  <div><h2>Evaluate an assignment</h2><p>Provide the rubric first, then your own draft. The agent will use the rubric as the evaluation standard.</p></div>
+                </div>
+                <label className="reading-field-label" htmlFor="assignment-title">Assignment title (optional)</label>
+                <input id="assignment-title" className="reading-title-input" value={assignmentTitle} onChange={event => setAssignmentTitle(event.target.value)} placeholder="e.g. CS101 Unit 3 Assignment" />
+                <label className="reading-field-label" htmlFor="rubric-text">1. Grading rubric</label>
+                <textarea id="rubric-text" className="reading-textarea" value={rubricText} onChange={event => { setRubricText(event.target.value); setRubricError(""); }} placeholder="Paste the rubric criteria, mark allocations, and grading descriptions here..." rows={7} maxLength={40000} />
+                <div className="reading-input-footer">
+                  <label className="reading-upload" htmlFor="rubric-file"><Upload /> Upload rubric (.txt or .md)</label>
+                  <input id="rubric-file" type="file" accept=".txt,.md,text/plain,text/markdown" onChange={event => loadRubricFile(event, "rubric")} hidden />
+                  <small>{rubricText.length.toLocaleString()} / 40,000 characters</small>
+                </div>
+                <label className="reading-field-label" htmlFor="assignment-answer">2. Your assignment answer</label>
+                <textarea id="assignment-answer" className="reading-textarea" value={assignmentText} onChange={event => { setAssignmentText(event.target.value); setRubricError(""); }} placeholder="Paste your assignment draft here. Include your explanations, examples, and references..." rows={10} maxLength={40000} />
+                <div className="reading-input-footer">
+                  <label className="reading-upload" htmlFor="assignment-file"><Upload /> Upload answer (.txt or .md)</label>
+                  <input id="assignment-file" type="file" accept=".txt,.md,text/plain,text/markdown" onChange={event => loadRubricFile(event, "answer")} hidden />
+                  <small>{assignmentText.length.toLocaleString()} / 40,000 characters</small>
+                </div>
+                {rubricError && <p className="reading-error" role="alert">{rubricError}</p>}
+                <button className="primary reading-submit" type="button" onClick={evaluateAssignment} disabled={rubricLoading || !rubricText.trim() || !assignmentText.trim()}>
+                  {rubricLoading ? "Comparing your work with the rubric..." : <><Sparkles /> Evaluate assignment</>}
+                </button>
+              </div>
+              {rubricResult && (
+                <div className="panel reading-result">
+                  <div className="reading-result-head"><div><small>AI-GENERATED EVALUATION</small><h2>{assignmentTitle.trim() || "Assignment feedback"}</h2></div><span>Ready to review</span></div>
+                  <div className="reading-result-content">{rubricResult}</div>
+                  <p className="reading-source-note">Estimated feedback only, not an official grade or guarantee of your instructor's mark. Review the original rubric, verify all feedback, and write your own final submission.</p>
+                  <button className="secondary" type="button" onClick={() => { navigator.clipboard?.writeText(rubricResult).catch(() => {}); }}>Copy evaluation</button>
+                </div>
+              )}
+              <Notice title="Student control and privacy" text="The evaluator reviews only the rubric and answer you provide. It does not submit, edit, or send your assignment to your university. Do not upload private information. PDF and Word files are not directly parsed in this version; paste their text or convert them to .txt or .md first." />
             </>
           )}
 
