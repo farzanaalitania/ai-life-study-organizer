@@ -5,7 +5,7 @@ import {
   Sparkles, Settings, Bell, Plus, Check, GraduationCap,
   HeartPulse, Landmark, ShieldCheck, Bot, GitBranch, Baby,
   Send, Menu, X, ArrowUpRight, Search, Activity, Clock, PlayCircle,
-  CheckCircle2, AlertCircle, CalendarPlus, Newspaper
+  CheckCircle2, AlertCircle, CalendarPlus, Newspaper, Brain, FileText, Upload
 } from "lucide-react";
 
 /* --------------------------------------------------
@@ -238,6 +238,7 @@ const nav = [
   ["Task Manager", ListTodo],
   ["Daily Planner", CalendarDays],
   ["Study Resources", BookOpen],
+  ["Reading Assistant", Brain],
   ["AI Assistant", Sparkles],
   ["Demo Agent", Bot],
   ["Data Flow", GitBranch],
@@ -255,6 +256,7 @@ const pageRoutes = {
   "Task Manager": "/task-manager",
   "Daily Planner": "/daily-planner",
   "Study Resources": "/study-resources",
+  "Reading Assistant": "/reading-assistant",
   "AI Assistant": "/ai-assistant",
   "Demo Agent": "/demo-agent",
   "Data Flow": "/data-flow",
@@ -659,6 +661,11 @@ export default function App() {
   const [newTaskPriority, setNewTaskPriority] = useState("Medium");
   const [selectedResource, setSelectedResource] = useState(null);
   const resourceReaderRef = useRef(null);
+  const [readingTitle, setReadingTitle] = useState("");
+  const [readingText, setReadingText] = useState("");
+  const [readingResult, setReadingResult] = useState("");
+  const [readingLoading, setReadingLoading] = useState(false);
+  const [readingError, setReadingError] = useState("");
 
   useEffect(() => {
     if (!selectedResource || !resourceReaderRef.current) return;
@@ -1016,6 +1023,51 @@ export default function App() {
     }
   };
 
+  const summarizeReading = async () => {
+    const source = readingText.trim();
+    if (!source || readingLoading) return;
+    setReadingLoading(true);
+    setReadingError("");
+    setReadingResult("");
+    recordActivity("Reading assistant started", "A reading resource was submitted for an AI-generated study summary. The source text was provided by the student.", "Study", "Processing");
+    try {
+      const response = await fetch("/api/study-assistant", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: readingTitle.trim() || "Untitled reading", text: source, profile: currentProfile.program })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "The reading could not be summarized.");
+      if (!data.summary) throw new Error("The AI returned an empty summary. Please try again.");
+      setReadingResult(data.summary);
+      recordActivity("Reading summary created", "LifeSync generated study notes from " + (readingTitle.trim() || "the supplied reading") + ". The student can review and verify the notes against the original source.", "Study", "Success");
+    } catch (error) {
+      setReadingError(error.message || "The reading assistant is temporarily unavailable.");
+      recordActivity("Reading summary failed", error.message || "The AI reading service was unavailable.", "Study", "Failed");
+    } finally {
+      setReadingLoading(false);
+    }
+  };
+
+  const loadReadingFile = event => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (!/\\.(txt|md)$/i.test(file.name)) {
+      setReadingError("For this version, upload a .txt or .md file, or paste text from your university resource.");
+      event.target.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setReadingText(String(reader.result || ""));
+      setReadingTitle(file.name.replace(/\\.(txt|md)$/i, ""));
+      setReadingError("");
+      setReadingResult("");
+    };
+    reader.onerror = () => setReadingError("The selected file could not be read.");
+    reader.readAsText(file);
+  };
+
   /* Inbox filters */
 
   const filtered = messages.filter(m =>
@@ -1358,7 +1410,7 @@ export default function App() {
 
         <small className="navlabel">WORKSPACE</small>
 
-        {nav.slice(0, 6).map(([n, I]) => (
+        {nav.slice(0, 7).map(([n, I]) => (
           <button
             key={n}
             className={page === n ? "nav active" : "nav"}
@@ -1375,7 +1427,7 @@ export default function App() {
 
         <small className="navlabel">DEMO & TRUST</small>
 
-        {nav.slice(6).map(([n, I]) => (
+        {nav.slice(7).map(([n, I]) => (
           <button
             key={n}
             className={page === n ? "nav active" : "nav"}
@@ -1993,6 +2045,48 @@ export default function App() {
                   )}
                 </div>
               )}
+            </>
+          )}
+
+          {/* READING ASSISTANT */}
+          {page === "Reading Assistant" && (
+            <>
+              <Head
+                eyebrow="TURN COURSE READINGS INTO STUDY NOTES"
+                title="Reading Assistant"
+                sub="Paste a university reading or upload a text file. LifeSync will create a clear summary, key concepts, examples, and revision questions."
+              />
+              <div className="panel reading-assistant-panel">
+                <div className="reading-assistant-intro">
+                  <div className="reading-assistant-icon"><Brain /></div>
+                  <div>
+                    <h2>Your AI study notes</h2>
+                    <p>Use reading material from your university portal, course page, or assigned resource.</p>
+                  </div>
+                </div>
+                <label className="reading-field-label" htmlFor="reading-title">Resource title (optional)</label>
+                <input id="reading-title" className="reading-title-input" value={readingTitle} onChange={event => setReadingTitle(event.target.value)} placeholder="e.g. Unit 3: Operating System Processes" />
+                <label className="reading-field-label" htmlFor="reading-text">Paste the reading material</label>
+                <textarea id="reading-text" className="reading-textarea" value={readingText} onChange={event => { setReadingText(event.target.value); setReadingError(""); }} placeholder="Paste the text from your university reading assignment here..." rows={11} maxLength={40000} />
+                <div className="reading-input-footer">
+                  <label className="reading-upload" htmlFor="reading-file"><Upload /> Upload .txt or .md file</label>
+                  <input id="reading-file" type="file" accept=".txt,.md,text/plain,text/markdown" onChange={loadReadingFile} hidden />
+                  <small>{readingText.length.toLocaleString()} / 40,000 characters</small>
+                </div>
+                {readingError && <p className="reading-error" role="alert">{readingError}</p>}
+                <button className="primary reading-submit" type="button" onClick={summarizeReading} disabled={readingLoading || !readingText.trim()}>
+                  {readingLoading ? "Creating your study notes..." : <><Sparkles /> Summarize reading</>}
+                </button>
+              </div>
+              {readingResult && (
+                <div className="panel reading-result">
+                  <div className="reading-result-head"><div><small>AI-GENERATED STUDY NOTES</small><h2>{readingTitle.trim() || "Reading summary"}</h2></div><span>Ready to review</span></div>
+                  <div className="reading-result-content">{readingResult}</div>
+                  <p className="reading-source-note">Study support only. Check important details against the original reading before using these notes in an assignment.</p>
+                  <button className="secondary" type="button" onClick={() => { navigator.clipboard?.writeText(readingResult).catch(() => {}); }}>Copy study notes</button>
+                </div>
+              )}
+              <Notice title="Student-provided resources and privacy" text="This demo does not sign in to or automatically access a university portal. Paste the assigned reading or upload a text file. The supplied text is sent to the configured AI service to generate notes. Do not submit private or sensitive information." />
             </>
           )}
 
