@@ -230,6 +230,21 @@ const profileData = {
   }
 };
 
+const routeLifeSyncRequest = (message) => {
+  const text = String(message || "").toLowerCase();
+  const routes = [
+    { name: "University Registration Agent", patterns: /registration|register for|enrol|enroll|course offering|prerequisite|next term|semester|term dates/ },
+    { name: "Reading Assistant Agent", patterns: /summari[sz]e|reading|chapter|article|lecture notes|study material|resource|explain this text/ },
+    { name: "Autonomous Schedule Agent", patterns: /schedule|planner|calendar|overlap|conflict|free time|study slot|reschedule|time clash/ },
+    { name: "Smart Inbox Agent", patterns: /inbox|email|message|announcement|unread|university notice/ },
+    { name: "Task Management Agent", patterns: /task|assignment|deadline|due date|priority|to-do|todo/ },
+    { name: "Smart Email & Calendar Agent", patterns: /meeting|invitation|webinar|event invite|email event/ },
+    { name: "Career Updates Agent", patterns: /career|internship|job|vacancy|scholarship|hackathon|opportunity|resume|cv/ },
+    { name: "AI Study Assistant", patterns: /study|learn|understand|concept|programming|math|question|quiz|practice/ }
+  ];
+  const match = routes.find(route => route.patterns.test(text));
+  return match ? match.name : "LifeSync Coordinator";
+};
 const profiles = ["Ayesha", "Nadia", "Rafi"];
 
 const nav = [
@@ -703,6 +718,7 @@ export default function App() {
   const [meetingTime, setMeetingTime] = useState("");
   const [invitationPreview, setInvitationPreview] = useState(null);
 
+  const [activeAgentName, setActiveAgentName] = useState("LifeSync Coordinator");
   const [chatLog, setChatLog] = useState([
     {
       role: "assistant",
@@ -948,15 +964,16 @@ export default function App() {
     setChatLog(nextLog);
     setChat("");
     setIsThinking(true);
-    setApiStatus("Planning tool use...");
+    const selectedAgent = routeLifeSyncRequest(message);
+    setActiveAgentName(selectedAgent);
+    setApiStatus("Coordinator selected " + selectedAgent);
 
     recordActivity(
-      "Agent received request",
-      `LifeSync is deciding whether a project tool is needed for: "${message.slice(0, 180)}"`,
+      "Coordinator routed request",
+      "The coordinator selected " + selectedAgent + " based on the request topic. This is intent routing; the selected assistant still uses the existing shared AI service.",
       "AI Decision",
-      "Planning"
+      "Routed"
     );
-
     try {
       const response = await fetch("/api/gemini", {
         method: "POST",
@@ -2184,6 +2201,7 @@ export default function App() {
                   <div>
                     <b>LifeSync Assistant</b>
                     <small>{apiStatus}</small>
+                    <small style={{display:"block",marginTop:"4px"}}>Selected agent: {activeAgentName}</small>
                   </div>
                   <AssistantEyes />
                 </div>
