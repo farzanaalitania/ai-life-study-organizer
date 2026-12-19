@@ -268,7 +268,7 @@ const nav = [
 ];
 
 const pageRoutes = {
-  "Dashboard": "/",
+  "Dashboard": "/",\n  "Judge Login": "/judge-login",
   "Smart Inbox": "/smart-inbox",
   "Task Manager": "/task-manager",
   "Daily Planner": "/daily-planner",
@@ -619,30 +619,19 @@ function buildOfflineAssistantReply(message, taskList, profileName) {
 
 export default function App() {
 
-  const [judgeAuthChecked, setJudgeAuthChecked] = useState(false);
-  const [judgeConfigured, setJudgeConfigured] = useState(false);
-  const [judgeAuthenticated, setJudgeAuthenticated] = useState(false);
-  const [judgeUsername, setJudgeUsername] = useState("");
-  const [judgePassword, setJudgePassword] = useState("");
+  const [judgeEmail, setJudgeEmail] = useState("");
+  const [judgeCode, setJudgeCode] = useState("");
+  const [judgeCodeSent, setJudgeCodeSent] = useState(false);
   const [judgeLoginError, setJudgeLoginError] = useState("");
   const [judgeLoginBusy, setJudgeLoginBusy] = useState(false);
+  const [judgeAuthenticated, setJudgeAuthenticated] = useState(false);
+  const [judgeSignedInEmail, setJudgeSignedInEmail] = useState("");
 
   useEffect(() => {
-    let active = true;
     fetch("/api/judge-auth", { credentials: "same-origin", cache: "no-store" })
       .then(response => response.json())
-      .then(data => {
-        if (!active) return;
-        setJudgeConfigured(Boolean(data.configured));
-        setJudgeAuthenticated(Boolean(data.authenticated));
-        setJudgeAuthChecked(true);
-      })
-      .catch(() => {
-        if (!active) return;
-        setJudgeAuthChecked(true);
-        setJudgeLoginError("Could not check the judge login service. Please refresh.");
-      });
-    return () => { active = false; };
+      .then(data => { setJudgeAuthenticated(Boolean(data.authenticated)); setJudgeSignedInEmail(data.email || ""); })
+      .catch(() => {});
   }, []);
 
   const submitJudgeLogin = async event => {
@@ -650,36 +639,30 @@ export default function App() {
     setJudgeLoginBusy(true);
     setJudgeLoginError("");
     try {
+      const action = judgeCodeSent ? "verify-code" : "send-code";
       const response = await fetch("/api/judge-auth", {
-        method: "POST",
-        credentials: "same-origin",
+        method: "POST", credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: judgeUsername, password: judgePassword })
+        body: JSON.stringify({ action, email: judgeEmail, code: judgeCode })
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || "Login failed.");
-      setJudgeAuthenticated(true);
-      setJudgePassword("");
-    } catch (error) {
-      setJudgeLoginError(error.message || "Login failed. Please try again.");
-    } finally {
-      setJudgeLoginBusy(false);
-    }
+      if (!response.ok) throw new Error(data.error || "Judge sign-in failed.");
+      if (action === "send-code") setJudgeCodeSent(true);
+      else {
+        setJudgeAuthenticated(true);
+        setJudgeSignedInEmail(data.email || judgeEmail);
+        setJudgeCode("");
+        navigateTo("Dashboard");
+      }
+    } catch (error) { setJudgeLoginError(error.message || "Please try again."); }
+    finally { setJudgeLoginBusy(false); }
   };
 
   const logoutJudge = async () => {
-    try {
-      await fetch("/api/judge-auth", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "logout" })
-      });
-    } finally {
-      setJudgeAuthenticated(false);
-      setPage("Dashboard");
-      window.history.replaceState({}, "", "/");
-    }
+    await fetch("/api/judge-auth", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "logout" }) }).catch(() => {});
+    setJudgeAuthenticated(false);
+    setJudgeSignedInEmail("");
+    navigateTo("Dashboard");
   };
   const [page, setPage] = useState(() => getPageFromPath());
   const [mobile, setMobile] = useState(false);
@@ -1531,41 +1514,6 @@ export default function App() {
     recordActivity("Judge test data reset", "Temporary Judge Testing Center messages and tasks were removed from the current profile.", "System", "Reset");
   };
 
-  if (!judgeAuthChecked) {
-    return <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24, background: "#f5f7fb" }}>
-      <section style={{ width: "min(440px, 100%)", background: "#fff", padding: 32, borderRadius: 20, boxShadow: "0 12px 40px rgba(20,35,60,.10)", textAlign: "center" }}>
-        <h1 style={{ margin: 0 }}>LifeSync</h1><p>Checking judge access…</p>
-      </section>
-    </main>;
-  }
-
-  if (!judgeConfigured || !judgeAuthenticated) {
-    return <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24, background: "#f5f7fb" }}>
-      <section style={{ width: "min(440px, 100%)", background: "#fff", padding: 32, borderRadius: 20, boxShadow: "0 12px 40px rgba(20,35,60,.10)" }}>
-        <div style={{ textAlign: "center", marginBottom: 24 }}>
-          <h1 style={{ margin: "0 0 8px" }}>LifeSync</h1>
-          <p style={{ margin: 0, color: "#64748b" }}>Judge Demo Access</p>
-        </div>
-        {!judgeConfigured ? <div role="alert" style={{ padding: 16, background: "#fff7ed", borderRadius: 12, color: "#9a3412", lineHeight: 1.5 }}>
-          <b>Judge login is not configured yet.</b><br />
-          The project owner must add JUDGE_DEMO_USERNAME, JUDGE_DEMO_PASSWORD, and JUDGE_SESSION_SECRET in Vercel Environment Variables, then redeploy.
-        </div> : <form onSubmit={submitJudgeLogin} style={{ display: "grid", gap: 14 }}>
-          <label style={{ display: "grid", gap: 6 }}>Username
-            <input autoComplete="username" value={judgeUsername} onChange={event => setJudgeUsername(event.target.value)} required style={{ padding: 12, border: "1px solid #cbd5e1", borderRadius: 10 }} />
-          </label>
-          <label style={{ display: "grid", gap: 6 }}>Password
-            <input type="password" autoComplete="current-password" value={judgePassword} onChange={event => setJudgePassword(event.target.value)} required style={{ padding: 12, border: "1px solid #cbd5e1", borderRadius: 10 }} />
-          </label>
-          {judgeLoginError && <p role="alert" style={{ color: "#b91c1c", margin: 0 }}>{judgeLoginError}</p>}
-          <button type="submit" disabled={judgeLoginBusy} style={{ padding: 13, border: 0, borderRadius: 10, background: "#2457c5", color: "#fff", fontWeight: 700, cursor: "pointer" }}>
-            {judgeLoginBusy ? "Signing in…" : "Enter Judge Demo"}
-          </button>
-        </form>}
-        <p style={{ color: "#64748b", fontSize: 13, lineHeight: 1.5, marginBottom: 0 }}>Use the demo-only credentials shared by the project owner. Do not use personal university or email passwords.</p>
-      </section>
-    </main>;
-  }
-
   return (
     <div className="shell">
 
@@ -1608,6 +1556,9 @@ export default function App() {
           <p style={{ fontSize: "11px", lineHeight: 1.55, margin: "0 0 12px", color: "var(--muted)" }}>No login needed. Explore using sample student data.</p>
           <button type="button" className="secondary-btn" style={{ width: "100%", justifyContent: "center", gap: "7px", fontSize: "11px", borderRadius: "9px" }} onClick={resetJudgeDemo}>
             ↻ &nbsp; Restore demo profile
+          </button>
+          <button type="button" className="secondary-btn" style={{ width: "100%", justifyContent: "center", gap: "7px", fontSize: "11px", borderRadius: "9px", marginTop: 8 }} onClick={() => navigateTo("Judge Login")}>
+            <ShieldCheck size={14} /> Judge sign-in
           </button>
         </div>
 
@@ -1690,6 +1641,28 @@ export default function App() {
         </header>
 
         <section className="content">
+
+          {page === "Judge Login" && (
+            <>
+              <Head eyebrow="OPTIONAL JUDGE ACCESS" title="Judge sign-in" sub="The public demo is open to everyone. Judges can optionally verify their own email address." />
+              <div className="panel" style={{ maxWidth: 560 }}>
+                <div className="paneltitle"><div><small>EMAIL VERIFICATION</small><h2>Sign in with your email</h2><p>No shared password is needed.</p></div></div>
+                <form onSubmit={submitJudgeLogin} style={{ display: "grid", gap: 14, maxWidth: 440 }}>
+                  <label style={{ display: "grid", gap: 6 }}>Judge email address
+                    <input type="email" value={judgeEmail} onChange={event => setJudgeEmail(event.target.value)} placeholder="name@example.com" required disabled={judgeCodeSent} />
+                  </label>
+                  {judgeCodeSent && <label style={{ display: "grid", gap: 6 }}>6-digit verification code
+                    <input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={judgeCode} onChange={event => setJudgeCode(event.target.value.replace(/\\D/g, "").slice(0, 6))} placeholder="Enter the code sent to your email" required />
+                  </label>}
+                  {judgeLoginError && <p role="alert" style={{ color: "#b91c1c", margin: 0 }}>{judgeLoginError}</p>}
+                  <button className="primary" type="submit" disabled={judgeLoginBusy}>{judgeLoginBusy ? "Please wait…" : judgeCodeSent ? "Verify email and sign in" : "Send verification code"}</button>
+                  {judgeCodeSent && <button className="secondary-btn" type="button" onClick={() => { setJudgeCodeSent(false); setJudgeCode(""); setJudgeLoginError(""); }}>Use a different email</button>}
+                </form>
+                {judgeAuthenticated && <p className="success">Signed in as {judgeSignedInEmail}.</p>}
+                <p className="disclaimer">Optional sign-in only. It does not connect Gmail, university, or calendar accounts.</p>
+              </div>
+            </>
+          )}
 
           {/* DASHBOARD */}
 
@@ -3235,7 +3208,7 @@ export default function App() {
 
         <footer style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <span>LifeSync · AI Life & Study Organizer · Fictional demo data</span>
-          <button type="button" onClick={logoutJudge} style={{ border: "1px solid var(--border)", background: "var(--surface)", borderRadius: 8, padding: "7px 11px", cursor: "pointer" }}>Judge logout</button>
+          {judgeAuthenticated && <button type="button" onClick={logoutJudge} style={{ border: "1px solid var(--border)", background: "var(--surface)", borderRadius: 8, padding: "7px 11px", cursor: "pointer" }}>Sign out {judgeSignedInEmail}</button>}
         </footer>
       </main>
     </div>
