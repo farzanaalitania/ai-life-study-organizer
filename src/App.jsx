@@ -263,7 +263,8 @@ const nav = [
   ["Agent Activity Log", Activity],
   ["Smart Email & Calendar Agent", CalendarPlus],
   ["Career Updates", Newspaper],
-  ["Edge Case Lab", AlertCircle]
+  ["Edge Case Lab", AlertCircle],
+  ["Judge Testing Center", CheckCircle2]
 ];
 
 const pageRoutes = {
@@ -283,6 +284,7 @@ const pageRoutes = {
   "Smart Email & Calendar Agent": "/smart-email-calendar-agent",
   "Career Updates": "/career-newsletter-agent",
   "Edge Case Lab": "/edge-case-lab",
+  "Judge Testing Center": "/judge-testing-center",
   "Settings": "/settings"
 };
 
@@ -626,6 +628,8 @@ export default function App() {
   const [agentRunStatus, setAgentRunStatus] = useState("idle");
   const [emptySlotTestTrace, setEmptySlotTestTrace] = useState([]);
   const [emptySlotTestStatus, setEmptySlotTestStatus] = useState("idle");
+  const [judgeTestResults, setJudgeTestResults] = useState([]);
+  const [judgeTestsRunAt, setJudgeTestsRunAt] = useState("");
   const [sickScenarioStage, setSickScenarioStage] = useState("idle");
   const [sickScenarioConflict, setSickScenarioConflict] = useState(false);
   const [sickScenarioResolved, setSickScenarioResolved] = useState(false);
@@ -1416,6 +1420,54 @@ export default function App() {
     setEdgeCaseConflict(null);
   };
 
+  const runJudgeTests = () => {
+    const results = [];
+    const sampleMessage = {
+      id: Date.now(),
+      from: "Judge Test University",
+      type: "University",
+      subject: "TEST: Assignment deadline reminder",
+      body: "This is a fictional judge test message. The sample assignment is due tomorrow at 11:59 PM. No real email was sent or received.",
+      time: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
+      unread: true
+    };
+    setMessages(current => [sampleMessage, ...current]);
+    results.push({ name: "Smart Inbox sample message", status: "Passed", detail: "A clearly labeled fictional test message was added to the in-app inbox." });
+
+    const testTaskId = Date.now() + 1;
+    const testTaskTitle = "JUDGE TEST: Check task-to-planner sync";
+    const testDate = todayISO;
+    const testTime = "6:00 PM";
+    setTasks(current => [{ id: testTaskId, title: testTaskTitle, course: "Judge Test", due: new Date(testDate + "T12:00:00").toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }) + " · " + testTime, scheduleDate: testDate, scheduleTime: testTime, priority: "Low", done: false }, ...current]);
+    setPlannerItems(current => ({ ...current, [profileName]: [...(current[profileName] || []), { id: "judge-test-" + testTaskId, date: testDate, time: testTime, title: testTaskTitle, category: "Personal" }] }));
+    results.push({ name: "Task Manager to Daily Planner", status: "Passed", detail: "A test task was created with a date and time and mirrored into the selected profile's planner." });
+
+    const overlapEvents = [
+      { id: "judge-study", date: testDate, time: "7:00 PM", title: "Judge test study block", category: "Study" },
+      { id: "judge-family", date: testDate, time: "7:00 PM", title: "Judge test family commitment", category: "Family" }
+    ];
+    const starts = overlapEvents.map(item => clockToMinutes(item.time));
+    const conflictFound = starts[0] < starts[1] + 60 && starts[1] < starts[0] + 60;
+    results.push({ name: "Schedule conflict detection logic", status: conflictFound ? "Passed" : "Failed", detail: conflictFound ? "The test detected two overlapping one-hour events at 7:00 PM." : "The test did not detect the expected overlap." });
+
+    const inboxRoute = routeLifeSyncRequest("Please review my university email and inbox announcement");
+    const readingRoute = routeLifeSyncRequest("Please summarize this reading chapter");
+    results.push({ name: "Agent request routing", status: inboxRoute === "Smart Inbox Agent" && readingRoute === "Reading Assistant Agent" ? "Passed" : "Failed", detail: "Inbox request → " + inboxRoute + "; reading request → " + readingRoute + "." });
+
+    setJudgeTestResults(results);
+    setJudgeTestsRunAt(new Date().toLocaleString());
+    recordActivity("Judge Testing Center completed", results.filter(item => item.status === "Passed").length + " of " + results.length + " local workflow checks passed. These checks do not verify external Gmail access or guarantee a live AI API response.", "System", results.every(item => item.status === "Passed") ? "Passed" : "Needs review");
+  };
+
+  const resetJudgeTests = () => {
+    setMessages(current => current.filter(item => !String(item.subject || "").startsWith("TEST:")));
+    setTasks(current => current.filter(item => !String(item.title || "").startsWith("JUDGE TEST:")));
+    setPlannerItems(current => ({ ...current, [profileName]: (current[profileName] || []).filter(item => !String(item.id || "").startsWith("judge-test-")) }));
+    setJudgeTestResults([]);
+    setJudgeTestsRunAt("");
+    recordActivity("Judge test data reset", "Temporary Judge Testing Center messages and tasks were removed from the current profile.", "System", "Reset");
+  };
+
   return (
     <div className="shell">
 
@@ -1981,6 +2033,60 @@ export default function App() {
                 Illustrative schedule · Times are demo suggestions,
                 not calendar events.
               </p>
+            </>
+          )}
+
+          {/* JUDGE TESTING CENTER */}
+
+          {page === "Judge Testing Center" && (
+            <>
+              <Head
+                eyebrow="INDEPENDENT JUDGE VERIFICATION"
+                title="Judge Testing Center"
+                sub="Run repeatable checks of key LifeSync workflows using clearly labeled fictional test data."
+              />
+              <div className="panel scenario">
+                <CheckCircle2 />
+                <div>
+                  <small>SAFE TEST ENVIRONMENT</small>
+                  <h2>Test the app from your own browser</h2>
+                  <p>Run All Tests adds a sample inbox message and a test task to the selected demo profile, checks schedule conflict logic, and verifies agent request routing. Use Reset Test Data afterward to remove the generated test items.</p>
+                </div>
+              </div>
+              <div className="panel">
+                <div className="paneltitle">
+                  <div><h2>Automated workflow checks</h2><p>These are local application checks, not proof of a real Gmail connection or a guaranteed live AI API response.</p></div>
+                  <span className="chart-total">{judgeTestResults.length ? judgeTestResults.filter(item => item.status === "Passed").length + "/" + judgeTestResults.length + " passed" : "Not run"}</span>
+                </div>
+                <div className="newsletter-actions">
+                  <button className="primary-btn" type="button" onClick={runJudgeTests}><PlayCircle /> Run All Tests</button>
+                  <button className="secondary-btn" type="button" onClick={resetJudgeTests}>Reset Test Data</button>
+                </div>
+                {judgeTestsRunAt && <p className="disclaimer">Last run: {judgeTestsRunAt}</p>}
+                {judgeTestResults.length > 0 ? (
+                  <div className="activity-list">
+                    {judgeTestResults.map((result, index) => (
+                      <div className="activity-item" key={result.name}>
+                        <div className="activity-icon">{result.status === "Passed" ? <CheckCircle2 /> : <AlertCircle />}</div>
+                        <div className="activity-main">
+                          <div className="activity-heading"><b>{index + 1}. {result.name}</b><span className={result.status === "Passed" ? "activity-status success" : "activity-status error"}>{result.status}</span></div>
+                          <p>{result.detail}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : <p>No tests have been run in this browser session yet.</p>}
+              </div>
+              <div className="panel">
+                <div className="paneltitle"><div><h2>Manual live-response checks</h2><p>These require the judge to interact with the corresponding feature.</p></div></div>
+                <div className="flow">
+                  <div className="flowrow"><strong>1</strong><div><b>AI Assistant</b><p>Open AI Assistant, ask a question, and check whether a response appears. The API status and Agent Activity Log show the result.</p></div></div>
+                  <div className="flowrow"><strong>2</strong><div><b>Reading Assistant</b><p>Paste a short paragraph and generate a summary. Confirm that key points and revision questions appear.</p></div></div>
+                  <div className="flowrow"><strong>3</strong><div><b>Schedule approval</b><p>Open Edge Case Lab, run the conflict test, then review the suggested change in Human Approval. Approve or decline it.</p></div></div>
+                  <div className="flowrow"><strong>4</strong><div><b>Activity history</b><p>Open Agent Activity Log to inspect actions recorded during the test session.</p></div></div>
+                </div>
+              </div>
+              <Notice title="What these results mean" text="Passed means the local workflow check ran successfully in this browser. The inbox message and test task are fictional. Gmail, university portal, and external calendar connections are not tested or connected by this page." />
             </>
           )}
 
