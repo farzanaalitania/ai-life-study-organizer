@@ -1,8 +1,6 @@
-import { verifyJudgeSession } from "./_judgeAuth.js";
 // LifeSync Reading Assistant: summarizes student-provided course reading.
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
-  if (!verifyJudgeSession(req)) return res.status(401).json({ error: "Please sign in with Judge Demo access first." });
 
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
