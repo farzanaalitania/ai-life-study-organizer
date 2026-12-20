@@ -1,5 +1,6 @@
 
 import React, { useEffect, useRef, useState } from "react";
+import CursorFollower from "./CursorFollower";
 import {
   LayoutDashboard, Inbox, ListTodo, CalendarDays, BookOpen,
   Sparkles, Settings, Bell, Plus, Check, GraduationCap,
@@ -1658,6 +1659,7 @@ export default function App() {
 
   return (
     <div className="shell">
+      <CursorFollower />
 
       {/* SIDEBAR */}
 
