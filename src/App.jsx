@@ -686,6 +686,7 @@ export default function App() {
   }, [page]);
 
   const [messages, setMessages] = useState(profileData.Ayesha.messages);
+  const [selectedInboxMessageId, setSelectedInboxMessageId] = useState(null);
   const [tasks, setTasks] = useState(profileData.Ayesha.tasks);
   const [deadlineSoundEnabled, setDeadlineSoundEnabled] = useState(() => {
     try { return window.localStorage.getItem("lifesync-deadline-sound") === "true"; } catch { return false; }
@@ -2073,7 +2074,20 @@ export default function App() {
 
               <div className="panel">
                 {filtered.map(m => (
-                  <div className="message" key={m.id}>
+                  <div
+                    className={selectedInboxMessageId === m.id ? "message selected" : "message"}
+                    key={m.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={selectedInboxMessageId === m.id}
+                    onClick={() => setSelectedInboxMessageId(m.id)}
+                    onKeyDown={event => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setSelectedInboxMessageId(m.id);
+                      }
+                    }}
+                  >
                     <div className="sender">
                       {m.type === "University"
                         ? <GraduationCap />
