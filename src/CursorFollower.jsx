@@ -40,18 +40,38 @@ export default function CursorFollower() {
       }
     };
 
+    let activeTarget = null;
+    const interactiveSelector = "a, button, [role='button'], input, select, textarea, label, .task, .event, .resource, .stat, .wellness-tip";
+
     const onPointerOver = (event) => {
-      const target = event.target?.closest?.("a, button, [role='button'], input, select, textarea, label");
+      const target = event.target?.closest?.(interactiveSelector);
+      if (target !== activeTarget) {
+        activeTarget?.classList.remove("lifesync-cursor-active");
+        activeTarget = target;
+        activeTarget?.classList.add("lifesync-cursor-active");
+      }
       dotRef.current?.classList.toggle("is-hovering", Boolean(target));
       glowRef.current?.classList.toggle("is-hovering", Boolean(target));
     };
 
+    const onPointerOut = (event) => {
+      if (!event.relatedTarget) {
+        activeTarget?.classList.remove("lifesync-cursor-active");
+        activeTarget = null;
+        dotRef.current?.classList.remove("is-hovering");
+        glowRef.current?.classList.remove("is-hovering");
+      }
+    };
+
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerover", onPointerOver, { passive: true });
+    document.addEventListener("pointerout", onPointerOut, { passive: true });
 
     return () => {
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerover", onPointerOver);
+      document.removeEventListener("pointerout", onPointerOut);
+      activeTarget?.classList.remove("lifesync-cursor-active");
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, []);
