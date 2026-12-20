@@ -2839,3 +2839,48 @@ button, .panel, .stat, .resource, .wellness-tip {
   .stats { gap: 10px; }
   .stat { padding: 14px; }
 }
+
+
+/* Custom animated pointer follower */
+.lifesync-cursor-dot,
+.lifesync-cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  will-change: transform, opacity, width, height;
+  transition: opacity .2s ease, width .2s ease, height .2s ease, background .2s ease;
+}
+.lifesync-cursor-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7955E8, #E36DAA 58%, #35BDA8);
+  box-shadow: 0 0 0 3px rgba(126, 88, 222, .13), 0 0 17px rgba(126, 88, 222, .35);
+}
+.lifesync-cursor-glow {
+  width: 37px;
+  height: 37px;
+  margin-top: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(151, 111, 239, .19), rgba(230, 111, 178, .09) 55%, transparent 72%);
+  filter: blur(2px);
+  transition: opacity .22s ease, width .24s ease, height .24s ease;
+}
+.lifesync-cursor-dot.is-visible,
+.lifesync-cursor-glow.is-visible { opacity: 1; }
+.lifesync-cursor-dot.is-hovering {
+  width: 17px;
+  height: 17px;
+}
+.lifesync-cursor-glow.is-hovering {
+  width: 54px;
+  height: 54px;
+  opacity: .8;
+}
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .lifesync-cursor-dot,
+  .lifesync-cursor-glow { display: none !important; }
+}
