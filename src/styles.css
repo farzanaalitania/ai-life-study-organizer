@@ -2919,3 +2919,42 @@ button, .panel, .stat, .resource, .wellness-tip {
     background-color: inherit !important;
   }
 }
+
+
+/* Smart Inbox: click a message to highlight its entire card */
+.message {
+  position: relative;
+  padding: 17px 15px;
+  margin: 7px -15px;
+  border: 1px solid transparent;
+  border-bottom: 1px solid #F0F0F5;
+  border-radius: 13px;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.message:hover {
+  background: linear-gradient(110deg, rgba(240, 234, 255, .72), rgba(253, 237, 246, .55));
+  border-color: #E5D9FB;
+}
+.message.selected {
+  background: linear-gradient(110deg, #EEE8FF 0%, #FCEAF4 60%, #E8F8F4 100%);
+  border: 1px solid #DCCCFB;
+  box-shadow: inset 4px 0 0 #7955E8, 0 7px 20px rgba(102, 72, 177, .10);
+}
+.message:focus-visible {
+  outline: 3px solid rgba(126, 87, 225, .45);
+  outline-offset: 3px;
+}
+.message.selected .sender {
+  background: linear-gradient(135deg, #7955E8, #D66EA9);
+  color: #FFFFFF;
+}
+.message.selected .msgmeta b,
+.message.selected .msgbody h2,
+.message.selected .msgbody h3 {
+  color: #4E35A3;
+}
+.message .msgfoot button {
+  position: relative;
+  z-index: 2;
+}
