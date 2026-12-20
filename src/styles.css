@@ -2884,3 +2884,38 @@ button, .panel, .stat, .resource, .wellness-tip {
   .lifesync-cursor-dot,
   .lifesync-cursor-glow { display: none !important; }
 }
+
+
+/* Full-surface highlight follows the animated cursor */
+.lifesync-cursor-active {
+  position: relative;
+  z-index: 1;
+  border-radius: 11px !important;
+  outline: 2px solid rgba(126, 87, 225, .72) !important;
+  outline-offset: 2px;
+  background-color: rgba(239, 232, 255, .92) !important;
+  box-shadow: 0 0 0 5px rgba(126, 87, 225, .10), 0 8px 24px rgba(100, 70, 190, .13) !important;
+  transition: background-color .16s ease, box-shadow .16s ease, outline-color .16s ease;
+}
+.lifesync-cursor-active.nav {
+  background: linear-gradient(100deg, #E9E1FF, #FBE7F2 65%, #E4F7F2) !important;
+  color: #5433B8 !important;
+}
+.lifesync-cursor-active.task,
+.lifesync-cursor-active.event,
+.lifesync-cursor-active.resource,
+.lifesync-cursor-active.stat,
+.lifesync-cursor-active.wellness-tip {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+.lifesync-cursor-active.panel {
+  background: linear-gradient(145deg, #FBF9FF, #FFFFFF) !important;
+}
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .lifesync-cursor-active {
+    outline: none !important;
+    box-shadow: none !important;
+    background-color: inherit !important;
+  }
+}
