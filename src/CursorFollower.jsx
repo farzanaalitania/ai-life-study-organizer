@@ -5,7 +5,7 @@ export default function CursorFollower() {
   const glowRef = useRef(null);
 
   useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia("(pointer: fine)").matches) return;
+    if (typeof window === "undefined" || window.matchMedia("(pointer: coarse)").matches) return;
 
     let frame = 0;
     let x = window.innerWidth / 2;
